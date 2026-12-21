@@ -1,0 +1,2728 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="派單助手" />
+    <meta name="theme-color" content="#0e4d92" />
+    <link rel="icon" href="data:," />
+    <title>香港物流派單助手網頁版</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #eef1f6;
+        --surface: #ffffff;
+        --surface-alt: #f4f6fa;
+        --text: #12233a;
+        --dim: #5b6b80;
+        --border: #d4dce7;
+        --accent: #0e4d92;
+        --on-accent: #ffffff;
+        --foot: #15803d;
+        --foot-bg: #dcf2e3;
+        --vehicle: #c2410c;
+        --vehicle-bg: #fdeadd;
+        --review: #b45309;
+        --review-bg: #fdf0d5;
+        --pickup: #6d28d9;
+        --pickup-bg: #ece4fb;
+        --danger: #dc2626;
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0e1a2b;
+          --surface: #16263c;
+          --surface-alt: #1c2f47;
+          --text: #eef3f9;
+          --dim: #93a5ba;
+          --border: #2a3f59;
+          --accent: #3d8bfd;
+          --on-accent: #ffffff;
+          --foot: #4ade80;
+          --foot-bg: #123524;
+          --vehicle: #fb923c;
+          --vehicle-bg: #3d2412;
+          --review: #fbbf24;
+          --review-bg: #3a2d10;
+          --pickup: #c4b5fd;
+          --pickup-bg: #2b2145;
+          --danger: #f87171;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Noto Sans TC", "PingFang TC", "PingFang HK", "Microsoft JhengHei", system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+      }
+      button, select, input, summary { font: inherit; color: inherit; }
+      button, select, input:not([type="checkbox"]) { min-height: 2.75rem; }
+      button { cursor: pointer; border: 0; background: none; }
+      button:disabled { opacity: .5; cursor: default; }
+      main { max-width: 72rem; margin: 0 auto; padding: 1rem .75rem 4rem; }
+      @media (min-width: 640px) { main { padding-left: 1.25rem; padding-right: 1.25rem; } }
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+      @media (min-width: 640px) { .stats { grid-template-columns: repeat(4, 1fr); gap: .75rem; } }
+      .stat { border-radius: var(--radius); padding: .75rem 1rem; }
+      .stat .num { font-size: 2rem; font-weight: 800; line-height: 1.1; }
+      .stat .label { font-size: .9rem; font-weight: 600; }
+      .stat .sub { font-size: .78rem; color: var(--dim); }
+      .origin-note { margin: .6rem 0 0; font-size: .9rem; color: var(--dim); }
+      .card { background: var(--surface); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(10,30,60,.08); padding: 1rem; }
+      .dropzone {
+        margin-top: 1rem; border: 2px dashed var(--border); border-radius: var(--radius);
+        background: var(--surface); padding: 1.25rem 1rem; text-align: center;
+      }
+      .dropzone.drag { border-color: var(--accent); background: var(--surface-alt); }
+      .dropzone h2 { margin: 0; font-size: 1.2rem; }
+      .dropzone p { margin: .4rem 0 0; font-size: .92rem; color: var(--dim); }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+        border-radius: .65rem; padding: .35rem 1rem; font-weight: 600; background: var(--surface);
+        box-shadow: 0 1px 3px rgba(10,30,60,.10); min-height: 2.75rem; text-decoration: none;
+      }
+      .btn-accent { background: var(--accent); color: var(--on-accent); }
+      .btn-foot { background: var(--foot); color: #fff; }
+      .btn-alt { background: var(--surface-alt); box-shadow: none; }
+      .btn-danger { background: var(--danger); color: #fff; }
+      .btn-big { font-size: 1.1rem; padding: .5rem 2rem; border-radius: .8rem; margin-top: .8rem; }
+      .btn-text { box-shadow: none; background: none; color: var(--danger); }
+      .notice { margin-top: .75rem; font-size: .95rem; }
+      .notice p { margin: 0; }
+      .notice .btn { margin-top: .5rem; }
+      .toolbar { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+      .toolbar label, .field label { font-size: .9rem; }
+      select, textarea, input[type="text"], input[type="date"], input:not([type]) {
+        border: 1px solid var(--border); border-radius: .6rem; background: var(--surface);
+        padding: .3rem .6rem;
+      }
+      .grid-fields { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-top: .75rem; }
+      @media (min-width: 768px) { .grid-fields { grid-template-columns: repeat(4, 1fr); } }
+      .field span { display: block; margin-bottom: .25rem; font-weight: 600; font-size: .9rem; }
+      .field select, .field input { width: 100%; }
+      .field.wide { grid-column: span 2; }
+      @media (min-width: 768px) { .field.wide { grid-column: span 4; } }
+      .panel { margin-top: .75rem; }
+      .panel h2 { margin: 0; font-size: 1.1rem; }
+      .panel .hint { margin: .35rem 0 0; font-size: .9rem; color: var(--dim); }
+      .warn { color: var(--review); font-weight: 600; }
+      .preview-wrap { margin-top: .6rem; overflow-x: auto; background: var(--surface-alt); border-radius: .6rem; padding: .5rem; }
+      table.preview { width: 100%; border-collapse: collapse; font-size: .9rem; text-align: left; }
+      table.preview th, table.preview td { padding: .3rem .5rem; white-space: nowrap; }
+      table.preview td.addr { white-space: normal; min-width: 10rem; }
+      table.preview th { color: var(--dim); font-weight: 600; }
+      .row-actions { margin-top: .8rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+      .tabs { margin-top: 1.25rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+      .tab {
+        border-radius: 999px; padding: .35rem 1.1rem; font-weight: 700; background: var(--surface);
+        box-shadow: 0 1px 3px rgba(10,30,60,.10); min-height: 2.75rem;
+      }
+      .tab[aria-selected="true"] { background: var(--text); color: var(--bg); }
+      .spacer { flex: 1; }
+      .report-note { margin: .6rem 0 0; font-size: .9rem; color: var(--dim); }
+      .empty { margin-top: 1.5rem; text-align: center; padding: 1.5rem 1rem; }
+      .empty .big { font-size: 1.15rem; font-weight: 700; margin: 0; }
+      .empty p { margin: .35rem 0 0; color: var(--dim); font-size: .95rem; }
+      ol.orders { list-style: none; margin: .75rem 0 0; padding: 0; display: grid; gap: .5rem; }
+      .order { border-radius: var(--radius); background: var(--surface); box-shadow: 0 1px 3px rgba(10,30,60,.08); padding: .85rem 1rem; }
+      .order.foot { background: var(--foot-bg); outline: 2px solid var(--foot); }
+      .order.done { opacity: .55; }
+      .order-head { display: flex; gap: .75rem; align-items: flex-start; }
+      .order-index { font-size: 1.15rem; font-weight: 800; color: var(--dim); padding-top: .1rem; }
+      .order-main { flex: 1; min-width: 0; }
+      .badges { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+      .badge { border-radius: 999px; padding: .12rem .65rem; font-size: .85rem; font-weight: 700; }
+      .badge-type { background: var(--surface-alt); font-weight: 600; }
+      .badge-status { background: var(--accent); color: var(--on-accent); }
+      .badge-done { background: var(--dim); color: #fff; }
+      .order-time { font-size: 1.15rem; font-weight: 800; }
+      .order-amount { font-weight: 700; }
+      .order-addr { margin: .35rem 0 0; font-size: 1.02rem; font-weight: 600; overflow-wrap: anywhere; }
+      .order-meta { margin: .2rem 0 0; font-size: .9rem; color: var(--dim); overflow-wrap: anywhere; }
+      .order-route { margin: .35rem 0 0; font-size: .92rem; }
+      .order-goods { margin: .45rem 0 0; font-size: .98rem; font-weight: 600; background: var(--surface-alt); border-radius: .6rem; padding: .45rem .65rem; overflow-wrap: anywhere; }
+      .field textarea { width: 100%; font: inherit; color: inherit; }
+      .order-reason { margin: .2rem 0 0; font-size: .92rem; font-weight: 600; }
+      .order-actions { margin-top: .6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .92rem; }
+      .order-actions .btn { min-height: 2.5rem; padding: .2rem .8rem; }
+      .order-actions select { min-height: 2.5rem; }
+      details.help { margin-top: 1.5rem; }
+      details.help summary {
+        cursor: pointer; font-weight: 700; padding: .6rem .2rem; min-height: 2.75rem;
+        display: flex; align-items: center;
+      }
+      details.help .help-body { font-size: .95rem; line-height: 1.65; }
+      details.help ol { margin: .3rem 0; padding-left: 1.4rem; }
+      .error { color: var(--danger); font-size: .92rem; margin: .6rem 0 0; }
+      #print-view { display: none; }
+      body.printing #app { display: none; }
+      body.printing #print-view { display: block; background: #fff; color: #000; min-height: 100vh; }
+      #print-view .print-bar { max-width: 64rem; margin: 0 auto; padding: 1rem; display: flex; gap: .75rem; align-items: center; }
+      #print-view .print-bar p { margin: 0; font-size: .9rem; color: #444; }
+      #print-view .print-main { max-width: 64rem; margin: 0 auto; padding: 0 1rem 2rem; }
+      #print-view h1 { font-size: 1.5rem; margin: 0; }
+      #print-view .print-sub { margin: .3rem 0 0; font-size: .9rem; color: #444; }
+      #print-view table { margin-top: 1rem; width: 100%; border-collapse: collapse; font-size: .9rem; }
+      #print-view th { text-align: left; border-bottom: 2px solid #000; padding: .5rem .5rem .5rem 0; }
+      #print-view td { border-bottom: 1px solid #ccc; padding: .5rem .5rem .5rem 0; vertical-align: top; }
+      #print-view tr.foot td { background: #dcf2e3; }
+      @media print {
+        body { background: #fff !important; }
+        #app, .print-bar { display: none !important; }
+        #print-view { display: block !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <main>
+        <section aria-label="派單概覽">
+          <div class="stats" id="stats"></div>
+          <p class="origin-note" id="origin-note"></p>
+        </section>
+
+        <section aria-label="匯入訂單">
+          <div class="dropzone" id="dropzone">
+            <h2>上載今日訂單 Excel</h2>
+            <p>支援 .xls / .xlsx / .csv，可以拖放檔案入嚟，唔使轉格式。匯出訂單時記得揀埋「商品名稱」「數量」「選項」：同一張單有幾件貨、喺表入面重複幾行都唔怕，呢度會按訂單號碼合併返成一張單，貨品逐件列出「商品名稱（選項）x數量」，先睇貨品再派單。選項入面 4" 即係 4 寸蛋糕，5"／6"／7"／8"、4"+7" 呢啲尺寸都識睇；聖誕樹蛋糕冇選項，固定當 6 吋。最高優先規則：目的地由觀塘成業街成業工業大廈步行 15 分鐘內去到、唔使搭車（例如成業街、開源道、巧明街、鴻圖道、勵業街、觀塘道近觀塘站、偉業街觀塘段、牛頭角道一帶），不論貨品、數量、價錢（包括超過 HK$1,300、7 吋以上／雙層蛋糕、蛋糕加其他貨、冇寫價錢）一律優先派步兵，單卡會標明「步行15分鐘內，優先步兵」同估計步行時間；門市自取維持自取，唔受影響。地址估唔肯定係咪步行範圍內，就唔會亂標優先，照跟以下規則。步行範圍外嘅貨品規則：全部手工撻／曲奇等盒裝貨（例如 5 盒）、同單一 6 吋或以下蛋糕（可加手寫糖皮名牌、指定時間附加費、額外禮盒包裝呢啲加購）可以步兵；蛋糕加其他貨品、7 吋或以上蛋糕、雙層蛋糕、2 個或以上蛋糕、甜品塔／馬卡龍塔，就算低過 HK$1,300 都一律車隊；認唔到貨品／蛋糕尺寸會標「待確認」暫列車隊。步行範圍外之後再睇金額、港鐵路線同時間分步兵單／車隊單；步行範圍外冇寫價錢嘅送貨單會自動派車隊。匯出檔名會按 Excel 入面嘅「到貨日期」命名（全部單 日期_a、車隊單 日期_d、步兵單 日期_w），唔係用出單日或者今日。</p>
+            <p>呢個公開網頁版唔會儲存訂單，重新整理頁面會清除，記得先匯出報表先離開。</p>
+            <input type="file" id="file-input" accept=".xls,.xlsx,.csv,.tsv,.txt" hidden aria-label="選擇 Excel 訂單檔" />
+            <button type="button" class="btn btn-accent btn-big" id="pick-file">選擇 Excel 檔</button>
+          </div>
+          <div id="import-panel"></div>
+        </section>
+
+        <div id="notice"></div>
+
+        <section class="toolbar" aria-label="工具">
+          <button type="button" class="btn" id="toggle-manual">手動新增訂單</button>
+          <button type="button" class="btn" id="toggle-settings">步兵條件設定</button>
+          <span id="clear-wrap"></span>
+        </section>
+        <div id="manual-panel"></div>
+        <div id="settings-panel"></div>
+        <div id="edit-panel"></div>
+
+        <section aria-label="報表">
+          <div class="tabs" role="tablist" aria-label="報表切換" id="report-tabs"></div>
+          <p class="report-note" id="report-note"></p>
+          <div id="report-body"></div>
+        </section>
+
+        <details class="help card">
+          <summary>喺 iPad 加主畫面捷徑點做？</summary>
+          <div class="help-body">
+            <ol>
+              <li>用 iPad 嘅 <strong>Safari</strong> 開呢一頁（唔好用其他 App 入面嘅瀏覽器）。</li>
+              <li>撳 Safari 工具列嘅「分享」圖示（方框加向上箭嘴）。</li>
+              <li>喺選單揀「加入主畫面」，改個名（例如「派單助手」），再撳「加入」。</li>
+              <li>之後喺主畫面撳個圖示，就會好似 App 咁直接開呢頁。</li>
+            </ol>
+            <p>匯出 Excel 時會開 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad。匯出嘅 Excel 會跟返你原本張表嘅欄位同項目，唔會另外加分類、路線等欄，開檔時欄寬已經自動調整好。匯出檔名按 Excel 入面嘅到貨日期命名（唔係出單日或者今日）：全部單 <strong>日期_a.xlsx</strong>、車隊單 <strong>日期_d.xlsx</strong>、步兵單 <strong>日期_w.xlsx</strong>。</p>
+          </div>
+        </details>
+      </main>
+    </div>
+    <div id="print-view"></div>
+
+    <script>
+      "use strict";
+      /* ================= 基本設定同分類規則 ================= */
+      var TYPE_LABEL = { specific: "指定時間送貨", slot: "指定時段送貨", pickup: "門市自取" };
+      var TYPE_ORDER = { specific: 0, slot: 1, pickup: 2 };
+      var REPORT_SUFFIX = { all: "a", vehicle: "d", foot: "w" };
+      var REPORT_TITLE = { all: "全部單", vehicle: "車隊單", foot: "步兵單" };
+      var CLS_STYLE = {
+        foot: { label: "步兵單", color: "var(--foot)", bg: "var(--foot-bg)" },
+        vehicle: { label: "車隊單", color: "var(--vehicle)", bg: "var(--vehicle-bg)" },
+        pickup: { label: "門市自取", color: "var(--pickup)", bg: "var(--pickup-bg)" },
+        review: { label: "待確認", color: "var(--review)", bg: "var(--review-bg)" }
+      };
+      var settings = { amountCap: 1300, totalCap: 60, walkCap: 15, originWalk: 4, directWalkCap: 15 };
+      var orders = [];
+      var nextId = 1;
+      var report = "all";
+      var shipmentDate = todayIso();
+      var shipmentDateSource = "";
+      var shipmentDates = []; /* 呢批 Excel 入面出現過嘅到貨日期 [{date, count}] */
+      var batchName = "";
+      var exportLink = null;
+      var confirmClear = false;
+      var editingId = null;
+      var deleteConfirmId = null;
+      /* 原表結構：匯出時跟返原表欄位同項目，唔加額外欄 */
+      var sourceHeader = null;
+      var sourceMapping = null;
+      var sourceSheetName = "";
+      var sourcePreRows = [];
+
+      function pad2(n) { return String(n).padStart(2, "0"); }
+      function isoDate(d) { return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()); }
+      function todayIso() { return isoDate(new Date()); }
+      function isIsoDate(v) { return /^\d{4}-\d{2}-\d{2}$/.test(v || ""); }
+      function exportFileName(rep, ext) {
+        var date = isIsoDate(shipmentDate) ? shipmentDate : todayIso();
+        return date + "_" + REPORT_SUFFIX[rep] + "." + (ext || "xlsx");
+      }
+      /* 匯出檔名用 Excel 入面嘅到貨日期，唔係出單日／匯入日／今日。
+         到貨日期可以係「到貨日期」欄、表頭寫明嘅日期、送貨時間欄入面連住嘅日期，
+         或者工作表名；出單／下單日期永遠唔會拎嚟命名。 */
+      function makeIsoDate(y, m, d) {
+        y = Number(y); m = Number(m); d = Number(d);
+        if (!(y >= 2000 && y <= 2099 && m >= 1 && m <= 12 && d >= 1 && d <= 31)) return null;
+        var dt = new Date(Date.UTC(y, m - 1, d));
+        if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+        return y + "-" + pad2(m) + "-" + pad2(d);
+      }
+      function inferYearIso(m, d) {
+        var now = new Date(), best = null, bestDiff = Infinity;
+        [now.getFullYear() - 1, now.getFullYear(), now.getFullYear() + 1].forEach(function (y) {
+          var iso = makeIsoDate(y, m, d);
+          if (!iso) return;
+          var diff = Math.abs(Date.UTC(y, m - 1, d) -
+            Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+          if (diff < bestDiff || (diff === bestDiff && iso > best)) { best = iso; bestDiff = diff; }
+        });
+        return best;
+      }
+      function parseDateValue(raw) {
+        var t = String(raw == null ? "" : raw).trim();
+        if (!t) return null;
+        var m;
+        if (/^\d+(\.\d+)?$/.test(t)) {
+          var n = Number(t);
+          if ((m = t.match(/^(\d{4})(\d{2})(\d{2})$/))) return makeIsoDate(m[1], m[2], m[3]);
+          if (n >= 20000 && n < 80000) { /* Excel 日期序號 */
+            var dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000);
+            return makeIsoDate(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate());
+          }
+          return null;
+        }
+        if ((m = t.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?/))) {
+          return makeIsoDate(m[1], m[2], m[3]);
+        }
+        if ((m = t.match(/(^|\D)(\d{4})(\d{2})(\d{2})(\D|$)/))) return makeIsoDate(m[2], m[3], m[4]);
+        if ((m = t.match(/(\d{1,2})\s*[-/.]\s*(\d{1,2})\s*[-/.]\s*(\d{4})/))) {
+          var a = Number(m[1]), b = Number(m[2]);
+          /* 香港寫法日／月／年；只有第二個數大過 12 先當月／日／年 */
+          return b > 12 && a <= 12 ? makeIsoDate(m[3], a, b) : makeIsoDate(m[3], b, a);
+        }
+        if ((m = t.match(/(\d{1,2})\s*月\s*(\d{1,2})\s*日/))) {
+          return inferYearIso(Number(m[1]), Number(m[2]));
+        }
+        if ((m = t.match(/(^|\D)(\d{1,2})\s*[-/.]\s*(\d{1,2})(\D|$)/))) {
+          var a2 = Number(m[2]), b2 = Number(m[3]);
+          return b2 > 12 && a2 <= 12 ? inferYearIso(a2, b2) : inferYearIso(b2, a2);
+        }
+        return null;
+      }
+      function detectDateInName(name) {
+        var t = String(name || "");
+        if (!/\d{4}/.test(t) && !/\d{1,2}\s*月\s*\d{1,2}\s*日/.test(t)) return null;
+        return parseDateValue(t);
+      }
+      var ORDER_DATE_RE = /出單|下單|落單|訂單日期|訂購日期|落訂|order\s*date|建立日期|創建日期|付款日期/i;
+      var ARRIVAL_DATE_RE = /到貨|送達|到達|出貨|送貨|發貨|派送|交貨|arrival|delivery|shipment/i;
+      function summarizeDates(dates) {
+        var counts = {};
+        dates.forEach(function (d) { if (d) counts[d] = (counts[d] || 0) + 1; });
+        var list = Object.keys(counts).sort().map(function (d) {
+          return { date: d, count: counts[d] };
+        });
+        if (!list.length) return null;
+        var best = list[0];
+        list.forEach(function (x) { if (x.count > best.count) best = x; });
+        return { date: best.date, dates: list };
+      }
+      function columnDates(rows, headerRow, colIdx) {
+        var dates = [];
+        for (var i = headerRow + 1; i < rows.length; i++) {
+          var d = parseDateValue((rows[i] || [])[colIdx]);
+          if (d) dates.push(d);
+        }
+        return dates;
+      }
+      /* 由 Excel 內容讀到貨日期：回傳 { date, dates:[{date,count}], source } 或 null。
+         dates 有多過一個即係呢批有多個到貨日期，要俾用戶揀，唔可以靜默用今日。 */
+      function detectShipmentDate(sheet, headerRow, mapping) {
+        if (!sheet || !sheet.rows) return null;
+        var rows = sheet.rows, header = rows[headerRow] || [];
+        var found, i, j;
+        if (mapping && mapping.shipmentDate >= 0) {
+          found = summarizeDates(columnDates(rows, headerRow, mapping.shipmentDate));
+          if (found) return { date: found.date, dates: found.dates,
+            source: "Excel「" + (String(header[mapping.shipmentDate]).trim() || "到貨日期") + "」欄" };
+        }
+        for (i = 0; i < header.length; i++) {
+          var h = String(header[i] || "").trim();
+          if (!h || ORDER_DATE_RE.test(h)) continue;
+          if (ARRIVAL_DATE_RE.test(h) && /日期|日|date/i.test(h) && !/時間|時段|time|slot/i.test(h)) {
+            found = summarizeDates(columnDates(rows, headerRow, i));
+            if (found) return { date: found.date, dates: found.dates, source: "Excel「" + h + "」欄" };
+          }
+        }
+        for (i = 0; i < headerRow; i++) {
+          var pre = rows[i] || [];
+          for (j = 0; j < pre.length; j++) {
+            var cell = String(pre[j] == null ? "" : pre[j]).trim();
+            if (!cell || ORDER_DATE_RE.test(cell)) continue;
+            if (ARRIVAL_DATE_RE.test(cell) && /日期|日|date/i.test(cell)) {
+              var d = parseDateValue(cell);
+              for (var k = j + 1; !d && k < pre.length && k <= j + 3; k++) d = parseDateValue(pre[k]);
+              if (d) return { date: d, dates: [{ date: d, count: 1 }],
+                source: "Excel 表頭寫明嘅到貨日期" };
+            }
+          }
+        }
+        if (mapping && mapping.timeLabel >= 0 &&
+            !ORDER_DATE_RE.test(String(header[mapping.timeLabel] || ""))) {
+          found = summarizeDates(columnDates(rows, headerRow, mapping.timeLabel));
+          if (found) return { date: found.date, dates: found.dates,
+            source: "Excel「" + (String(header[mapping.timeLabel]).trim() || "送貨時間") + "」欄" };
+        }
+        for (i = 0; i < header.length; i++) {
+          var h2 = String(header[i] || "").trim();
+          if (/^(日期|date)$/i.test(h2) ||
+              (/日期/.test(h2) && !ORDER_DATE_RE.test(h2) && !/時間|時段/.test(h2))) {
+            found = summarizeDates(columnDates(rows, headerRow, i));
+            if (found) return { date: found.date, dates: found.dates, source: "Excel「" + h2 + "」欄" };
+          }
+        }
+        var preDates = [];
+        for (i = 0; i < headerRow; i++) {
+          (rows[i] || []).forEach(function (c) {
+            var cell = String(c == null ? "" : c).trim();
+            if (!cell || ORDER_DATE_RE.test(cell)) return;
+            var d = parseDateValue(cell);
+            if (d && /\d{4}|\d{1,2}\s*月\s*\d{1,2}\s*日/.test(cell)) preDates.push(d);
+          });
+        }
+        found = summarizeDates(preDates);
+        if (found && found.dates.length === 1) {
+          return { date: found.date, dates: found.dates, source: "Excel 表頭嘅日期" };
+        }
+        var sheetDate = parseDateValue(sheet.name);
+        if (sheetDate) {
+          return { date: sheetDate, dates: [{ date: sheetDate, count: 1 }],
+            source: "工作表名「" + sheet.name + "」" };
+        }
+        return null;
+      }
+      function fmtMoney(n) { return Number(n || 0).toLocaleString("en-HK", { maximumFractionDigits: 2 }); }
+      function amountLabel(amount) { return amount == null ? "未寫價錢" : "HK$" + fmtMoney(amount); }
+      function esc(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      /* ================= 港鐵網絡（由觀塘站出發估算） =================
+         每條線：站名順序 + 站與站之間嘅乘車分鐘（約數，含停站）。
+         用 Dijkstra 計最快路線：乘車分鐘 + 轉車一次加 4 分鐘。 */
+      var LINES = [
+        { name: "觀塘線", stations: "黃埔 何文田 油麻地 旺角 太子 石硤尾 九龍塘 樂富 黃大仙 鑽石山 彩虹 九龍灣 牛頭角 觀塘 藍田 油塘 調景嶺".split(" "),
+          mins: [3,3,2,2,2,3,2,2,2,3,2,2,2,2,3,3] },
+        { name: "荃灣線", stations: "中環 金鐘 尖沙咀 佐敦 油麻地 旺角 太子 深水埗 長沙灣 荔枝角 美孚 荔景 葵芳 葵興 大窩口 荃灣".split(" "),
+          mins: [2,4,2,2,2,2,2,2,2,3,3,2,2,2,2] },
+        { name: "港島線", stations: "堅尼地城 香港大學 西營盤 上環 中環 金鐘 灣仔 銅鑼灣 天后 炮台山 北角 鰂魚涌 太古 西灣河 筲箕灣 杏花邨 柴灣".split(" "),
+          mins: [2,2,2,2,2,2,2,2,2,2,2,2,2,2,2,3] },
+        { name: "將軍澳線", stations: "北角 鰂魚涌 油塘 調景嶺 將軍澳 坑口 寶琳".split(" "),
+          mins: [3,7,3,2,2,2] },
+        { name: "將軍澳線", stations: "調景嶺 將軍澳 康城".split(" "),
+          mins: [2,3] },
+        { name: "東涌線", stations: "香港 九龍 奧運 南昌 荔景 青衣 欣澳 東涌".split(" "),
+          mins: [4,2,2,4,5,7,5] },
+        { name: "機場快線", stations: "香港 九龍 青衣 機場 博覽館".split(" "),
+          mins: [4,7,11,3] },
+        { name: "迪士尼線", stations: "欣澳 迪士尼".split(" "),
+          mins: [4] },
+        { name: "屯馬線", stations: "屯門 兆康 天水圍 朗屏 元朗 錦上路 荃灣西 美孚 南昌 柯士甸 尖東 紅磡 何文田 土瓜灣 宋皇臺 啟德 鑽石山 顯徑 大圍 車公廟 沙田圍 第一城 石門 大水坑 恆安 馬鞍山 烏溪沙".split(" "),
+          mins: [4,4,3,3,6,7,5,3,4,2,3,3,2,2,3,3,4,2,2,2,2,2,2,2,2,3] },
+        { name: "東鐵線", stations: "金鐘 會展 紅磡 旺角東 九龍塘 大圍 沙田 火炭 馬場 大學 大埔墟 太和 粉嶺 上水 羅湖".split(" "),
+          mins: [2,4,3,3,6,2,2,2,3,5,3,6,3,3] },
+        { name: "東鐵線", stations: "上水 落馬洲".split(" "),
+          mins: [5] },
+        { name: "南港島線", stations: "金鐘 海洋公園 黃竹坑 利東 海怡半島".split(" "),
+          mins: [4,3,3,2] }
+      ];
+      var ALL_STATIONS = [];
+      LINES.forEach(function (line) {
+        line.stations.forEach(function (s) { if (ALL_STATIONS.indexOf(s) < 0) ALL_STATIONS.push(s); });
+      });
+
+      /* 由觀塘站去每個站：{ ride 純乘車分鐘, transfers 轉車次數, route 路線文字 } */
+      var ROUTES = (function computeRoutes() {
+        var TRANSFER_PENALTY = 4;
+        // adjacency: station -> [{to, mins, lineIdx, dirTerminus}]
+        var adj = {};
+        LINES.forEach(function (line, li) {
+          for (var i = 0; i < line.stations.length - 1; i++) {
+            var a = line.stations[i], b = line.stations[i + 1], m = line.mins[i];
+            (adj[a] = adj[a] || []).push({ to: b, mins: m, line: li, terminus: line.stations[line.stations.length - 1] });
+            (adj[b] = adj[b] || []).push({ to: a, mins: m, line: li, terminus: line.stations[0] });
+          }
+        });
+        // Dijkstra over (station, lineName); cost = ride + transfers*penalty
+        var dist = {}, prev = {}, visited = {};
+        function key(st, lineName) { return st + "|" + lineName; }
+        var startKey = key("觀塘", "");
+        dist[startKey] = 0;
+        var queue = [{ st: "觀塘", line: "", cost: 0, ride: 0, transfers: 0 }];
+        var best = {};
+        while (queue.length) {
+          queue.sort(function (x, y) { return x.cost - y.cost; });
+          var cur = queue.shift();
+          var ck = key(cur.st, cur.line);
+          if (visited[ck]) continue;
+          visited[ck] = true;
+          if (!best[cur.st] || cur.cost < best[cur.st].cost) {
+            best[cur.st] = { cost: cur.cost, ride: cur.ride, transfers: cur.transfers, endKey: ck };
+          }
+          (adj[cur.st] || []).forEach(function (e) {
+            var lineName = LINES[e.line].name;
+            var isTransfer = cur.line !== "" && cur.line !== lineName;
+            var nk = key(e.to, lineName);
+            var ncost = cur.cost + e.mins + (isTransfer ? TRANSFER_PENALTY : 0);
+            if (dist[nk] == null || ncost < dist[nk]) {
+              dist[nk] = ncost;
+              prev[nk] = { fromKey: ck, fromSt: cur.st, toSt: e.to, line: e.line, terminus: e.terminus, isTransfer: isTransfer };
+              queue.push({
+                st: e.to, line: lineName, cost: ncost,
+                ride: cur.ride + e.mins,
+                transfers: cur.transfers + (isTransfer ? 1 : 0)
+              });
+            }
+          });
+        }
+        var routes = {};
+        Object.keys(best).forEach(function (st) {
+          if (st === "觀塘") {
+            routes[st] = { ride: 0, transfers: 0, route: "觀塘站步行前往，無需乘車" };
+            return;
+          }
+          // rebuild legs
+          var legs = [], k = best[st].endKey, guard = 0;
+          while (prev[k] && guard++ < 200) { legs.unshift(prev[k]); k = prev[k].fromKey; }
+          var parts = [], i = 0;
+          while (i < legs.length) {
+            var j = i;
+            while (j + 1 < legs.length && LINES[legs[j + 1].line].name === LINES[legs[i].line].name) j++;
+            var lineName = LINES[legs[i].line].name;
+            var terminus = legs[i].terminus;
+            var alight = legs[j].toSt;
+            if (i === 0) parts.push("觀塘站乘" + lineName + "往" + terminus + "方向至" + alight + "站");
+            else parts.push("轉" + lineName + "往" + terminus + "方向至" + alight + "站");
+            i = j + 1;
+          }
+          routes[st] = { ride: best[st].ride, transfers: best[st].transfers,
+            route: parts.join("，")
+              .replace("往寶琳方向至康城站", "往康城方向至康城站")
+              .replace("往羅湖方向至落馬洲站", "往落馬洲方向至落馬洲站") };
+        });
+        return routes;
+      })();
+
+      /* ================= 地址地區 → 最近港鐵站 + 步行分鐘 =================
+         [關鍵字, 最近站, 步行分鐘, 備註(可選)]；最長關鍵字優先。
+         步行分鐘係地區約數，唔肯定嘅地址會標「待確認」俾人手決定，
+         亦可以喺編輯訂單入面人手改最近站同步行分鐘。 */
+      var AREAS = [
+        // 觀塘本區（近起點）
+        ["成業街","觀塘",4],["成業工業大廈","觀塘",4],["開源道","觀塘",5],["駿業街","觀塘",6],
+        ["巧明街","觀塘",7],["觀塘道","觀塘",6],["勵業街","觀塘",6],["敬業街","觀塘",7],
+        ["偉業街","牛頭角",8],["鴻圖道","牛頭角",8],["定富街","牛頭角",7],["淘大花園","牛頭角",8],
+        ["牛頭角道","牛頭角",8],["兆業街","觀塘",9],["通明街","觀塘",9],["裕民坊","觀塘",7],
+        ["物華街","觀塘",8],["輔仁街","觀塘",8],["海濱道","牛頭角",10],
+        ["德福花園","九龍灣",5],["宏照道","九龍灣",9],["啟業邨","九龍灣",10],["麗晶花園","九龍灣",9],
+        ["樂華邨","牛頭角",15],["秀茂坪","藍田",15],["麗港城","藍田",10],["匯景花園","藍田",7],
+        ["油塘邨","油塘",6],["鯉魚門","油塘",12],["順利邨","彩虹",12],["坪石邨","彩虹",8],
+        ["牛池灣","彩虹",8],["彩雲邨","彩虹",14],
+        // 九龍
+        ["新蒲崗","鑽石山",10],["啟德","啟德",6],["九龍城","宋皇臺",10],["九龍塘","九龍塘",6],
+        ["又一村","九龍塘",10],["樂富","樂富",6],["黃大仙","黃大仙",6],["慈雲山","黃大仙",15],
+        ["鑽石山","鑽石山",6],["何文田","何文田",8],["紅磡","紅磡",7],["土瓜灣","土瓜灣",7],
+        ["馬頭圍","土瓜灣",9],["尖沙咀","尖沙咀",6],["尖東","尖東",6],["佐敦","佐敦",6],
+        ["油麻地","油麻地",6],["旺角","旺角",6],["太子","太子",6],["大角咀","奧運",10],
+        ["奧運","奧運",6],["石硤尾","石硤尾",7],["深水埗","深水埗",6],["長沙灣","長沙灣",7],
+        ["荔枝角","荔枝角",7],["美孚","美孚",7],["南昌","南昌",7],["柯士甸","柯士甸",6],
+        ["西九龍","柯士甸",8],["圓方","九龍",5],["旺角東","旺角東",6],["黃埔","黃埔",6],
+        ["彌敦道","旺角",6],["亞皆老街","旺角",7],["窩打老道","油麻地",8],["太子道西","太子",8],
+        ["太子道東","鑽石山",10],
+        // 港島
+        ["中環","中環",6],["上環","上環",6],["西營盤","西營盤",7],["堅尼地城","堅尼地城",7],
+        ["金鐘","金鐘",6],["灣仔","灣仔",6],["銅鑼灣","銅鑼灣",6],["天后","天后",6],
+        ["炮台山","炮台山",6],["北角","北角",6],["鰂魚涌","鰂魚涌",7],["太古城","太古",6],
+        ["太古","太古",7],["西灣河","西灣河",7],["筲箕灣","筲箕灣",7],["杏花邨","杏花邨",6],
+        ["柴灣","柴灣",7],["小西灣","柴灣",15],["跑馬地","銅鑼灣",12],["半山","中環",15],
+        ["山頂","中環",35,"山頂遠離港鐵，需巴士／纜車"],
+        ["薄扶林","香港大學",20],["數碼港","香港大學",30,"數碼港遠離港鐵，需巴士接駁"],
+        ["香港仔","黃竹坑",15],["鴨脷洲","利東",10],["海怡半島","海怡半島",6],
+        ["黃竹坑","黃竹坑",8],["海洋公園","海洋公園",5],["淺水灣","海洋公園",25,"淺水灣遠離港鐵，需巴士接駁"],
+        ["赤柱","海洋公園",40,"赤柱遠離港鐵，需巴士接駁"],
+        ["石澳","筲箕灣",40,"石澳遠離港鐵，需巴士接駁"],
+        ["會展","會展",5],["香港大學","香港大學",7],
+        // 新界東
+        ["將軍澳","將軍澳",7],["坑口","坑口",7],["寶琳","寶琳",7],["康城","康城",6],
+        ["調景嶺","調景嶺",7],["日出康城","康城",6],["清水灣","坑口",35,"清水灣遠離港鐵，需巴士接駁"],
+        ["西貢","坑口",40,"西貢遠離港鐵，需巴士接駁"],
+        ["沙田","沙田",7],["大圍","大圍",7],["火炭","火炭",8],["馬鞍山","馬鞍山",8],
+        ["烏溪沙","烏溪沙",7],["石門","石門",7],["第一城","第一城",6],["沙田圍","沙田圍",7],
+        ["車公廟","車公廟",7],["顯徑","顯徑",7],["恆安","恆安",7],["大水坑","大水坑",7],
+        ["大學","大學",7],["大埔墟","大埔墟",7],["大埔","大埔墟",10],["太和","太和",7],
+        ["粉嶺","粉嶺",8],["上水","上水",8],["羅湖","羅湖",5],["落馬洲","落馬洲",5],
+        ["沙頭角","粉嶺",45,"沙頭角遠離港鐵，需巴士接駁"],
+        ["打鼓嶺","上水",35,"打鼓嶺遠離港鐵，需巴士接駁"],
+        // 新界西
+        ["荃灣","荃灣",7],["荃灣西","荃灣西",7],["葵涌","葵芳",10],["葵芳","葵芳",7],
+        ["葵興","葵興",7],["大窩口","大窩口",7],["荔景","荔景",8],["青衣","青衣",8],
+        ["東涌","東涌",8],["欣澳","欣澳",5],["迪士尼","迪士尼",5],["機場","機場",5],
+        ["博覽館","博覽館",5],["愉景灣","欣澳",30,"愉景灣遠離港鐵，需巴士／渡輪"],
+        ["馬灣","青衣",25,"馬灣遠離港鐵，需巴士接駁"],
+        ["深井","荃灣",35,"深井遠離港鐵，需巴士接駁"],
+        ["汀九","荃灣",25,"汀九遠離港鐵，需巴士接駁"],
+        ["掃管笏","屯門",25,"掃管笏遠離港鐵，需巴士接駁"],
+        ["屯門","屯門",8],["兆康","兆康",8],["天水圍","天水圍",9],["朗屏","朗屏",8],
+        ["元朗","元朗",8],["錦上路","錦上路",9],
+        ["洪水橋","天水圍",20,"洪水橋遠離港鐵，需巴士接駁"],
+        ["錦田","錦上路",25,"錦田遠離港鐵，需巴士接駁"],
+        ["八鄉","錦上路",30,"八鄉遠離港鐵，需巴士接駁"],
+        ["石崗","錦上路",30,"石崗遠離港鐵，需巴士接駁"],
+        ["流浮山","天水圍",35,"流浮山遠離港鐵，需巴士接駁"],
+        // 離島
+        ["長洲","中環",60,"長洲要搭渡輪，唔適合步兵"],
+        ["梅窩","中環",60,"梅窩要搭渡輪／巴士，唔適合步兵"],
+        ["大澳","東涌",50,"大澳遠離港鐵，需巴士接駁"],
+        ["坪洲","中環",60,"坪洲要搭渡輪，唔適合步兵"],
+        ["南丫島","中環",60,"南丫島要搭渡輪，唔適合步兵"],
+        // English area names
+        ["kwun tong","觀塘",7],["ngau tau kok","牛頭角",7],["kowloon bay","九龍灣",7],
+        ["choi hung","彩虹",7],["diamond hill","鑽石山",7],["wong tai sin","黃大仙",7],
+        ["lok fu","樂富",7],["kowloon tong","九龍塘",7],["shek kip mei","石硤尾",7],
+        ["prince edward","太子",7],["mong kok","旺角",7],["yau ma tei","油麻地",7],
+        ["jordan","佐敦",7],["tsim sha tsui","尖沙咀",7],["sham shui po","深水埗",7],
+        ["cheung sha wan","長沙灣",7],["lai chi kok","荔枝角",7],["mei foo","美孚",7],
+        ["hung hom","紅磡",7],["to kwa wan","土瓜灣",7],["ho man tin","何文田",8],
+        ["whampoa","黃埔",7],["kai tak","啟德",7],["kowloon city","宋皇臺",10],
+        ["san po kong","鑽石山",10],["lam tin","藍田",7],["yau tong","油塘",7],
+        ["tai kok tsui","奧運",10],["olympic","奧運",7],["nam cheong","南昌",7],
+        ["austin","柯士甸",7],["central","中環",7],["sheung wan","上環",7],
+        ["sai ying pun","西營盤",7],["kennedy town","堅尼地城",7],["admiralty","金鐘",7],
+        ["wan chai","灣仔",7],["causeway bay","銅鑼灣",7],["tin hau","天后",7],
+        ["fortress hill","炮台山",7],["north point","北角",7],["quarry bay","鰂魚涌",7],
+        ["tai koo","太古",7],["sai wan ho","西灣河",7],["shau kei wan","筲箕灣",7],
+        ["chai wan","柴灣",7],["aberdeen","黃竹坑",15],["wong chuk hang","黃竹坑",8],
+        ["ocean park","海洋公園",5],["tseung kwan o","將軍澳",7],["hang hau","坑口",7],
+        ["po lam","寶琳",7],["lohas park","康城",6],["tiu keng leng","調景嶺",7],
+        ["sha tin","沙田",7],["tai wai","大圍",7],["fo tan","火炭",8],
+        ["ma on shan","馬鞍山",8],["tai po","大埔墟",10],["fanling","粉嶺",8],
+        ["sheung shui","上水",8],["tsuen wan","荃灣",7],["kwai chung","葵芳",10],
+        ["kwai fong","葵芳",7],["tsing yi","青衣",8],["tung chung","東涌",8],
+        ["tuen mun","屯門",8],["yuen long","元朗",8],["tin shui wai","天水圍",9],
+        ["disneyland","迪士尼",5],["airport","機場",5]
+      ];
+      // 站名本身都係地區名：地址寫咗站名，當步行約 8 分鐘
+      ALL_STATIONS.forEach(function (st) {
+        if (!AREAS.some(function (a) { return a[0] === st; })) AREAS.push([st, st, 8]);
+      });
+      AREAS.sort(function (a, b) { return b[0].length - a[0].length; });
+
+      function estimateOrder(o) {
+        if (o.orderType === "pickup") return null;
+        var station = "", walk = null, note = "", matched = "";
+        if (o.manualStation && ROUTES[o.manualStation]) {
+          station = o.manualStation;
+          walk = o.manualWalk != null ? o.manualWalk : 8;
+          matched = "人手指定";
+        } else {
+          var addr = String(o.address || "").toLowerCase();
+          if (!addr.trim()) return null;
+          for (var i = 0; i < AREAS.length; i++) {
+            if (addr.indexOf(AREAS[i][0].toLowerCase()) >= 0) {
+              matched = AREAS[i][0];
+              station = AREAS[i][1];
+              walk = AREAS[i][2];
+              note = AREAS[i][3] || "";
+              break;
+            }
+          }
+          if (!station) return null;
+          if (o.manualWalk != null) walk = o.manualWalk;
+        }
+        var r = ROUTES[station];
+        if (!r) return null;
+        var total = settings.originWalk + (r.ride > 0 ? 3 : 0) + r.ride + r.transfers * 4 + walk;
+        return {
+          station: station, walk: walk, ride: r.ride, transfers: r.transfers,
+          route: r.route, total: total, note: note, matched: matched
+        };
+      }
+
+      /* ================= 步行直達優先（最高優先） =================
+         目的地由觀塘成業街成業工業大廈出發步行 15 分鐘內去到、唔使搭車，
+         不論貨品、數量、價錢一律優先派步兵（門市自取除外，人手改分類除外）。
+         呢度嘅分鐘係由大廈直達目的地嘅步行約數，唔係港鐵站步行分鐘：
+         只列觀塘工業區一帶肯定行到嘅街道／大廈；長路（觀塘道、偉業街、
+         牛頭角道、海濱道）要睇門牌號碼／路段先決定，估唔肯定就回傳 null，
+         照原有貨品／金額／港鐵規則分，唔會亂標優先。淨係寫「觀塘」呢啲
+         大地區名唔算肯定，唔會觸發優先。 */
+      var DIRECT_WALK_AREAS = [
+        ["成業工業大廈", 2], ["成業街", 5], ["shing yip street", 5],
+        ["開源道", 7], ["hoi yuen road", 7], ["駱駝漆大廈", 8],
+        ["開聯工業中心", 7], ["觀塘工業中心", 9],
+        ["巧明街", 8], ["how ming street", 8], ["鴻圖中心", 9],
+        ["駿業街", 8], ["tsun yip street", 8], ["駿業里", 8], ["中海日升中心", 9],
+        ["敬業街", 10], ["king yip street", 10], ["皇廷廣場", 10],
+        ["勵業街", 6], ["lai yip street", 6],
+        ["鴻圖道", 14], ["hung to road", 14],
+        ["兆業街", 9], ["通明街", 9], ["宜安街", 9], ["崇仁街", 9],
+        ["裕民坊", 8], ["物華街", 8], ["輔仁街", 8], ["仁愛圍", 8],
+        ["創紀之城", 9], ["millennium city", 9], ["觀塘廣場", 8], ["kwun tong plaza", 8],
+        ["定富街", 14], ["ting fu street", 14],
+        ["觀塘海濱花園", 14], ["kwun tong promenade", 14],
+        ["觀塘碼頭", 15], ["kwun tong ferry pier", 15]
+      ];
+      DIRECT_WALK_AREAS.sort(function (a, b) { return b[0].length - a[0].length; });
+      function streetNumber(addr, zhName, enName) {
+        var m = addr.match(new RegExp(zhName + "\\s*(\\d+)"));
+        if (m) return Number(m[1]);
+        m = addr.match(new RegExp("(\\d+)\\s*" + enName));
+        return m ? Number(m[1]) : null;
+      }
+      function directWalkEstimate(o) {
+        if (!o || o.orderType === "pickup") return null;
+        var addr = String(o.address || "").replace(/[０-９]/g, function (c) {
+          return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+        }).toLowerCase();
+        if (addr.trim()) {
+          var num;
+          /* 觀塘道係長路：300-499 號先係近觀塘站／牛頭角站一帶；
+             細號碼係九龍灣嗰邊、600 號打後往藍田，都唔當步行直達 */
+          num = streetNumber(addr, "觀塘道", "kwun tong road");
+          if (num != null) {
+            if (num >= 350 && num <= 499) return { minutes: 10, matched: "觀塘道" + num + "號" };
+            if (num >= 300 && num < 350) return { minutes: 14, matched: "觀塘道" + num + "號" };
+          } else if (/觀塘道|kwun tong road/.test(addr) && /觀塘站|裕民坊|創紀之城/.test(addr)) {
+            return { minutes: 9, matched: "觀塘道近觀塘站" };
+          }
+          /* 偉業街：100 號打後先係觀塘段；細號碼係九龍灣嗰邊，行唔到 */
+          num = streetNumber(addr, "偉業街", "wai yip street");
+          if (num != null) {
+            if (num >= 100) return { minutes: 13, matched: "偉業街" + num + "號（觀塘段）" };
+          } else if (/偉業街|wai yip street/.test(addr) &&
+              /觀塘|kwun tong/.test(addr) && !/九龍灣|kowloon bay/.test(addr)) {
+            return { minutes: 13, matched: "偉業街觀塘段" };
+          }
+          /* 牛頭角道全段喺牛頭角站至觀塘市中心之間，步行去到；
+             200 號打後近觀塘市中心，更加近 */
+          num = streetNumber(addr, "牛頭角道", "ngau tau kok road");
+          if (num != null) {
+            return num >= 200
+              ? { minutes: 10, matched: "牛頭角道" + num + "號" }
+              : { minutes: 15, matched: "牛頭角道" + num + "號（近牛頭角站）" };
+          }
+          if (/牛頭角道|ngau tau kok road/.test(addr) && /牛頭角站|觀塘站|裕民/.test(addr)) {
+            return { minutes: 15, matched: "牛頭角道近牛頭角站" };
+          }
+          /* 海濱道：100 號打後先係觀塘海濱一帶 */
+          num = streetNumber(addr, "海濱道", "hoi bun road");
+          if (num != null) {
+            if (num >= 100) return { minutes: 14, matched: "海濱道" + num + "號（觀塘段）" };
+          } else if (/海濱道|hoi bun road/.test(addr) &&
+              /觀塘|kwun tong/.test(addr) && !/九龍灣|kowloon bay/.test(addr)) {
+            return { minutes: 14, matched: "海濱道觀塘段" };
+          }
+          for (var i = 0; i < DIRECT_WALK_AREAS.length; i++) {
+            if (addr.indexOf(DIRECT_WALK_AREAS[i][0]) >= 0) {
+              return { minutes: DIRECT_WALK_AREAS[i][1], matched: DIRECT_WALK_AREAS[i][0] };
+            }
+          }
+        }
+        /* 人手指定咗最近站同步行分鐘，而經觀塘站行過去都喺上限內，
+           即係肯定步行去到（大廈去觀塘站 + 站去目的地） */
+        if (o.manualStation === "觀塘" && o.manualWalk != null) {
+          var viaStation = settings.originWalk + o.manualWalk;
+          if (viaStation <= settings.directWalkCap) {
+            return { minutes: viaStation, matched: "人手指定觀塘站步行" };
+          }
+        }
+        if (o.manualStation === "牛頭角" && o.manualWalk != null && o.manualWalk <= 1) {
+          return { minutes: 14 + o.manualWalk, matched: "人手指定牛頭角站步行" };
+        }
+        return null;
+      }
+      function directWalkPriority(o) {
+        var direct = directWalkEstimate(o);
+        return direct && direct.minutes <= settings.directWalkCap ? direct : null;
+      }
+
+      /* ================= 貨品分析 =================
+         先睇貨品再派單：手工撻、曲奇等盒裝穩陣貨，同單一 6 吋或以下蛋糕可步兵
+         （蛋糕可加手寫糖皮名牌、指定時間附加費、額外禮盒包裝等加購，唔計其他貨）；
+         蛋糕加其他貨品、7 吋或以上蛋糕、雙層蛋糕、2 個或以上蛋糕、甜品塔／
+         馬卡龍塔一律車隊；認唔到貨品或者蛋糕冇寫尺寸，標待確認暫列車隊。
+         尺寸寫法：選項入面 4" 即係 4 寸，5"／6"／7"／8"、4"+7"、5"+8"、6"+10"
+         同 4吋／4寸／四吋／六寸全部識睇；聖誕樹蛋糕冇選項，固定當 6 吋。 */
+      var CN_NUM = { "一": 1, "二": 2, "兩": 2, "三": 3, "四": 4, "五": 5, "六": 6, "七": 7, "八": 8, "九": 9, "十": 10 };
+      function normalizeGoodsText(t) {
+        var s = String(t == null ? "" : t).replace(/[０-９]/g, function (c) {
+          return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+        });
+        /* 各種吋號寫法統一做 "，例如 4”／4＂／4″ 都係 4 寸 */
+        s = s.replace(/[“”＂″]/g, '"');
+        return s.replace(/([一二兩三四五六七八九十])\s*(吋|寸|個|盒|件|層)/g, function (m, n, u) {
+          return CN_NUM[n] + u;
+        });
+      }
+      function parseItemQty(text) {
+        var t = normalizeGoodsText(text), m;
+        if ((m = t.match(/(?:數量|qty|quantity)\s*[:：]?\s*(\d+)/i))) return Math.max(1, Number(m[1]));
+        if ((m = t.match(/^\s*(\d+)\s*[x×]/i))) return Math.max(1, Number(m[1]));
+        if ((m = t.match(/[x×*]\s*(\d+)/i))) return Math.max(1, Number(m[1]));
+        if ((m = t.match(/(\d+)\s*(盒|個|份)(?![裝装])/))) return Math.max(1, Number(m[1]));
+        return 1;
+      }
+      function goodsItemDisplay(item) {
+        var text = item.text;
+        if (item.qty > 1 && !/[x×*]\s*\d+/i.test(text) && !/\d+\s*(盒|個|份)/.test(normalizeGoodsText(text))) {
+          text += " x" + item.qty;
+        }
+        return text;
+      }
+      /* 將商品詳情文字拆成逐件貨品；尺寸／上層／下層等選項行併返上一件 */
+      function parseGoodsItems(text, qtyOverride) {
+        var raw = String(text == null ? "" : text).trim();
+        if (!raw) return [];
+        var segments = raw.split(/\n|；|;/).map(function (x) { return x.trim(); }).filter(Boolean);
+        var merged = [];
+        segments.forEach(function (seg) {
+          if (merged.length && /^(尺寸|規格|上層|下層|口味|款式|留言|牌面|蠟燭)\s*[:：]/.test(seg)) {
+            merged[merged.length - 1] += " " + seg;
+          } else merged.push(seg);
+        });
+        return merged.map(function (seg) {
+          var qty = qtyOverride != null && merged.length === 1 ? qtyOverride : parseItemQty(seg);
+          var item = { text: seg, qty: Math.max(1, qty || 1) };
+          item.display = goodsItemDisplay(item);
+          return item;
+        });
+      }
+      function setOrderGoods(o, items, hasProductColumn) {
+        o.productItems = items || [];
+        o.productDetail = o.productItems.map(function (it) { return it.display; }).join("\n");
+        o.goodsDisplay = o.productItems.map(function (it) { return it.display; }).join("；");
+        o.totalQty = o.productItems.reduce(function (sum, it) { return sum + it.qty; }, 0);
+        o.hasProductColumn = !!hasProductColumn;
+        return o;
+      }
+      function analyzeGoods(o) {
+        if (!o.productItems || o.productItems.length === 0) {
+          return o.hasProductColumn
+            ? { status: "review", reasons: ["商品詳情空白，認唔到貨品，待確認（暫列車隊）"] }
+            : { status: "none", reasons: [] };
+        }
+        var vehicle = [], review = [], cakeCount = 0, otherGoods = [];
+        /* 加購／費用豁免：唔計「其他貨」，蛋糕加呢啲照樣可以步兵 */
+        var exemptRe = /手寫糖皮|糖皮訊息名牌|糖皮名牌|糖皮牌|蛋糕插牌|插牌|蛋糕牌|指定時間送貨附加費|附加費|服務費|運費|額外禮盒包裝|禮盒包裝|吉盒|保溫袋|蠟燭/;
+        var safeRe = /撻|曲奇|餅|cookies?|果醬|朱古力|冬甩|布朗尼|倒數日曆|棒棒糖|lollipop|禮盒|馬卡龍|macaron|泡芙|布甸|布丁|甜品杯|啫喱|果凍/;
+        o.productItems.forEach(function (item) {
+          var t = normalizeGoodsText(item.text).toLowerCase();
+          var qty = item.qty || 1;
+          var short = item.text.length > 24 ? item.text.slice(0, 24) + "…" : item.text;
+          if (exemptRe.test(t) || /^\s*指定時間(\s*x\s*\d+)?\s*$/.test(t)) return;
+          var sizes = [];
+          /* 4" 即係 4 寸；同時認 4吋／4寸／四吋／六寸（中文數字已轉做阿拉伯數字） */
+          var sizeRe = /(\d+(?:\.\d+)?)\s*(?:吋|寸|"|inch)/g, sm;
+          while ((sm = sizeRe.exec(t)) !== null) sizes.push(Number(sm[1]));
+          var isDouble = /雙層|double|two[-\s]?tier/.test(t) ||
+            /\d+(?:\.\d+)?\s*(?:吋|寸|")\s*\+\s*\d+/.test(t) ||
+            /\d+\s*\+\s*\d+\s*(?:吋|寸|")/.test(t);
+          var isTower = /甜品塔|馬卡龍塔|蛋糕塔|dessert\s*tower|macaron\s*tower/.test(t);
+          var isCupcake = /cupcake|杯子蛋糕/.test(t);
+          var isCake = !isCupcake &&
+            (/蛋糕|cake/.test(t) || (sizes.length > 0 && !safeRe.test(t)));
+          if (isTower) {
+            vehicle.push("甜品塔／馬卡龍塔（危險易爛大件貨）");
+            otherGoods.push(short);
+            return;
+          }
+          if (isDouble) { vehicle.push("雙層蛋糕"); cakeCount += qty; return; }
+          if (isCake) {
+            cakeCount += qty;
+            /* 聖誕樹蛋糕冇選項，固定當 6 吋 */
+            if (!sizes.length && /聖誕樹蛋糕/.test(t)) sizes = [6];
+            if (!sizes.length) {
+              review.push("蛋糕未寫尺寸，待確認（暫列車隊）");
+            } else {
+              var biggest = Math.max.apply(null, sizes);
+              if (biggest > 6) {
+                vehicle.push(String(biggest).replace(/\.0$/, "") + "吋蛋糕（7吋或以上）");
+              }
+            }
+            return;
+          }
+          if (isCupcake || safeRe.test(t)) { otherGoods.push(short); return; }
+          otherGoods.push(short);
+          review.push("認唔到貨品「" + short + "」，待確認（暫列車隊）");
+        });
+        if (cakeCount >= 2) vehicle.push(cakeCount + "個蛋糕（2個或以上）");
+        /* 蛋糕加其他貨品一律車隊（名牌／附加費／額外禮盒包裝等豁免唔計） */
+        if (cakeCount >= 1 && otherGoods.length) {
+          vehicle.push("蛋糕加其他貨品（" + otherGoods.join("、") + "），唔交步兵");
+        }
+        var dedupe = function (list) {
+          return list.filter(function (x, i) { return list.indexOf(x) === i; });
+        };
+        vehicle = dedupe(vehicle); review = dedupe(review);
+        if (vehicle.length) return { status: "vehicle", reasons: vehicle, reviewReasons: review };
+        if (review.length) return { status: "review", reasons: review };
+        return { status: "ok", reasons: [] };
+      }
+
+      function classify(o) {
+        if (o.orderType === "pickup") return { cls: "pickup", reasons: ["門市自取，唔使派送"], est: null };
+        var est = estimateOrder(o);
+        var goods = analyzeGoods(o);
+        var goodsVehicleReasons = goods.status === "vehicle"
+          ? goods.reasons.map(function (r) { return "貨品派車隊：" + r; }) : [];
+        var goodsReviewReasons = goods.status === "review" ? goods.reasons
+          : (goods.reviewReasons || []);
+        /* 最高優先：步行直達（預設 15 分鐘內，唔使搭車）不論貨品、數量、
+           價錢（包括超過上限、7吋以上／雙層蛋糕、蛋糕加其他貨、冇寫價錢）
+           一律優先步兵；只有門市自取（上面已處理）同人手改分類先例外 */
+        var direct = directWalkPriority(o);
+        var directReason = direct
+          ? "步行" + settings.directWalkCap + "分鐘內，優先步兵（由成業工業大廈步行約 " +
+            direct.minutes + " 分鐘，唔使搭車；不論貨品、數量、價錢）"
+          : "";
+        if (o.override === "foot") {
+          return { cls: "foot", est: est, directWalk: direct,
+            reasons: ["人手指定交步兵"].concat(direct ? [directReason] : [],
+              goodsVehicleReasons, goodsReviewReasons) };
+        }
+        if (o.override === "vehicle") {
+          return { cls: "vehicle", est: est, directWalk: null,
+            reasons: ["人手指定交車隊"].concat(direct ? [directReason + "，但人手指定車隊"] : [],
+              goodsVehicleReasons, goodsReviewReasons) };
+        }
+        if (direct) {
+          var overridden = goodsVehicleReasons.concat(goodsReviewReasons);
+          if (o.amount == null) overridden.push("冇寫價錢");
+          else if (o.amount > settings.amountCap) {
+            overridden.push("金額 HK$" + fmtMoney(o.amount) + " 超過 HK$" + fmtMoney(settings.amountCap));
+          }
+          return { cls: "foot", est: est, directWalk: direct,
+            reasons: [directReason].concat(overridden.length
+              ? ["原本屬車隊／待確認條件（" + overridden.join("；") + "），步行優先照派步兵"]
+              : []) };
+        }
+        var vehicleReasons = goodsVehicleReasons.slice();
+        if (o.amount == null) {
+          vehicleReasons.push("冇寫價錢，自動派車隊");
+        } else if (o.amount > settings.amountCap) {
+          vehicleReasons.push("金額 HK$" + fmtMoney(o.amount) + " 超過 HK$" +
+            fmtMoney(settings.amountCap) + "（高單價風險）");
+        }
+        if (vehicleReasons.length) {
+          return { cls: "vehicle", est: est, reasons: vehicleReasons.concat(goodsReviewReasons) };
+        }
+        if (goods.status === "review") return { cls: "review", est: est, reasons: goods.reasons };
+        if (!est) {
+          return { cls: "review", est: null, reasons: ["地址認唔出地區／最近港鐵站，請人手確認（暫列車隊）"] };
+        }
+        var reasons = [];
+        if (est.note) reasons.push(est.note);
+        if (est.walk > settings.walkCap) {
+          reasons.push("最近港鐵站（" + est.station + "站）步行約 " + est.walk + " 分鐘，超過 " + settings.walkCap + " 分鐘");
+        }
+        if (est.total > settings.totalCap) {
+          reasons.push("總預計時間約 " + est.total + " 分鐘，超過 " + settings.totalCap + " 分鐘");
+        }
+        if (reasons.length) return { cls: "vehicle", reasons: reasons, est: est };
+        var footReasons = [];
+        if (goods.status === "ok") {
+          footReasons.push("貨品可步兵" + (o.goodsDisplay ? "（" + o.goodsDisplay + "）" : ""));
+        }
+        footReasons.push("金額、總時間（約 " + est.total + " 分鐘）同站距都符合步兵條件");
+        return { cls: "foot", est: est, reasons: footReasons };
+      }
+
+      function sortOrders(list) {
+        return list.slice().sort(function (a, b) {
+          var t = TYPE_ORDER[a.orderType] - TYPE_ORDER[b.orderType];
+          if (t !== 0) return t;
+          var am = a.sortMinutes == null ? Number.MAX_SAFE_INTEGER : a.sortMinutes;
+          var bm = b.sortMinutes == null ? Number.MAX_SAFE_INTEGER : b.sortMinutes;
+          if (am !== bm) return am - bm;
+          return a.id - b.id;
+        });
+      }
+      function classifiedOrders() {
+        return sortOrders(orders).map(function (o) {
+          var c = classify(o);
+          return { order: o, cls: c.cls, reasons: c.reasons, est: c.est, directWalk: c.directWalk || null };
+        });
+      }
+      function reportRows() {
+        return classifiedOrders().filter(function (x) {
+          if (report === "all") return true;
+          if (report === "foot") return x.cls === "foot";
+          return x.cls === "vehicle" || x.cls === "review";
+        });
+      }
+      function fmtTimeLabel(o) {
+        if (o.timeLabel) return o.timeLabel;
+        if (o.sortMinutes != null) return pad2(Math.floor(o.sortMinutes / 60)) + ":" + pad2(o.sortMinutes % 60);
+        return "—";
+      }
+
+      /* ================= 匯入欄位辨認 ================= */
+      var FIELD_LABEL = {
+        orderNo: "訂單編號", address: "送貨地址", amount: "金額", orderType: "訂單類型",
+        timeLabel: "送貨時間／時段", shipmentDate: "到貨日期欄",
+        productDetail: "商品名稱／商品詳情", productSpec: "選項／商品規格", qty: "數量",
+        recipient: "收件人", phone: "電話", note: "備註"
+      };
+      var FIELD_KEYWORDS = {
+        orderNo: ["訂單編號", "訂單號", "單號", "編號", "order", "invoice", "no."],
+        address: ["地址", "送貨地點", "收件地址", "address", "地點"],
+        amount: ["金額", "總額", "貨款", "付款", "amount", "total", "價錢", "收費"],
+        orderType: ["類型", "訂單類型", "送貨方式", "取貨方式", "派送方式", "type", "方式"],
+        timeLabel: ["送貨時間", "指定時間", "時段", "時間", "日期", "time", "slot", "預約"],
+        shipmentDate: ["到貨日期", "到貨日", "送達日期", "到達日期", "出貨日期", "送貨日期",
+          "發貨日期", "派送日期", "交貨日期", "出貨日", "送貨日", "發貨日",
+          "arrival date", "delivery date", "shipment date", "ship date"],
+        productDetail: ["商品詳情", "商品明細", "產品詳情", "貨品詳情", "訂單詳情",
+          "商品名稱", "產品名稱", "貨品名稱", "商品", "產品", "貨品", "product", "item"],
+        productSpec: ["選項", "商品規格", "規格", "尺寸", "款式", "options", "variant", "option"],
+        qty: ["數量", "件數", "qty", "quantity"],
+        recipient: ["收件人", "客人", "顧客", "姓名", "聯絡人", "name", "customer"],
+        phone: ["電話", "手機", "聯絡電話", "phone", "tel", "mobile"],
+        note: ["備註", "備注", "remark", "note", "留言"]
+      };
+      function detectHeaderRow(rows) {
+        var best = 0, bestScore = -1;
+        for (var i = 0; i < Math.min(rows.length, 6); i++) {
+          var score = 0;
+          (rows[i] || []).forEach(function (cell) {
+            var c = String(cell).trim().toLowerCase();
+            if (!c) return;
+            Object.values(FIELD_KEYWORDS).forEach(function (keywords) {
+              if (keywords.some(function (k) { return c.indexOf(k) >= 0; })) score++;
+            });
+          });
+          if (score > bestScore) { bestScore = score; best = i; }
+        }
+        return best;
+      }
+      function detectMapping(header) {
+        var mapping = {}, used = {};
+        ["shipmentDate", "orderType", "timeLabel", "orderNo", "address", "amount", "productDetail", "productSpec", "qty", "phone", "recipient", "note"].forEach(function (field) {
+          var found = -1;
+          for (var ki = 0; ki < FIELD_KEYWORDS[field].length && found < 0; ki++) {
+            var keyword = FIELD_KEYWORDS[field][ki];
+            for (var i = 0; i < header.length; i++) {
+              var headerText = String(header[i]).trim().toLowerCase();
+              if (used[i] || headerText.indexOf(keyword) < 0) continue;
+              /* 「到貨日期及時間」呢類合併欄留俾送貨時間用嚟排序，日期照樣讀得到；
+                 出單／下單日期永遠唔可以當到貨日期或者送貨時間。 */
+              if (field === "shipmentDate" &&
+                  (/時間|時段|time|slot/.test(headerText) || ORDER_DATE_RE.test(headerText))) continue;
+              if (field === "timeLabel" && ORDER_DATE_RE.test(headerText)) continue;
+              if (field === "productDetail" && /金額|總額|價錢|數量|運費|折扣/.test(headerText)) continue;
+              if (field === "productSpec" && /金額|總額|價錢|數量/.test(headerText)) continue;
+              found = i; break;
+            }
+          }
+          mapping[field] = found;
+          if (found >= 0) used[found] = true;
+        });
+        return mapping;
+      }
+      function parseOrderType(raw, fallback) {
+        var t = String(raw || "").trim();
+        if (!t) return fallback;
+        if (/自取|自提|門市取|pickup|pick.?up/i.test(t)) return "pickup";
+        if (/時段|slot/i.test(t)) return "slot";
+        if (/指定時間|定時|specific/i.test(t)) return "specific";
+        if (/送貨|派送|速遞|delivery/i.test(t)) return fallback === "pickup" ? "slot" : fallback;
+        return fallback;
+      }
+      function parseTimeMinutes(raw) {
+        var t = String(raw || "").trim();
+        if (!t) return null;
+        if (/^\d+(\.\d+)?$/.test(t)) {
+          var n = Number(t);
+          if (n > 0 && n < 1) return Math.round(n * 24 * 60);
+          if (n >= 20000 && n < 80000) {
+            var frac = n - Math.floor(n);
+            return frac > 0 ? Math.round(frac * 24 * 60) : null;
+          }
+          if (n >= 0 && n <= 23) return n * 60;
+          return null;
+        }
+        var meridiem = /下午|晚上|夜晚|pm/i.test(t) ? 12 : (/上午|早上|清晨|am/i.test(t) ? 0 : null);
+        var hm = t.match(/(\d{1,2})\s*[:：]\s*(\d{2})/);
+        if (hm) {
+          var h = Number(hm[1]), m = Number(hm[2]);
+          if (meridiem === 12 && h < 12) h += 12;
+          if (meridiem === 0 && h === 12) h = 0;
+          return h <= 23 && m <= 59 ? h * 60 + m : null;
+        }
+        var dot = t.match(/(\d{1,2})\s*[點时時]\s*(半|(\d{1,2})\s*分?)?/);
+        if (dot) {
+          var h2 = Number(dot[1]);
+          var m2 = dot[2] === "半" ? 30 : (dot[3] ? Number(dot[3]) : 0);
+          if (meridiem === 12 && h2 < 12) h2 += 12;
+          if (meridiem === 0 && h2 === 12) h2 = 0;
+          if (h2 <= 23 && m2 <= 59) return h2 * 60 + m2;
+        }
+        return null;
+      }
+      function prettyTimeLabel(raw, minutes) {
+        var t = String(raw || "").trim();
+        if (/^\d+(\.\d+)?$/.test(t)) {
+          var serial = Number(t);
+          if (serial >= 20000 && serial < 80000) {
+            var d = new Date(Date.UTC(1899, 11, 30) + Math.floor(serial) * 86400000);
+            var dateLabel = d.getUTCFullYear() + "-" + pad2(d.getUTCMonth() + 1) + "-" + pad2(d.getUTCDate());
+            return minutes != null
+              ? dateLabel + " " + pad2(Math.floor(minutes / 60)) + ":" + pad2(minutes % 60)
+              : dateLabel;
+          }
+        }
+        if (/^\d+(\.\d+)?$/.test(t) && minutes != null) {
+          return pad2(Math.floor(minutes / 60)) + ":" + pad2(minutes % 60);
+        }
+        return t;
+      }
+      function parseAmount(raw) {
+        var cleaned = String(raw || "").replace(/hk\$|\$|,/gi, "").trim();
+        var n = Number(cleaned);
+        return isFinite(n) && n > 0 ? n : null;
+      }
+
+      /* ================= Excel 讀寫（內置，唔使外加套件） =================
+         .xlsx 係 zip 包住 XML：讀取用瀏覽器 DecompressionStream 解壓，
+         匯出就砌返一個真 .xlsx（步兵單行填綠色 highlight）。 */
+      function parseSpreadsheet(file) {
+        return file.arrayBuffer().then(function (buf) {
+          var bytes = new Uint8Array(buf);
+          var lower = file.name.toLowerCase();
+          if (bytes[0] === 0x50 && bytes[1] === 0x4b) return parseXlsx(bytes);
+          if (bytes[0] === 0xd0 && bytes[1] === 0xcf) return parseXls(bytes);
+          if (/\.(csv|tsv|txt)$/.test(lower)) {
+            return [{ name: file.name, rows: parseCsv(decodeText(bytes), lower.endsWith(".tsv") ? "\t" : ",") }];
+          }
+          return [{ name: file.name, rows: parseCsv(decodeText(bytes), ",") }];
+        });
+      }
+      function decodeText(bytes) {
+        try {
+          return new TextDecoder("utf-8", { fatal: true }).decode(bytes).replace(/^\uFEFF/, "");
+        } catch (e) {
+          try { return new TextDecoder("big5").decode(bytes).replace(/^\uFEFF/, ""); }
+          catch (e2) { return new TextDecoder("utf-8").decode(bytes).replace(/^\uFEFF/, ""); }
+        }
+      }
+      function parseCsv(text, delimiter) {
+        var rows = [], row = [], cell = "", inQuotes = false;
+        for (var i = 0; i < text.length; i++) {
+          var ch = text[i];
+          if (inQuotes) {
+            if (ch === '"') {
+              if (text[i + 1] === '"') { cell += '"'; i++; } else inQuotes = false;
+            } else cell += ch;
+          } else if (ch === '"') inQuotes = true;
+          else if (ch === delimiter) { row.push(cell); cell = ""; }
+          else if (ch === "\n" || ch === "\r") {
+            if (ch === "\r" && text[i + 1] === "\n") i++;
+            row.push(cell); cell = ""; rows.push(row); row = [];
+          } else cell += ch;
+        }
+        if (cell !== "" || row.length > 0) { row.push(cell); rows.push(row); }
+        return rows;
+      }
+      function inflateRaw(data) {
+        var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return new Response(stream).arrayBuffer().then(function (buf) { return new Uint8Array(buf); });
+      }
+      function unzip(bytes) {
+        var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        var entries = {}, jobs = [], offset = 0;
+        while (offset + 30 <= bytes.length) {
+          if (view.getUint32(offset, true) !== 0x04034b50) break;
+          var method = view.getUint16(offset + 8, true);
+          var compressedSize = view.getUint32(offset + 18, true);
+          var nameLen = view.getUint16(offset + 26, true);
+          var extraLen = view.getUint16(offset + 28, true);
+          var nameStart = offset + 30;
+          var dataStart = nameStart + nameLen + extraLen;
+          var name = new TextDecoder("utf-8").decode(bytes.subarray(nameStart, nameStart + nameLen));
+          if (compressedSize === 0) {
+            var end = bytes.length;
+            for (var i = dataStart; i + 4 <= bytes.length; i++) {
+              var sig = view.getUint32(i, true);
+              if (sig === 0x04034b50 || sig === 0x02014b50 || sig === 0x08074b50) { end = i; break; }
+            }
+            compressedSize = end - dataStart;
+          }
+          (function (entryName, entryMethod, compressed) {
+            if (compressed.length > 0 || entryMethod === 0) {
+              if (entryMethod === 0) entries[entryName] = compressed.slice();
+              else if (entryMethod === 8) {
+                jobs.push(inflateRaw(compressed).then(function (out) { entries[entryName] = out; }));
+              }
+            }
+          })(name, method, bytes.subarray(dataStart, dataStart + compressedSize));
+          offset = dataStart + compressedSize;
+        }
+        return Promise.all(jobs).then(function () {
+          if (Object.keys(entries).length === 0) {
+            throw new Error("讀唔到呢個 Excel 檔，檔案可能已損壞。請重新另存為 .xlsx 再試。");
+          }
+          return entries;
+        });
+      }
+      function parseXml(bytes) {
+        return new DOMParser().parseFromString(new TextDecoder("utf-8").decode(bytes), "application/xml");
+      }
+      function colIndex(ref) {
+        var idx = 0;
+        for (var i = 0; i < ref.length; i++) {
+          var ch = ref[i];
+          if (ch >= "A" && ch <= "Z") idx = idx * 26 + (ch.charCodeAt(0) - 64);
+          else if (ch >= "a" && ch <= "z") idx = idx * 26 + (ch.charCodeAt(0) - 96);
+          else break;
+        }
+        return idx - 1;
+      }
+      function parseXlsx(bytes) {
+        return unzip(bytes).then(function (parts) {
+          var sharedStrings = [];
+          if (parts["xl/sharedStrings.xml"]) {
+            var ssDoc = parseXml(parts["xl/sharedStrings.xml"]);
+            Array.prototype.forEach.call(ssDoc.getElementsByTagName("si"), function (si) {
+              var text = "";
+              Array.prototype.forEach.call(si.getElementsByTagName("t"), function (t) { text += t.textContent || ""; });
+              sharedStrings.push(text);
+            });
+          }
+          var sheetParts = [];
+          var workbook = parts["xl/workbook.xml"], rels = parts["xl/_rels/workbook.xml.rels"];
+          if (workbook && rels) {
+            var relMap = {};
+            Array.prototype.forEach.call(parseXml(rels).getElementsByTagName("Relationship"), function (rel) {
+              if (rel.getAttribute("Id") && rel.getAttribute("Target")) {
+                relMap[rel.getAttribute("Id")] = rel.getAttribute("Target");
+              }
+            });
+            Array.prototype.forEach.call(parseXml(workbook).getElementsByTagName("sheet"), function (sheet) {
+              var rid = sheet.getAttribute("r:id") ||
+                sheet.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships", "id");
+              var target = rid ? relMap[rid] : null;
+              if (target) {
+                var path = target.charAt(0) === "/" ? target.slice(1)
+                  : target.indexOf("xl/") === 0 ? target
+                  : "xl/" + target.replace(/^\.\//, "");
+                sheetParts.push({ name: sheet.getAttribute("name") || "工作表", path: path });
+              }
+            });
+          }
+          if (sheetParts.length === 0) {
+            Object.keys(parts).forEach(function (path) {
+              if (/^xl\/worksheets\/sheet\d+\.xml$/.test(path)) {
+                sheetParts.push({ name: path.split("/").pop(), path: path });
+              }
+            });
+            sheetParts.sort(function (a, b) { return a.path.localeCompare(b.path); });
+          }
+          if (sheetParts.length === 0) throw new Error("Excel 檔入面搵唔到工作表，請確認檔案內容。");
+          var sheets = [];
+          sheetParts.forEach(function (sp) {
+            var part = parts[sp.path];
+            if (!part) return;
+            var doc = parseXml(part), rows = [];
+            Array.prototype.forEach.call(doc.getElementsByTagName("row"), function (rowEl) {
+              var cells = [];
+              Array.prototype.forEach.call(rowEl.getElementsByTagName("c"), function (c) {
+                var ref = c.getAttribute("r") || "";
+                var idx = ref ? colIndex(ref) : cells.length;
+                var type = c.getAttribute("t") || "";
+                var value = "";
+                if (type === "inlineStr") {
+                  Array.prototype.forEach.call(c.getElementsByTagName("t"), function (t) { value += t.textContent || ""; });
+                } else {
+                  var vEl = c.getElementsByTagName("v")[0];
+                  var v = vEl ? vEl.textContent || "" : "";
+                  value = type === "s" ? (sharedStrings[Number(v)] || "") : v;
+                }
+                while (cells.length < idx) cells.push("");
+                cells[idx] = value;
+              });
+              rows.push(cells);
+            });
+            sheets.push({ name: sp.name, rows: rows });
+          });
+          return sheets;
+        });
+      }
+
+      /* 舊版 .xls（BIFF8）讀取：OLE2 複合檔案包住 Workbook stream，
+         入面係一串 BIFF records（SST 字串表 + LABELSST／NUMBER／RK 等儲存格）。
+         SHOPLINE 匯出嘅 .xls 就係呢種格式，內置解析，唔使轉 .xlsx。 */
+      function parseXls(bytes) {
+        try {
+          return parseXlsInner(bytes);
+        } catch (e) {
+          throw new Error("讀唔到呢個 .xls 檔，檔案可能已損壞。請重新匯出訂單再試。");
+        }
+      }
+      function parseXlsInner(bytes) {
+        var view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+        function u16(o) { return view.getUint16(o, true); }
+        function u32(o) { return view.getUint32(o, true); }
+        var sectorSize = 1 << u16(30), miniSectorSize = 1 << u16(32);
+        var firstDirSector = u32(48), miniCutoff = u32(56);
+        var firstMiniFatSector = u32(60), firstDifatSector = u32(68);
+        function sectorBytes(s) {
+          var start = 512 + s * sectorSize;
+          return bytes.subarray(start, start + sectorSize);
+        }
+        var difat = [], i;
+        for (i = 0; i < 109; i++) {
+          var ds = u32(76 + i * 4);
+          if (ds < 0xFFFFFFFA) difat.push(ds);
+        }
+        var difatNext = firstDifatSector, guard = 0;
+        while (difatNext < 0xFFFFFFFA && guard++ < 1000) {
+          var dsec = sectorBytes(difatNext);
+          var dv = new DataView(dsec.buffer, dsec.byteOffset, dsec.byteLength);
+          for (i = 0; i < sectorSize / 4 - 1; i++) {
+            var fs = dv.getUint32(i * 4, true);
+            if (fs < 0xFFFFFFFA) difat.push(fs);
+          }
+          difatNext = dv.getUint32(sectorSize - 4, true);
+        }
+        var fat = [];
+        difat.forEach(function (s) {
+          var sec = sectorBytes(s);
+          var sv = new DataView(sec.buffer, sec.byteOffset, sec.byteLength);
+          for (var j = 0; j < sectorSize / 4; j++) fat.push(sv.getUint32(j * 4, true));
+        });
+        function readChain(start) {
+          var chunks = [], s = start, seen = {};
+          while (s < 0xFFFFFFFA && !seen[s]) {
+            seen[s] = true;
+            chunks.push(sectorBytes(s));
+            s = fat[s];
+          }
+          var total = chunks.reduce(function (sum, c) { return sum + c.length; }, 0);
+          var out = new Uint8Array(total), pos = 0;
+          chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+          return out;
+        }
+        var dirBytes = readChain(firstDirSector);
+        var dirView = new DataView(dirBytes.buffer, dirBytes.byteOffset, dirBytes.byteLength);
+        var entries = [];
+        for (i = 0; i + 128 <= dirBytes.length; i += 128) {
+          var nameLen = dirView.getUint16(i + 64, true);
+          if (!nameLen) continue;
+          var name = "";
+          for (var n = 0; n + 1 < nameLen - 1; n += 2) {
+            name += String.fromCharCode(dirView.getUint16(i + n, true));
+          }
+          entries.push({
+            name: name, type: dirBytes[i + 66],
+            start: dirView.getUint32(i + 116, true),
+            size: dirView.getUint32(i + 120, true)
+          });
+        }
+        var root = entries.filter(function (e) { return e.type === 5; })[0];
+        var miniStream = root ? readChain(root.start).subarray(0, root.size) : new Uint8Array(0);
+        var miniFat = [];
+        if (firstMiniFatSector < 0xFFFFFFFA) {
+          var mfBytes = readChain(firstMiniFatSector);
+          var mfView = new DataView(mfBytes.buffer, mfBytes.byteOffset, mfBytes.byteLength);
+          for (i = 0; i + 4 <= mfBytes.length; i += 4) miniFat.push(mfView.getUint32(i, true));
+        }
+        function readStream(entry) {
+          if (entry.size < miniCutoff && entry.type !== 5) {
+            var chunks = [], s = entry.start, seen = {};
+            while (s < 0xFFFFFFFA && !seen[s]) {
+              seen[s] = true;
+              chunks.push(miniStream.subarray(s * miniSectorSize, (s + 1) * miniSectorSize));
+              s = miniFat[s];
+            }
+            var total = chunks.reduce(function (sum, c) { return sum + c.length; }, 0);
+            var out = new Uint8Array(total), pos = 0;
+            chunks.forEach(function (c) { out.set(c, pos); pos += c.length; });
+            return out.subarray(0, entry.size);
+          }
+          return readChain(entry.start).subarray(0, entry.size);
+        }
+        var wbEntry = entries.filter(function (e) {
+          return e.name === "Workbook" || e.name === "Book";
+        })[0];
+        if (!wbEntry) throw new Error("no workbook stream");
+        var wb = readStream(wbEntry);
+        var wbView = new DataView(wb.buffer, wb.byteOffset, wb.byteLength);
+        /* 先掃一次 records：拎工作表位置同 SST（連 CONTINUE） */
+        var sheetsMeta = [], sstSegments = null, pos = 0;
+        while (pos + 4 <= wb.length) {
+          var rt = wbView.getUint16(pos, true), len = wbView.getUint16(pos + 2, true);
+          var payloadStart = pos + 4;
+          if (rt === 0x0085) { /* BOUNDSHEET */
+            var offset = wbView.getUint32(payloadStart, true);
+            var sheetType = wb[payloadStart + 5];
+            var cch = wb[payloadStart + 6], flags = wb[payloadStart + 7];
+            var sheetName = "", p = payloadStart + 8;
+            for (i = 0; i < cch; i++) {
+              if (flags & 1) { sheetName += String.fromCharCode(wbView.getUint16(p, true)); p += 2; }
+              else sheetName += String.fromCharCode(wb[p++]);
+            }
+            if (sheetType === 0) sheetsMeta.push({ name: sheetName || "工作表", offset: offset });
+          } else if (rt === 0x00FC) { /* SST */
+            sstSegments = [wb.subarray(payloadStart, payloadStart + len)];
+          } else if (rt === 0x003C && sstSegments) { /* CONTINUE */
+            sstSegments.push(wb.subarray(payloadStart, payloadStart + len));
+          }
+          pos = payloadStart + len;
+        }
+        var sharedStrings = sstSegments ? parseSst(sstSegments) : [];
+        if (!sheetsMeta.length) throw new Error("no worksheet");
+        return sheetsMeta.map(function (meta) {
+          return { name: meta.name, rows: parseBiffSheet(wb, wbView, meta.offset, sharedStrings) };
+        });
+      }
+      /* SST 字串表：字串可以跨 CONTINUE record，跨界時第一個 byte 係新嘅
+         壓縮旗標（0=單 byte 字元、1=UTF-16LE），要跟住轉。 */
+      function parseSst(segments) {
+        var seg = 0, pos = 8; /* 跳過 total + unique 兩個 u32 */
+        var segView = function () {
+          var s = segments[seg];
+          return new DataView(s.buffer, s.byteOffset, s.byteLength);
+        };
+        function advance() { seg++; pos = 0; return seg < segments.length; }
+        function readU8() {
+          while (pos >= segments[seg].length) { if (!advance()) return 0; }
+          return segments[seg][pos++];
+        }
+        function readU16() { var lo = readU8(); return lo | (readU8() << 8); }
+        function readU32() {
+          return (readU8() | (readU8() << 8) | (readU8() << 16) | (readU8() << 24)) >>> 0;
+        }
+        function skip(count) { for (var i = 0; i < count; i++) readU8(); }
+        var strings = [];
+        var unique = segments[0].length >= 8
+          ? new DataView(segments[0].buffer, segments[0].byteOffset, segments[0].byteLength)
+              .getUint32(4, true)
+          : 0;
+        for (var si = 0; si < unique; si++) {
+          if (seg >= segments.length) break;
+          var cch = readU16(), flags = readU8();
+          var richRuns = (flags & 0x08) ? readU16() : 0;
+          var phoneticSize = (flags & 0x04) ? readU32() : 0;
+          var unicode = !!(flags & 0x01), text = "";
+          for (var ci = 0; ci < cch; ci++) {
+            if (pos >= segments[seg].length) {
+              if (!advance()) break;
+              unicode = !!(segments[seg][pos++] & 0x01);
+            }
+            if (unicode) {
+              if (pos + 1 >= segments[seg].length && pos < segments[seg].length) {
+                var loByte = segments[seg][pos++];
+                if (!advance()) { text += String.fromCharCode(loByte); break; }
+                pos++; /* CONTINUE 旗標 byte */
+                text += String.fromCharCode(loByte | (segments[seg][pos++] << 8));
+              } else {
+                text += String.fromCharCode(segView().getUint16(pos, true));
+                pos += 2;
+              }
+            } else {
+              text += String.fromCharCode(segments[seg][pos++]);
+            }
+          }
+          skip(richRuns * 4 + phoneticSize);
+          strings.push(text);
+        }
+        return strings;
+      }
+      function rkToNumber(rk) {
+        var divide100 = rk & 1, isInt = rk & 2, value;
+        if (isInt) {
+          value = rk >>> 2;
+          if (value & 0x20000000) value -= 0x40000000;
+        } else {
+          var buf = new ArrayBuffer(8), dv = new DataView(buf);
+          dv.setUint32(4, rk & 0xFFFFFFFC, true);
+          value = dv.getFloat64(0, true);
+        }
+        return divide100 ? value / 100 : value;
+      }
+      function biffNumberText(n) {
+        if (!isFinite(n)) return "";
+        return String(Math.round(n * 1e10) / 1e10);
+      }
+      function parseBiffSheet(wb, wbView, startOffset, sharedStrings) {
+        var rows = [], pos = startOffset, pendingFormulaCell = null;
+        function setCell(r, c, value) {
+          while (rows.length <= r) rows.push([]);
+          while (rows[r].length <= c) rows[r].push("");
+          rows[r][c] = value;
+        }
+        var guard = 0;
+        while (pos + 4 <= wb.length && guard++ < 2000000) {
+          var rt = wbView.getUint16(pos, true), len = wbView.getUint16(pos + 2, true);
+          var p = pos + 4;
+          if (rt === 0x000A) break; /* EOF */
+          if (rt === 0x00FD) { /* LABELSST */
+            setCell(wbView.getUint16(p, true), wbView.getUint16(p + 2, true),
+              sharedStrings[wbView.getUint32(p + 6, true)] || "");
+          } else if (rt === 0x0203) { /* NUMBER */
+            setCell(wbView.getUint16(p, true), wbView.getUint16(p + 2, true),
+              biffNumberText(wbView.getFloat64(p + 6, true)));
+          } else if (rt === 0x027E) { /* RK */
+            setCell(wbView.getUint16(p, true), wbView.getUint16(p + 2, true),
+              biffNumberText(rkToNumber(wbView.getUint32(p + 6, true))));
+          } else if (rt === 0x00BD) { /* MULRK */
+            var mr = wbView.getUint16(p, true), mc = wbView.getUint16(p + 2, true);
+            var lastCol = wbView.getUint16(p + len - 2, true);
+            for (var c = mc; c <= lastCol; c++) {
+              setCell(mr, c, biffNumberText(
+                rkToNumber(wbView.getUint32(p + 4 + (c - mc) * 6 + 2, true))));
+            }
+          } else if (rt === 0x0204) { /* LABEL */
+            var lr = wbView.getUint16(p, true), lc = wbView.getUint16(p + 2, true);
+            var lcch = wbView.getUint16(p + 6, true), lflags = wb[p + 8], lp = p + 9, ltext = "";
+            for (var li = 0; li < lcch && lp < p + len; li++) {
+              if (lflags & 1) { ltext += String.fromCharCode(wbView.getUint16(lp, true)); lp += 2; }
+              else ltext += String.fromCharCode(wb[lp++]);
+            }
+            setCell(lr, lc, ltext);
+          } else if (rt === 0x0205) { /* BOOLERR */
+            setCell(wbView.getUint16(p, true), wbView.getUint16(p + 2, true),
+              wb[p + 7] ? "" : (wb[p + 6] ? "TRUE" : "FALSE"));
+          } else if (rt === 0x0006) { /* FORMULA（用快取結果） */
+            var fr = wbView.getUint16(p, true), fc = wbView.getUint16(p + 2, true);
+            if (wb[p + 12] === 0xFF && wb[p + 13] === 0xFF) {
+              if (wb[p + 6] === 0) pendingFormulaCell = { r: fr, c: fc };
+              else if (wb[p + 6] === 1) setCell(fr, fc, wb[p + 8] ? "TRUE" : "FALSE");
+              else setCell(fr, fc, "");
+            } else {
+              setCell(fr, fc, biffNumberText(wbView.getFloat64(p + 6, true)));
+            }
+          } else if (rt === 0x0207 && pendingFormulaCell) { /* STRING */
+            var scch = wbView.getUint16(p, true), sflags = wb[p + 2], sp = p + 3, stext = "";
+            for (var sj = 0; sj < scch && sp < p + len; sj++) {
+              if (sflags & 1) { stext += String.fromCharCode(wbView.getUint16(sp, true)); sp += 2; }
+              else stext += String.fromCharCode(wb[sp++]);
+            }
+            setCell(pendingFormulaCell.r, pendingFormulaCell.c, stext);
+            pendingFormulaCell = null;
+          }
+          pos = p + len;
+        }
+        return rows;
+      }
+
+      var CRC_TABLE = (function () {
+        var table = new Uint32Array(256);
+        for (var n = 0; n < 256; n++) {
+          var c = n;
+          for (var k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1;
+          table[n] = c >>> 0;
+        }
+        return table;
+      })();
+      function crc32(data) {
+        var crc = 0xffffffff;
+        for (var i = 0; i < data.length; i++) crc = CRC_TABLE[(crc ^ data[i]) & 0xff] ^ (crc >>> 8);
+        return (crc ^ 0xffffffff) >>> 0;
+      }
+      function zipStored(parts) {
+        var encoder = new TextEncoder(), chunks = [], central = [], offset = 0;
+        parts.forEach(function (part) {
+          var nameBytes = encoder.encode(part.name);
+          var crc = crc32(part.data);
+          var local = new DataView(new ArrayBuffer(30));
+          local.setUint32(0, 0x04034b50, true);
+          local.setUint16(4, 20, true);
+          local.setUint16(6, 0x0800, true);
+          local.setUint16(8, 0, true);
+          local.setUint32(14, crc, true);
+          local.setUint32(18, part.data.length, true);
+          local.setUint32(22, part.data.length, true);
+          local.setUint16(26, nameBytes.length, true);
+          chunks.push(new Uint8Array(local.buffer), nameBytes, part.data);
+          var dir = new DataView(new ArrayBuffer(46));
+          dir.setUint32(0, 0x02014b50, true);
+          dir.setUint16(4, 20, true);
+          dir.setUint16(6, 20, true);
+          dir.setUint16(8, 0x0800, true);
+          dir.setUint32(16, crc, true);
+          dir.setUint32(20, part.data.length, true);
+          dir.setUint32(24, part.data.length, true);
+          dir.setUint16(28, nameBytes.length, true);
+          dir.setUint32(42, offset, true);
+          central.push(new Uint8Array(dir.buffer), nameBytes);
+          offset += 30 + nameBytes.length + part.data.length;
+        });
+        var centralSize = central.reduce(function (s, c) { return s + c.length; }, 0);
+        var end = new DataView(new ArrayBuffer(22));
+        end.setUint32(0, 0x06054b50, true);
+        end.setUint16(8, parts.length, true);
+        end.setUint16(10, parts.length, true);
+        end.setUint32(12, centralSize, true);
+        end.setUint32(16, offset, true);
+        var all = chunks.concat(central, [new Uint8Array(end.buffer)]);
+        var out = new Uint8Array(all.reduce(function (s, c) { return s + c.length; }, 0));
+        var pos = 0;
+        all.forEach(function (chunk) { out.set(chunk, pos); pos += chunk.length; });
+        return out;
+      }
+      function xmlEscape(value) {
+        return String(value)
+          .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "")
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function colName(index) {
+        var name = "", n = index + 1;
+        while (n > 0) {
+          var rem = (n - 1) % 26;
+          name = String.fromCharCode(65 + rem) + name;
+          n = Math.floor((n - 1) / 26);
+        }
+        return name;
+      }
+      function displayWidth(value) {
+        var text = String(value == null ? "" : value), widest = 0;
+        text.split("\n").forEach(function (line) {
+          var width = 0;
+          for (var i = 0; i < line.length; i++) {
+            var code = line.charCodeAt(i);
+            var wide = (code >= 0x1100 && code <= 0x115f) || (code >= 0x2e80 && code <= 0xa4cf) ||
+              (code >= 0xac00 && code <= 0xd7a3) || (code >= 0xf900 && code <= 0xfaff) ||
+              (code >= 0xfe30 && code <= 0xfe6f) || (code >= 0xff00 && code <= 0xff60) ||
+              (code >= 0xffe0 && code <= 0xffe6);
+            width += wide ? 2 : 1;
+          }
+          if (width > widest) widest = width;
+        });
+        return widest;
+      }
+      /* 按每欄最長內容自動調整欄寬，開檔即睇得晒，唔使人手拉闊 */
+      function autoColumnWidths(rows, colCount) {
+        var widths = [];
+        for (var ci = 0; ci < colCount; ci++) {
+          var widest = 0;
+          rows.forEach(function (row) {
+            var w = displayWidth(row[ci]);
+            if (w > widest) widest = w;
+          });
+          widths.push(Math.min(62, Math.max(9, widest + 2)));
+        }
+        return widths;
+      }
+      function buildXlsx(rows, options) {
+        options = options || {};
+        var sheetName = String(options.sheetName || "訂單").replace(/[\\/?*[\]:]/g, " ").slice(0, 31);
+        var colCount = Math.max.apply(null, [1].concat(rows.map(function (r) { return r.length; })));
+        var lastRef = colName(colCount - 1) + Math.max(1, rows.length);
+        var headerRowIndex = options.headerRowIndex || 0;
+        var widths = options.columnWidths || autoColumnWidths(rows, colCount);
+        var cols = "";
+        for (var ci = 0; ci < colCount; ci++) {
+          cols += '<col min="' + (ci + 1) + '" max="' + (ci + 1) + '" width="' + widths[ci] + '" customWidth="1"/>';
+        }
+        var sheetRows = rows.map(function (row, r) {
+          var style = r === headerRowIndex ? 1 : (options.highlightRows && options.highlightRows[r] ? 2 : 0);
+          var cells = row.map(function (value, c) {
+            var ref = colName(c) + (r + 1);
+            var s = style ? ' s="' + style + '"' : "";
+            if (typeof value === "number" && isFinite(value)) {
+              return '<c r="' + ref + '"' + s + "><v>" + value + "</v></c>";
+            }
+            var text = String(value);
+            if (text === "") return '<c r="' + ref + '"' + s + "/>";
+            return '<c r="' + ref + '"' + s + ' t="inlineStr"><is><t xml:space="preserve">' +
+              xmlEscape(text) + "</t></is></c>";
+          }).join("");
+          var lines = 1;
+          row.forEach(function (value, c) {
+            var text = String(value == null ? "" : value);
+            var needed = text.split("\n").length;
+            var wrapped = Math.ceil(displayWidth(text) / Math.max(4, widths[c] - 1));
+            lines = Math.max(lines, needed, wrapped);
+          });
+          var heightAttr = lines > 1 ? ' ht="' + Math.min(120, lines * 15) + '" customHeight="1"' : "";
+          return '<row r="' + (r + 1) + '"' + heightAttr + ">" + cells + "</row>";
+        }).join("");
+        var sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<sheetViews><sheetView workbookViewId="0"><pane ySplit="' + (headerRowIndex + 1) +
+          '" topLeftCell="A' + (headerRowIndex + 2) + '" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews>' +
+          "<cols>" + cols + "</cols><sheetData>" + sheetRows + "</sheetData>" +
+          (rows.length > headerRowIndex + 1
+            ? '<autoFilter ref="A' + (headerRowIndex + 1) + ":" + lastRef + '"/>' : "") + "</worksheet>";
+        var stylesXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">' +
+          '<fonts count="2"><font><sz val="11"/><name val="Calibri"/></font>' +
+          '<font><b/><sz val="11"/><name val="Calibri"/></font></fonts>' +
+          '<fills count="4"><fill><patternFill patternType="none"/></fill>' +
+          '<fill><patternFill patternType="gray125"/></fill>' +
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFD9E2F3"/><bgColor rgb="FFD9E2F3"/></patternFill></fill>' +
+          '<fill><patternFill patternType="solid"><fgColor rgb="FFDCF2E3"/><bgColor rgb="FFDCF2E3"/></patternFill></fill></fills>' +
+          '<borders count="1"><border/></borders>' +
+          '<cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs>' +
+          '<cellXfs count="3">' +
+          '<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>' +
+          '<xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>' +
+          '<xf numFmtId="0" fontId="0" fillId="3" borderId="0" xfId="0" applyFill="1" applyAlignment="1"><alignment wrapText="1" vertical="top"/></xf>' +
+          "</cellXfs>" +
+          '<cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+        var workbookXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
+          'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
+          '<sheets><sheet name="' + xmlEscape(sheetName) + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
+        var workbookRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>' +
+          '<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/>' +
+          "</Relationships>";
+        var rootRels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>' +
+          "</Relationships>";
+        var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>' +
+          '<Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>' +
+          '<Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>' +
+          "</Types>";
+        var encoder = new TextEncoder();
+        var bytes = zipStored([
+          { name: "[Content_Types].xml", data: encoder.encode(contentTypes) },
+          { name: "_rels/.rels", data: encoder.encode(rootRels) },
+          { name: "xl/workbook.xml", data: encoder.encode(workbookXml) },
+          { name: "xl/_rels/workbook.xml.rels", data: encoder.encode(workbookRels) },
+          { name: "xl/worksheets/sheet1.xml", data: encoder.encode(sheetXml) },
+          { name: "xl/styles.xml", data: encoder.encode(stylesXml) }
+        ]);
+        return new Blob([bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+      }
+
+      /* ================= 畫面渲染 ================= */
+      function $(id) { return document.getElementById(id); }
+      function setNotice(html) {
+        $("notice").innerHTML = html ? '<div class="card notice" role="status">' + html + "</div>" : "";
+      }
+      function noticeText(msg) { setNotice("<p>" + esc(msg) + "</p>"); }
+
+      function renderStats() {
+        var counts = { foot: 0, vehicle: 0, pickup: 0, review: 0 };
+        classifiedOrders().forEach(function (x) { counts[x.cls]++; });
+        var cards = [
+          { label: "步兵單", value: counts.foot, color: "var(--foot)", bg: "var(--foot-bg)" },
+          { label: "車隊單", value: counts.vehicle + counts.review,
+            sub: counts.review > 0 ? "含待確認 " + counts.review + " 張" : "",
+            color: "var(--vehicle)", bg: "var(--vehicle-bg)" },
+          { label: "門市自取", value: counts.pickup, color: "var(--pickup)", bg: "var(--pickup-bg)" },
+          { label: "待確認", value: counts.review, color: "var(--review)", bg: "var(--review-bg)" }
+        ];
+        $("stats").innerHTML = cards.map(function (c) {
+          return '<div class="stat" style="background:' + c.bg + '">' +
+            '<div class="num" style="color:' + c.color + '">' + c.value + "</div>" +
+            '<div class="label">' + c.label + "</div>" +
+            (c.sub ? '<div class="sub">' + esc(c.sub) + "</div>" : "") + "</div>";
+        }).join("");
+        $("origin-note").textContent =
+          "起點：觀塘成業街成業工業大廈（步行約 " + settings.originWalk + " 分鐘到觀塘站）・最高優先：步行" + settings.directWalkCap + "分鐘內唔使搭車嘅送貨單，不論貨品、數量、價錢優先步兵（門市自取除外）・其餘步兵條件：金額 ≤ HK$" +
+          fmtMoney(settings.amountCap) + "、總時間 ≤ " + settings.totalCap + " 分鐘、港鐵站步行 ≤ " + settings.walkCap + " 分鐘；貨品：手工撻／曲奇等盒裝貨、單一6吋或以下蛋糕（4\"=4寸，聖誕樹蛋糕當6吋，可加名牌／附加費／額外禮盒包裝）可步兵；步行範圍外蛋糕加其他貨品、7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔一律車隊；步行範圍外冇寫價錢自動派車隊" +
+          (batchName ? "・現有批次：" + batchName : "") +
+          (orders.length ? "・到貨日期：" + shipmentDate + "（匯出檔名用呢日）" : "");
+        $("clear-wrap").innerHTML = orders.length === 0 ? "" :
+          confirmClear
+            ? '<span>確定清除全部 ' + orders.length + ' 張訂單？ ' +
+              '<button type="button" class="btn btn-danger" data-action="clear-confirm">確定清除</button> ' +
+              '<button type="button" class="btn" data-action="clear-cancel">取消</button></span>'
+            : '<button type="button" class="btn btn-text" data-action="clear">清除全部訂單</button>';
+      }
+
+      function renderReport() {
+        var all = classifiedOrders();
+        var counts = { all: all.length, vehicle: 0, foot: 0 };
+        all.forEach(function (x) {
+          if (x.cls === "foot") counts.foot++;
+          if (x.cls === "vehicle" || x.cls === "review") counts.vehicle++;
+        });
+        var rows = reportRows();
+        var tabsHtml = ["all", "vehicle", "foot"].map(function (rep) {
+          return '<button type="button" role="tab" class="tab" data-action="tab" data-report="' + rep +
+            '" aria-selected="' + (report === rep) + '">' + REPORT_TITLE[rep] + "（" + counts[rep] + "）</button>";
+        }).join("");
+        tabsHtml += '<span class="spacer"></span>' +
+          '<label>到貨日期 <input type="date" id="shipment-date" aria-label="到貨日期" value="' + esc(shipmentDate) + '"></label>' +
+          '<button type="button" class="btn btn-accent" data-action="export-xlsx"' + (rows.length ? "" : " disabled") + ">匯出 Excel</button>" +
+          '<button type="button" class="btn" data-action="export-csv"' + (rows.length ? "" : " disabled") + ">匯出 CSV</button>" +
+          '<button type="button" class="btn" data-action="copy"' + (rows.length ? "" : " disabled") + ">複製文字</button>" +
+          '<button type="button" class="btn" data-action="print"' + (rows.length ? "" : " disabled") + ">列印版</button>";
+        $("report-tabs").innerHTML = tabsHtml;
+        $("shipment-date").addEventListener("change", function (e) {
+          if (isIsoDate(e.target.value)) {
+            shipmentDate = e.target.value;
+            shipmentDateSource = "人手設定";
+            renderAll();
+          }
+        });
+        var multiDateText = shipmentDates.length > 1
+          ? "注意：呢批訂單有多個到貨日期（" +
+            shipmentDates.map(function (x) { return x.date + " 共 " + x.count + " 張"; }).join("、") +
+            "），匯出檔名而家用 " + shipmentDate + "；要改用另一日，可用上面「到貨日期」揀。"
+          : "";
+        $("report-note").textContent =
+          "排序：指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後。" +
+          (report === "vehicle" ? "車隊報表只出車隊送貨單（待確認暫列入車隊），唔包步兵同自取。" : "") +
+          (report === "foot" ? "步兵報表只出步兵送貨單，唔包車隊同自取。" : "") +
+          "到貨日期：" + shipmentDate + (shipmentDateSource ? "（" + shipmentDateSource + "）" : "") +
+          "。匯出檔名按到貨日期命名，唔係出單日／今日：全部單 " + exportFileName("all") +
+          "、車隊單 " + exportFileName("vehicle") + "、步兵單 " + exportFileName("foot") + "。" +
+          multiDateText +
+          "匯出 Excel／CSV 會跟返原表嘅欄位同項目，唔會另外加分類、路線等欄；同一訂單號碼已合併成一行，商品名稱欄逐件列出合併後商品清單（連選項同數量），選項欄留空唔重複；Excel 開檔時欄寬已自動調整好，步兵單行以綠色標示。喺 iPad 撳匯出會開分享選單，揀「儲存到檔案」即可。";
+        if (rows.length === 0) {
+          $("report-body").innerHTML = '<div class="card empty"><p class="big">' +
+            (all.length === 0 ? "未有訂單" : "呢份報表暫時冇訂單") + "</p><p>" +
+            (all.length === 0
+              ? "上載今日張 Excel 訂單表，呢度會即時分好步兵單同車隊單。"
+              : "切換去其他報表睇下。") + "</p></div>";
+          return;
+        }
+        $("report-body").innerHTML = '<ol class="orders">' + rows.map(function (x, i) {
+          return orderRowHtml(x, i + 1);
+        }).join("") + "</ol>";
+      }
+
+      function orderRowHtml(x, index) {
+        var o = x.order, style = CLS_STYLE[x.cls], est = x.est;
+        var statusBadge = o.status === "dispatched"
+          ? '<span class="badge badge-status">已派</span>'
+          : o.status === "done" ? '<span class="badge badge-done">已完成</span>' : "";
+        var meta = [o.recipient, o.phone, o.note].filter(Boolean).join("・");
+        var routeHtml = "";
+        if (o.orderType !== "pickup" && x.directWalk) {
+          routeHtml = '<p class="order-route">步行直達約 <strong>' + x.directWalk.minutes +
+            " 分鐘</strong>・由成業工業大廈步行前往，唔使搭車・步行" + settings.directWalkCap +
+            "分鐘內，優先步兵</p>";
+        } else if (o.orderType !== "pickup" && est) {
+          routeHtml = '<p class="order-route">總預計約 <strong>' + est.total + " 分鐘</strong>・最近站：" +
+            esc(est.station) + "站（步行約 " + est.walk + " 分鐘）・路線：" + esc(est.route) +
+            (est.ride > 0
+              ? "（乘車約 " + est.ride + " 分鐘" + (est.transfers > 0 ? "，轉車 " + est.transfers + " 次" : "，直達") + "）"
+              : "") + "</p>";
+        }
+        var statusBtn = o.status === "pending"
+          ? '<button type="button" class="btn btn-alt" data-action="status" data-id="' + o.id + '" data-status="dispatched">標記已派</button>'
+          : o.status === "dispatched"
+            ? '<button type="button" class="btn btn-alt" data-action="status" data-id="' + o.id + '" data-status="done">標記完成</button>' +
+              '<button type="button" class="btn" data-action="status" data-id="' + o.id + '" data-status="pending">還原待派</button>'
+            : '<button type="button" class="btn" data-action="status" data-id="' + o.id + '" data-status="pending">還原待派</button>';
+        var overrideHtml = o.orderType === "pickup" ? "" :
+          '<label>分類 <select data-action="override" data-id="' + o.id + '" aria-label="訂單 ' + esc(o.orderNo || o.id) + ' 分類">' +
+          '<option value="auto"' + (!o.override ? " selected" : "") + ">跟條件自動分</option>" +
+          '<option value="foot"' + (o.override === "foot" ? " selected" : "") + ">人手改步兵</option>" +
+          '<option value="vehicle"' + (o.override === "vehicle" ? " selected" : "") + ">人手改車隊</option></select></label>";
+        var deleteHtml = deleteConfirmId === o.id
+          ? '<span>確定刪除？ <button type="button" class="btn btn-danger" data-action="delete-confirm" data-id="' + o.id + '">刪除</button> ' +
+            '<button type="button" class="btn btn-alt" data-action="delete-cancel">取消</button></span>'
+          : '<button type="button" class="btn btn-text" data-action="delete" data-id="' + o.id + '">刪除</button>';
+        return '<li class="order' + (x.cls === "foot" ? " foot" : "") + (o.status === "done" ? " done" : "") + '">' +
+          '<div class="order-head"><span class="order-index">' + index + '</span><div class="order-main">' +
+          '<div class="badges">' +
+          '<span class="badge" style="background:' + style.bg + ";color:" + style.color + '">' + style.label + "</span>" +
+          (x.directWalk
+            ? '<span class="badge" style="background:var(--foot);color:#fff">步行' + settings.directWalkCap +
+              "分鐘內，優先步兵（約 " + x.directWalk.minutes + " 分鐘）</span>"
+            : "") +
+          '<span class="badge badge-type">' + TYPE_LABEL[o.orderType] + "</span>" +
+          '<span class="order-time">' + esc(fmtTimeLabel(o)) + "</span>" +
+          (o.orderNo ? "<span>#" + esc(o.orderNo) + "</span>" : "") +
+          '<span class="order-amount">' + amountLabel(o.amount) + "</span>" + statusBadge + "</div>" +
+          '<p class="order-addr">' + esc(o.address || (o.orderType === "pickup" ? "門市自取" : "（未有地址）")) + "</p>" +
+          (o.goodsDisplay
+            ? '<p class="order-goods">貨品：' + esc(o.goodsDisplay) + "</p>"
+            : '<p class="order-goods" style="color:var(--dim)">貨品：未有商品詳情</p>') +
+          (meta ? '<p class="order-meta">' + esc(meta) + "</p>" : "") +
+          routeHtml +
+          '<p class="order-reason" style="color:' + style.color + '">' + esc(x.reasons.join("；")) + "</p>" +
+          "</div></div>" +
+          '<div class="order-actions">' + statusBtn + overrideHtml +
+          '<button type="button" class="btn btn-alt" data-action="edit" data-id="' + o.id + '">編輯</button>' +
+          deleteHtml + "</div></li>";
+      }
+
+      function renderAll() { renderStats(); renderReport(); }
+
+      /* ================= 匯入流程 ================= */
+      var importState = null; // { sheets, sheetIdx, fileName, headerRow, mapping, defaultType, shipmentDate, busy }
+      /* 同一訂單編號重複多行（每行一件貨）合併成一張單：
+         商品詳情逐件合併；金額每行重複同一個訂單總額就保留一次，
+         每行金額唔同就當逐件金額加總。匯出時一張單只出一行。 */
+      function importPreviewOrders() {
+        if (!importState) return [];
+        var sheet = importState.sheets[importState.sheetIdx];
+        var mapping = importState.mapping;
+        var rawOrders = [];
+        for (var i = importState.headerRow + 1; i < sheet.rows.length; i++) {
+          var row = sheet.rows[i] || [];
+          var get = function (f) {
+            var idx = mapping[f];
+            return idx >= 0 ? String(row[idx] == null ? "" : row[idx]).trim() : "";
+          };
+          var orderNo = get("orderNo"), address = get("address");
+          if (!orderNo && !address && !get("recipient") && !get("productDetail")) continue;
+          if (/合計|總計|total/i.test(orderNo) || /合計|總計/.test(address)) continue;
+          var rawTime = get("timeLabel");
+          var sortMinutes = parseTimeMinutes(rawTime);
+          var qtyRaw = get("qty");
+          var qtyNum = /^\d+(\.\d+)?$/.test(qtyRaw) && Number(qtyRaw) > 0
+            ? Math.round(Number(qtyRaw)) : null;
+          var productText = get("productDetail");
+          var specText = get("productSpec");
+          var itemText = productText && specText && productText.indexOf(specText) < 0
+            ? productText + " " + specText : (productText || specText);
+          var order = {
+            orderNo: orderNo, address: address, amount: parseAmount(get("amount")),
+            orderType: parseOrderType(get("orderType"), importState.defaultType),
+            timeLabel: prettyTimeLabel(rawTime, sortMinutes), sortMinutes: sortMinutes,
+            recipient: get("recipient"), phone: get("phone"), note: get("note"),
+            rawRow: row.slice(), specText: specText
+          };
+          /* SHOPLINE 格式：一行一件商品，「商品名稱」+「選項」+「數量」三欄分開，
+             合併顯示做「商品名稱（選項）x數量」；聖誕樹蛋糕冇選項，標明 6 吋。
+             舊格式商品詳情一格寫晒多件（用；分隔）就照舊逐件拆。 */
+          var items;
+          if (productText && (specText || qtyNum != null) && !/[\n；;]/.test(productText)) {
+            var q = qtyNum != null ? qtyNum : parseItemQty(itemText);
+            var disp = productText +
+              (specText ? "（" + specText + "）"
+                : /聖誕樹蛋糕/.test(productText) ? "（6吋）" : "") +
+              " x" + q;
+            items = [{ text: itemText, qty: q, display: disp }];
+          } else {
+            items = parseGoodsItems(itemText, qtyNum);
+          }
+          setOrderGoods(order, items, mapping.productDetail >= 0);
+          rawOrders.push(order);
+        }
+        var merged = [], byKey = {};
+        rawOrders.forEach(function (o) {
+          var key = o.orderNo ? o.orderNo.replace(/^#/, "").trim().toLowerCase() : "";
+          if (!key || !byKey[key]) {
+            o.amountsSeen = o.amount == null ? [] : [o.amount];
+            o.specsSeen = o.specText ? [o.specText] : [];
+            o.mergedRowCount = 1;
+            merged.push(o);
+            if (key) byKey[key] = o;
+            return;
+          }
+          var base = byKey[key];
+          base.mergedRowCount++;
+          setOrderGoods(base, base.productItems.concat(o.productItems), base.hasProductColumn);
+          if (o.amount != null) base.amountsSeen.push(o.amount);
+          if (o.specText && base.specsSeen.indexOf(o.specText) < 0) base.specsSeen.push(o.specText);
+          ["address", "recipient", "phone"].forEach(function (f) {
+            if (!base[f] && o[f]) base[f] = o[f];
+          });
+          if (o.note && base.note.indexOf(o.note) < 0) {
+            base.note = base.note ? base.note + "；" + o.note : o.note;
+          }
+          if (base.orderType === "pickup" && o.orderType !== "pickup") base.orderType = o.orderType;
+          if (base.sortMinutes == null && o.sortMinutes != null) {
+            base.sortMinutes = o.sortMinutes;
+            base.timeLabel = o.timeLabel;
+          }
+        });
+        merged.forEach(function (o) {
+          if (o.amountsSeen.length) {
+            var allSame = o.amountsSeen.every(function (a) { return a === o.amountsSeen[0]; });
+            o.amount = allSame ? o.amountsSeen[0]
+              : o.amountsSeen.reduce(function (sum, a) { return sum + a; }, 0);
+          }
+          /* 匯出原表行：一張單只出一行，商品名稱欄寫合併後商品清單
+             （連選項同數量，逐件一行）；選項已併入商品名稱欄，選項欄留空
+             唔重複；數量欄寫總件數。付款總金額只喺第一行有值，合併後保留
+             一次，唔會重複計。 */
+          if (o.rawRow) {
+            if (mapping.productDetail >= 0) o.rawRow[mapping.productDetail] = o.productDetail;
+            if (mapping.productSpec >= 0 && o.productItems.length) {
+              o.rawRow[mapping.productSpec] = "";
+            }
+            if (mapping.qty >= 0 && o.productItems.length) o.rawRow[mapping.qty] = o.totalQty;
+            if (mapping.amount >= 0 && o.amount != null) o.rawRow[mapping.amount] = o.amount;
+            if (mapping.note >= 0 && o.note) o.rawRow[mapping.note] = o.note;
+          }
+          delete o.amountsSeen; delete o.specsSeen; delete o.specText;
+        });
+        merged.rawRowCount = rawOrders.length;
+        return merged;
+      }
+      function renderImportPanel() {
+        var wrap = $("import-panel");
+        if (!importState) { wrap.innerHTML = ""; return; }
+        var sheet = importState.sheets[importState.sheetIdx];
+        var header = sheet.rows[importState.headerRow] || [];
+        var preview = importPreviewOrders();
+        var typeCounts = { specific: 0, slot: 0, pickup: 0 };
+        preview.forEach(function (o) { typeCounts[o.orderType]++; });
+        var directCount = preview.filter(function (o) { return !!directWalkPriority(o); }).length;
+        var noPriceCount = preview.filter(function (o) {
+          return o.amount == null && o.orderType !== "pickup" && !directWalkPriority(o);
+        }).length;
+        var mergedAway = (preview.rawRowCount || preview.length) - preview.length;
+        var goodsVehicleCount = preview.filter(function (o) {
+          return o.orderType !== "pickup" && analyzeGoods(o).status === "vehicle" && !directWalkPriority(o);
+        }).length;
+        var goodsReviewCount = preview.filter(function (o) {
+          return o.orderType !== "pickup" && analyzeGoods(o).status === "review" && !directWalkPriority(o);
+        }).length;
+        var sheetSelect = importState.sheets.length > 1
+          ? '<label>工作表 <select id="imp-sheet" aria-label="選擇工作表">' +
+            importState.sheets.map(function (s, i) {
+              return '<option value="' + i + '"' + (i === importState.sheetIdx ? " selected" : "") + ">" + esc(s.name) + "</option>";
+            }).join("") + "</select></label>"
+          : "";
+        var headerSelect = '<label>標題行 <select id="imp-header" aria-label="標題行">' +
+          sheet.rows.slice(0, 6).map(function (_, i) {
+            return '<option value="' + i + '"' + (i === importState.headerRow ? " selected" : "") + ">第 " + (i + 1) + " 行</option>";
+          }).join("") + "</select></label>";
+        var fieldsHtml = Object.keys(FIELD_LABEL).map(function (field) {
+          var options = '<option value="-1">（冇呢欄）</option>' + header.map(function (h, i) {
+            return '<option value="' + i + '"' + (i === importState.mapping[field] ? " selected" : "") + ">" +
+              esc(String(h).trim() || "第 " + (i + 1) + " 欄") + "</option>";
+          }).join("");
+          return '<div class="field"><label><span>' + FIELD_LABEL[field] + '</span>' +
+            '<select data-imp-field="' + field + '" aria-label="' + FIELD_LABEL[field] + '欄位">' + options + "</select></label></div>";
+        }).join("");
+        var multiDates = (importState.shipmentDates || []).length > 1;
+        var dateChoiceHtml = "";
+        if (multiDates) {
+          var choiceOptions = importState.shipmentDates.map(function (x) {
+            return '<option value="' + x.date + '"' +
+              (x.date === importState.shipmentDate ? " selected" : "") + ">" +
+              x.date + "（" + x.count + " 張）</option>";
+          }).join("");
+          if (!importState.shipmentDates.some(function (x) { return x.date === importState.shipmentDate; })) {
+            choiceOptions = '<option value="' + esc(importState.shipmentDate) + '" selected>' +
+              esc(importState.shipmentDate) + "（人手設定）</option>" + choiceOptions;
+          }
+          dateChoiceHtml = '<div class="field wide"><label><span>呢批有多個到貨日期，請揀匯出檔名用邊一日</span>' +
+            '<select id="imp-date-choice" aria-label="揀匯出檔名用嘅到貨日期">' +
+            choiceOptions + "</select></label></div>";
+        }
+        var dateNote;
+        if (multiDates) {
+          dateNote = '<p class="warn">注意：Excel 入面呢批訂單有多個到貨日期（' +
+            importState.shipmentDates.map(function (x) {
+              return x.date + " 共 " + x.count + " 張";
+            }).join("、") + "）。匯出檔名而家用 " + esc(importState.shipmentDate) + "（" +
+            esc(importState.shipmentDate) + "_a／_d／_w），請喺上面揀啱邊一日先確認匯入；" +
+            "唔會用出單日或者今日命名。</p>";
+        } else if (importState.dateManual) {
+          dateNote = "<p>到貨日期已人手設定：<strong>" + esc(importState.shipmentDate) +
+            "</strong>。匯出檔名會用呢日：全部單 " + esc(importState.shipmentDate) + "_a、車隊單 " +
+            esc(importState.shipmentDate) + "_d、步兵單 " + esc(importState.shipmentDate) + "_w。</p>";
+        } else if (importState.shipmentDates && importState.shipmentDates.length === 1) {
+          dateNote = "<p>到貨日期已由" + esc(importState.shipmentDateSource) + "讀取：<strong>" +
+            esc(importState.shipmentDate) + "</strong>。匯出檔名會用呢日：全部單 " +
+            esc(importState.shipmentDate) + "_a、車隊單 " + esc(importState.shipmentDate) +
+            "_d、步兵單 " + esc(importState.shipmentDate) +
+            "_w（唔係用出單日或者今日）。如唔啱可喺上面改到貨日期。</p>";
+        } else {
+          dateNote = '<p class="warn">Excel 入面搵唔到到貨日期，而家暫用' +
+            esc(importState.shipmentDateSource || "今日") + " " + esc(importState.shipmentDate) +
+            "。請喺上面揀返正確到貨日期，匯出檔名會跟呢日（_a／_d／_w），唔好用出單日命名。</p>";
+        }
+        var previewRows = sortOrders(preview.map(function (o, i) {
+          var copy = {}; for (var k in o) copy[k] = o[k]; copy.id = i; return copy;
+        })).slice(0, 6).map(function (o) {
+          return "<tr><td>" + TYPE_LABEL[o.orderType] + "</td><td>" + esc(o.timeLabel || "—") + "</td><td>" +
+            esc(o.orderNo || "—") + '</td><td class="addr">' + esc(o.address || "—") + '</td><td class="addr">' +
+            esc(o.goodsDisplay || "—") + "</td><td>" + amountLabel(o.amount) + "</td></tr>";
+        }).join("");
+        wrap.innerHTML = '<div class="card panel">' +
+          '<div style="display:flex;flex-wrap:wrap;gap:.75rem;align-items:center"><h2>確認欄位對應：' + esc(importState.fileName) + "</h2>" +
+          sheetSelect + headerSelect + "</div>" +
+          '<div class="grid-fields">' + fieldsHtml +
+          '<div class="field"><label><span>到貨日期（匯出檔名用）</span>' +
+          '<input type="date" id="imp-date" aria-label="到貨日期" value="' + esc(importState.shipmentDate) + '"></label></div>' +
+          '<div class="field"><label><span>類型欄空白時當作</span>' +
+          '<select id="imp-default-type" aria-label="預設訂單類型">' +
+          ["specific", "slot", "pickup"].map(function (t) {
+            return '<option value="' + t + '"' + (t === importState.defaultType ? " selected" : "") + ">" + TYPE_LABEL[t] + "</option>";
+          }).join("") + "</select></label></div>" + dateChoiceHtml + "</div>" +
+          "<p>將匯入 <strong>" + preview.length + "</strong> 張：指定時間送貨 " + typeCounts.specific +
+          " 張、指定時段送貨 " + typeCounts.slot + " 張、門市自取 " + typeCounts.pickup + " 張。" +
+          (importState.mapping.address < 0 ? ' <span class="warn">未揀送貨地址欄，送貨單會無法估算路線。</span>' : "") +
+          (directCount ? " 其中 <strong>" + directCount + "</strong> 張步行" + settings.directWalkCap + "分鐘內，優先步兵（不論貨品、數量、價錢）。" : "") +
+          (noPriceCount ? " 其中 <strong>" + noPriceCount + "</strong> 張步行範圍外送貨單冇寫價錢，會自動派車隊。" : "") +
+          (importState.mapping.amount < 0 ? ' <span class="warn">未揀金額欄，步行範圍外送貨單會當冇寫價錢，自動派車隊（步行優先除外）。</span>' : "") +
+          (mergedAway > 0 ? " 原表共 " + preview.rawRowCount + " 行，已按訂單編號合併重複嘅 " + mergedAway + " 行，同一張單嘅貨品逐件列埋一齊，匯出時一張單只出一行。" : "") +
+          (importState.mapping.productDetail < 0
+            ? ' <span class="warn">未揀商品名稱欄，今次只會按金額／時間／站距派單，睇唔到貨品；建議匯出訂單時揀埋「商品名稱」「數量」「選項」，先分到大蛋糕、雙層蛋糕、蛋糕加其他貨呢啲危險貨。</span>'
+            : " 貨品已逐張檢查：步行範圍外 " + goodsVehicleCount + " 張因貨品（蛋糕加其他貨品／7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔）派車隊" +
+              (goodsReviewCount ? "、" + goodsReviewCount + " 張貨品認唔到／蛋糕冇寫尺寸，標待確認暫列車隊" : "") + "。") + "</p>" +
+          dateNote +
+          (preview.length
+            ?  '<div class="preview-wrap"><table class="preview"><thead><tr><th>類型</th><th>時間</th><th>訂單編號</th><th>地址</th><th>貨品（已合併）</th><th>金額</th></tr></thead><tbody>' +
+              previewRows + "</tbody></table>" +
+              (preview.length > 6 ? '<p style="margin:.4rem 0 0;font-size:.85rem;color:var(--dim)">只顯示頭 6 張（已按類型＋時間排序預覽），其餘 ' + (preview.length - 6) + " 張匯入後睇。</p>" : "") +
+              "</div>"
+            : "") +
+          '<div class="row-actions">' +
+          '<button type="button" class="btn btn-foot" id="imp-confirm"' + (preview.length ? "" : " disabled") + ">確認匯入並分類</button>" +
+          '<button type="button" class="btn btn-alt" id="imp-cancel">取消</button></div></div>';
+        var sheetEl = $("imp-sheet");
+        if (sheetEl) sheetEl.addEventListener("change", function (e) {
+          importState.sheetIdx = Number(e.target.value);
+          var s = importState.sheets[importState.sheetIdx];
+          importState.headerRow = detectHeaderRow(s.rows);
+          importState.mapping = detectMapping(s.rows[importState.headerRow] || []);
+          refreshImportShipmentDate();
+          renderImportPanel();
+        });
+        $("imp-header").addEventListener("change", function (e) {
+          importState.headerRow = Number(e.target.value);
+          importState.mapping = detectMapping(sheet.rows[importState.headerRow] || []);
+          refreshImportShipmentDate();
+          renderImportPanel();
+        });
+        Array.prototype.forEach.call(wrap.querySelectorAll("[data-imp-field]"), function (sel) {
+          sel.addEventListener("change", function (e) {
+            var field = e.target.getAttribute("data-imp-field");
+            importState.mapping[field] = Number(e.target.value);
+            if (field === "shipmentDate") importState.dateManual = false;
+            refreshImportShipmentDate();
+            renderImportPanel();
+          });
+        });
+        $("imp-date").addEventListener("change", function (e) {
+          if (!isIsoDate(e.target.value)) return;
+          importState.shipmentDate = e.target.value;
+          importState.dateManual = true;
+          importState.shipmentDateSource = "人手設定";
+          renderImportPanel();
+        });
+        var dateChoiceEl = $("imp-date-choice");
+        if (dateChoiceEl) dateChoiceEl.addEventListener("change", function (e) {
+          importState.shipmentDate = e.target.value;
+          importState.dateManual = true;
+          importState.shipmentDateSource = "人手揀選（Excel 到貨日期）";
+          renderImportPanel();
+        });
+        $("imp-default-type").addEventListener("change", function (e) {
+          importState.defaultType = e.target.value;
+          renderImportPanel();
+        });
+        $("imp-cancel").addEventListener("click", function () { importState = null; renderImportPanel(); });
+        $("imp-confirm").addEventListener("click", confirmImport);
+      }
+      function refreshImportShipmentDate() {
+        if (!importState || importState.dateManual) return;
+        var sheet = importState.sheets[importState.sheetIdx];
+        var detected = detectShipmentDate(sheet, importState.headerRow, importState.mapping);
+        if (detected) {
+          importState.shipmentDate = detected.date;
+          importState.shipmentDates = detected.dates;
+          importState.shipmentDateSource = detected.source;
+        } else {
+          var fromName = detectDateInName(importState.fileName);
+          importState.shipmentDate = fromName || todayIso();
+          importState.shipmentDates = [];
+          importState.shipmentDateSource = fromName
+            ? "檔名日期（Excel 入面搵唔到到貨日期）"
+            : "今日（Excel 入面搵唔到到貨日期）";
+        }
+      }
+      function handleFile(file) {
+        if (!file) return;
+        noticeText("讀緊 " + file.name + "…");
+        parseSpreadsheet(file).then(function (parsed) {
+          var first = parsed[0];
+          if (!first || first.rows.length === 0) throw new Error("檔案入面冇資料。");
+          var hr = detectHeaderRow(first.rows);
+          importState = {
+            sheets: parsed, sheetIdx: 0, fileName: file.name, headerRow: hr,
+            mapping: detectMapping(first.rows[hr] || []),
+            defaultType: "slot",
+            shipmentDate: todayIso(), shipmentDates: [], shipmentDateSource: "",
+            dateManual: false
+          };
+          refreshImportShipmentDate();
+          setNotice("");
+          renderImportPanel();
+          $("import-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+        }).catch(function (e) {
+          noticeText(e && e.message ? e.message : "讀唔到呢個檔案，請確認係 .xls、.xlsx 或 .csv。");
+        });
+      }
+      function confirmImport() {
+        var preview = importPreviewOrders();
+        if (!preview.length) return;
+        orders = preview.map(function (o) {
+          o.id = nextId++;
+          o.override = null;
+          o.status = "pending";
+          o.manualStation = "";
+          o.manualWalk = null;
+          return o;
+        });
+        var sourceSheet = importState.sheets[importState.sheetIdx];
+        sourceHeader = (sourceSheet.rows[importState.headerRow] || []).map(function (v) {
+          return String(v == null ? "" : v);
+        });
+        sourceMapping = {};
+        Object.keys(importState.mapping).forEach(function (k) { sourceMapping[k] = importState.mapping[k]; });
+        sourceSheetName = sourceSheet.name || "";
+        var preRows = sourceSheet.rows.slice(0, importState.headerRow).map(function (r) { return (r || []).slice(); });
+        var isBlankRow = function (r) {
+          return r.every(function (c) { return !String(c == null ? "" : c).trim(); });
+        };
+        while (preRows.length && isBlankRow(preRows[0])) preRows.shift();
+        while (preRows.length && isBlankRow(preRows[preRows.length - 1])) preRows.pop();
+        sourcePreRows = preRows;
+        shipmentDate = isIsoDate(importState.shipmentDate) ? importState.shipmentDate : todayIso();
+        shipmentDateSource = importState.shipmentDateSource || "";
+        shipmentDates = importState.shipmentDates || [];
+        var multiDateNotice = shipmentDates.length > 1
+          ? "呢批有多個到貨日期（" +
+            shipmentDates.map(function (x) { return x.date + " 共 " + x.count + " 張"; }).join("、") +
+            "），檔名用咗 " + shipmentDate + "；要改可用報表上面嘅「到貨日期」揀另一日。"
+          : "";
+        batchName = importState.fileName.replace(/\.[^.]+$/, "");
+        importState = null;
+        report = "all";
+        confirmClear = false;
+        renderImportPanel();
+        renderAll();
+        var counts = { foot: 0, vehicle: 0, pickup: 0, review: 0 };
+        classifiedOrders().forEach(function (x) { counts[x.cls]++; });
+        var directPriority = orders.filter(function (o) { return !!directWalkPriority(o); }).length;
+        var noPrice = orders.filter(function (o) {
+          return o.amount == null && o.orderType !== "pickup" && !directWalkPriority(o);
+        }).length;
+        var mergedAwayCount = (preview.rawRowCount || preview.length) - preview.length;
+        var goodsVehicle = orders.filter(function (o) {
+          return o.orderType !== "pickup" && analyzeGoods(o).status === "vehicle" && !directWalkPriority(o);
+        }).length;
+        var goodsReview = orders.filter(function (o) {
+          return o.orderType !== "pickup" && analyzeGoods(o).status === "review" && !directWalkPriority(o);
+        }).length;
+        noticeText("已匯入 " + orders.length + " 張訂單並完成分類：步兵單 " + counts.foot + " 張、車隊單 " +
+          (counts.vehicle + counts.review) + " 張（待確認 " + counts.review + " 張）、門市自取 " + counts.pickup +
+          " 張。" + (directPriority ? "其中 " + directPriority + " 張步行" + settings.directWalkCap + "分鐘內，優先步兵（不論貨品、數量、價錢），單卡已標明步行時間。" : "") +
+          (mergedAwayCount > 0 ? "原表重複嘅 " + mergedAwayCount + " 行已按訂單編號合併，貨品逐件列喺每張單入面。" : "") +
+          (goodsVehicle ? "其中 " + goodsVehicle + " 張步行範圍外因貨品（蛋糕加其他貨品／7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔）派車隊，原因寫喺每張單下面。" : "") +
+          (goodsReview ? goodsReview + " 張步行範圍外貨品認唔到／蛋糕冇寫尺寸，已標待確認暫列車隊，請逐張睇返貨品再決定。" : "") +
+          (noPrice ? "其中 " + noPrice + " 張步行範圍外冇寫價錢，已自動派車隊。" : "") +
+          "到貨日期 " + shipmentDate + (shipmentDateSource ? "（" + shipmentDateSource + "）" : "") +
+          "，匯出檔名：全部單 " + shipmentDate + "_a.xlsx、車隊單 " + shipmentDate +
+          "_d.xlsx、步兵單 " + shipmentDate + "_w.xlsx。" + multiDateNotice +
+          "待確認嘅單可以撳「編輯」改返貨品（例如補返蛋糕尺寸，4\" 即係4寸）、人手揀最近港鐵站同步行分鐘，或者直接改分類。" +
+          "匯出 Excel 會跟返原表欄位同項目，欄寬自動調整好。");
+      }
+
+      /* ================= 新增／編輯訂單、條件設定 ================= */
+      function orderFormHtml(title, o, formId) {
+        o = o || { orderNo: "", address: "", amount: "", orderType: "slot", timeLabel: "",
+                   recipient: "", phone: "", note: "", manualStation: "", manualWalk: null,
+                   goodsDisplay: "" };
+        var stationOptions = '<option value="">跟地址自動估算</option>' + ALL_STATIONS.slice().sort(function (a, b) {
+          return (ROUTES[a] ? ROUTES[a].ride : 999) - (ROUTES[b] ? ROUTES[b].ride : 999);
+        }).map(function (st) {
+          return '<option value="' + esc(st) + '"' + (st === o.manualStation ? " selected" : "") + ">" + esc(st) + "站</option>";
+        }).join("");
+        return '<form class="card panel" id="' + formId + '"><h2>' + esc(title) + "</h2>" +
+          '<div class="grid-fields">' +
+          '<div class="field"><label><span>訂單類型</span><select name="orderType" aria-label="訂單類型">' +
+          ["specific", "slot", "pickup"].map(function (t) {
+            return '<option value="' + t + '"' + (t === o.orderType ? " selected" : "") + ">" + TYPE_LABEL[t] + "</option>";
+          }).join("") + "</select></label></div>" +
+          '<div class="field"><label><span>時間／時段</span><input name="timeLabel" aria-label="時間或時段" placeholder="例：14:30 或 14:00-16:00" value="' + esc(o.timeLabel) + '"></label></div>' +
+          '<div class="field"><label><span>訂單編號</span><input name="orderNo" aria-label="訂單編號" value="' + esc(o.orderNo) + '"></label></div>' +
+          '<div class="field"><label><span>金額 (HK$)（留空自動派車隊，步行15分鐘內優先步兵除外）</span><input name="amount" aria-label="金額" inputmode="decimal" placeholder="例：680，冇價錢留空" value="' + esc(o.amount) + '"></label></div>' +
+          '<div class="field wide"><label><span>貨品（逐件寫，件與件之間用「；」分隔；4" 即係4寸，聖誕樹蛋糕當6吋；步行範圍外蛋糕加其他貨品、7吋或以上／雙層／2個或以上蛋糕／甜品塔會自動派車隊，名牌／附加費／額外禮盒包裝豁免；步行15分鐘內不論貨品優先步兵）</span>' +
+          '<textarea name="productDetail" aria-label="商品詳情" rows="2" placeholder="例：伯爵茶柚子蛋糕（6吋 (7-9人)） x1；手寫糖皮訊息名牌 x1">' +
+          esc(o.goodsDisplay || "") + "</textarea></label></div>" +
+          '<div class="field wide"><label><span>送貨地址</span><input name="address" aria-label="送貨地址" placeholder="例：旺角彌敦道688號旺角中心" value="' + esc(o.address) + '"></label></div>' +
+          '<div class="field"><label><span>收件人</span><input name="recipient" aria-label="收件人" value="' + esc(o.recipient) + '"></label></div>' +
+          '<div class="field"><label><span>電話</span><input name="phone" aria-label="電話" value="' + esc(o.phone) + '"></label></div>' +
+          '<div class="field"><label><span>最近港鐵站（人手指定）</span><select name="manualStation" aria-label="最近港鐵站">' + stationOptions + "</select></label></div>" +
+          '<div class="field"><label><span>站步行分鐘（人手指定）</span><input name="manualWalk" aria-label="站步行分鐘" inputmode="numeric" placeholder="例：8" value="' + (o.manualWalk == null ? "" : o.manualWalk) + '"></label></div>' +
+          '<div class="field wide"><label><span>備註</span><input name="note" aria-label="備註" value="' + esc(o.note) + '"></label></div>' +
+          "</div>" +
+          '<p class="error" data-form-error hidden></p>' +
+          '<div class="row-actions"><button type="submit" class="btn btn-accent">儲存</button>' +
+          '<button type="button" class="btn btn-alt" data-form-cancel>取消</button></div></form>';
+      }
+      function readOrderForm(form) {
+        var fd = new FormData(form);
+        var timeLabel = String(fd.get("timeLabel") || "").trim();
+        var walkRaw = String(fd.get("manualWalk") || "").trim();
+        var walk = walkRaw === "" ? null : Number(walkRaw);
+        var goods = {};
+        setOrderGoods(goods, parseGoodsItems(String(fd.get("productDetail") || ""), null), false);
+        return {
+          orderType: String(fd.get("orderType") || "slot"),
+          timeLabel: timeLabel,
+          sortMinutes: parseTimeMinutes(timeLabel),
+          orderNo: String(fd.get("orderNo") || "").trim(),
+          amount: parseAmount(String(fd.get("amount") || "")),
+          address: String(fd.get("address") || "").trim(),
+          recipient: String(fd.get("recipient") || "").trim(),
+          phone: String(fd.get("phone") || "").trim(),
+          note: String(fd.get("note") || "").trim(),
+          manualStation: String(fd.get("manualStation") || ""),
+          manualWalk: walk != null && isFinite(walk) && walk >= 0 ? Math.round(walk) : null,
+          productItems: goods.productItems, productDetail: goods.productDetail,
+          goodsDisplay: goods.goodsDisplay, totalQty: goods.totalQty,
+          hasProductColumn: false
+        };
+      }
+      function bindOrderForm(formId, panelId, onSubmit) {
+        var form = $(formId);
+        if (!form) return;
+        form.querySelector("[data-form-cancel]").addEventListener("click", function () {
+          $(panelId).innerHTML = "";
+          if (panelId === "edit-panel") editingId = null;
+        });
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var data = readOrderForm(form);
+          var err = form.querySelector("[data-form-error]");
+          if (data.orderType !== "pickup" && !data.address) {
+            err.textContent = "送貨單要填送貨地址。";
+            err.hidden = false;
+            return;
+          }
+          onSubmit(data);
+          $(panelId).innerHTML = "";
+        });
+      }
+      function renderSettingsPanel() {
+        $("settings-panel").innerHTML =
+          '<form class="card panel" id="settings-form"><h2>步兵條件設定</h2>' +
+           '<p class="hint">最高優先：目的地由成業工業大廈步行直達上限內、唔使搭車嘅送貨單，不論貨品、數量、價錢優先步兵（門市自取除外；地址估唔肯定唔會亂標優先）。步行範圍外三個條件要同時符合先交步兵，否則交車隊；冇寫價錢嘅送貨單會自動派車隊（人手改分類除外）。貨品規則固定：手工撻／曲奇等盒裝貨、單一6吋或以下蛋糕（4\"=4寸，聖誕樹蛋糕當6吋，可加名牌／附加費／額外禮盒包裝）可步兵；步行範圍外蛋糕加其他貨品、7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔一律車隊；認唔到貨品／蛋糕尺寸標待確認。改完即時按新條件重新分類。</p>' +
+          '<div class="grid-fields">' +
+          '<div class="field"><label><span>金額上限 (HK$)</span><input name="amountCap" aria-label="金額上限" inputmode="decimal" value="' + settings.amountCap + '"></label></div>' +
+          '<div class="field"><label><span>總預計時間上限（分鐘）</span><input name="totalCap" aria-label="總預計時間上限" inputmode="numeric" value="' + settings.totalCap + '"></label></div>' +
+          '<div class="field"><label><span>港鐵站步行上限（分鐘）</span><input name="walkCap" aria-label="港鐵站步行上限" inputmode="numeric" value="' + settings.walkCap + '"></label></div>' +
+          '<div class="field"><label><span>大廈行去觀塘站（分鐘）</span><input name="originWalk" aria-label="大廈行去觀塘站分鐘" inputmode="numeric" value="' + settings.originWalk + '"></label></div>' +
+          '<div class="field"><label><span>步行直達優先上限（分鐘）</span><input name="directWalkCap" aria-label="步行直達優先上限分鐘" inputmode="numeric" value="' + settings.directWalkCap + '"></label></div>' +
+          "</div>" +
+          '<p class="error" data-form-error hidden></p>' +
+          '<div class="row-actions"><button type="submit" class="btn btn-accent">儲存條件</button>' +
+          '<button type="button" class="btn btn-alt" data-form-cancel>取消</button></div></form>';
+        var form = $("settings-form");
+        form.querySelector("[data-form-cancel]").addEventListener("click", function () {
+          $("settings-panel").innerHTML = "";
+        });
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          var fd = new FormData(form);
+          var values = {
+            amountCap: Number(fd.get("amountCap")), totalCap: Number(fd.get("totalCap")),
+            walkCap: Number(fd.get("walkCap")), originWalk: Number(fd.get("originWalk")),
+            directWalkCap: Number(fd.get("directWalkCap"))
+          };
+          var bad = Object.keys(values).some(function (k) { return !isFinite(values[k]) || values[k] < 0; });
+          if (bad) {
+            var err = form.querySelector("[data-form-error]");
+            err.textContent = "請填有效數字。";
+            err.hidden = false;
+            return;
+          }
+          settings = values;
+          $("settings-panel").innerHTML = "";
+          renderAll();
+          noticeText("條件已更新，分類即時按新條件重計。");
+        });
+      }
+
+      /* ================= 匯出／複製／列印 ================= */
+      /* 匯出跟返原表：同一啲欄位、同一啲項目，唔加分類／路線／原因等額外欄。
+         只係按報表篩選同排序；步兵單行以綠色標示，方便喺全部單入面分辨。 */
+      function exportCellValue(value) {
+        if (typeof value === "number") return value;
+        var text = String(value == null ? "" : value);
+        var trimmed = text.trim();
+        if (/^-?(0|[1-9]\d*)(\.\d+)?$/.test(trimmed) &&
+            trimmed.replace(/[-.]/g, "").length <= 15) return Number(trimmed);
+        return text;
+      }
+      function constructRawRow(o) {
+        if (!sourceHeader || !sourceMapping) return null;
+        var raw = sourceHeader.map(function () { return ""; });
+        var set = function (field, value) {
+          var idx = sourceMapping[field];
+          if (idx >= 0) raw[idx] = value;
+        };
+        set("orderNo", o.orderNo);
+        set("address", o.address);
+        set("amount", o.amount == null ? "" : o.amount);
+        set("orderType", TYPE_LABEL[o.orderType]);
+        set("shipmentDate", shipmentDate);
+        set("timeLabel", o.timeLabel || "");
+        set("productDetail", o.productDetail || "");
+        if (o.productItems && o.productItems.length) set("qty", o.totalQty);
+        set("recipient", o.recipient);
+        set("phone", o.phone);
+        set("note", o.note);
+        return raw;
+      }
+      function syncEditedRawRow(order, before, data) {
+        if (!order.rawRow || !sourceMapping) return;
+        var values = {
+          orderNo: data.orderNo, address: data.address,
+          amount: data.amount == null ? "" : data.amount,
+          orderType: TYPE_LABEL[data.orderType], timeLabel: data.timeLabel || "",
+          productDetail: data.productDetail || "",
+          recipient: data.recipient, phone: data.phone, note: data.note
+        };
+        Object.keys(values).forEach(function (field) {
+          var idx = sourceMapping[field];
+          if (idx < 0) return;
+          var changed = field === "orderType" ? before.orderType !== data.orderType
+            : field === "amount" ? before.amount !== data.amount
+            : String(before[field] || "") !== String(data[field] || "");
+          if (changed) order.rawRow[idx] = values[field];
+        });
+        if (sourceMapping.qty >= 0 && data.productItems && data.productItems.length) {
+          order.rawRow[sourceMapping.qty] = data.totalQty;
+        }
+        /* 選項已併入商品名稱欄，編輯後選項欄保持留空，唔重複 */
+        if (sourceMapping.productSpec >= 0 && data.productDetail) {
+          order.rawRow[sourceMapping.productSpec] = "";
+        }
+      }
+      function rawRowForOrder(o, colCount) {
+        var raw = (o.rawRow || constructRawRow(o) || []).slice();
+        while (raw.length < colCount) raw.push("");
+        if (sourceMapping) {
+          var set = function (field, value) {
+            var idx = sourceMapping[field];
+            if (idx >= 0) raw[idx] = value;
+          };
+          /* 已對應欄位用最新訂單值（編輯後跟住變）；類型欄保留原表寫法 */
+          set("orderNo", o.orderNo);
+          set("address", o.address);
+          set("amount", o.amount == null ? "" : o.amount);
+          set("timeLabel", o.timeLabel || "");
+          if (o.productDetail) set("productDetail", o.productDetail);
+          if (o.productItems && o.productItems.length) set("qty", o.totalQty);
+          if (o.manualEntry) set("shipmentDate", shipmentDate);
+          set("recipient", o.recipient);
+          set("phone", o.phone);
+          set("note", o.note);
+        }
+        return raw.slice(0, colCount).map(function (value, c) {
+          if (sourceMapping && c === sourceMapping.amount) return value;
+          if (sourceMapping && (c === sourceMapping.orderNo || c === sourceMapping.phone)) {
+            return String(value == null ? "" : value);
+          }
+          return exportCellValue(value);
+        });
+      }
+      function exportTable(rows) {
+        if (sourceHeader) {
+          var basis = sourcePreRows.concat([sourceHeader],
+            orders.map(function (o) { return o.rawRow || []; }));
+          var colCount = Math.max.apply(null, [1].concat(basis.map(function (r) { return r.length; })));
+          while (colCount > 1 && basis.every(function (r) {
+            return !String(r[colCount - 1] == null ? "" : r[colCount - 1]).trim();
+          })) colCount--;
+          var pad = function (row) {
+            var out = row.slice(0, colCount);
+            while (out.length < colCount) out.push("");
+            return out;
+          };
+          var table = sourcePreRows.map(function (r) { return pad(r).map(exportCellValue); })
+            .concat([pad(sourceHeader)])
+            .concat(rows.map(function (x) { return rawRowForOrder(x.order, colCount); }));
+          return { rows: table, headerRowIndex: sourcePreRows.length,
+                   sheetName: sourceSheetName || "訂單" };
+        }
+        /* 未匯入過原表（純手動新增）：用基本訂單項目，唔加分類等額外欄 */
+        var header = ["訂單編號", "送貨地址", "金額", "商品詳情", "訂單類型", "送貨時間／時段", "收件人", "電話", "備註"];
+        var body = rows.map(function (x) {
+          var o = x.order;
+          return [o.orderNo, o.address, o.amount == null ? "" : o.amount, o.productDetail || "",
+            TYPE_LABEL[o.orderType], o.timeLabel || "", o.recipient, o.phone, o.note];
+        });
+        return { rows: [header].concat(body), headerRowIndex: 0, sheetName: "訂單" };
+      }
+      function buildReportFile(kind) {
+        var rows = reportRows();
+        var exported = exportTable(rows);
+        var table = exported.rows;
+        var name = exportFileName(report, kind);
+        if (kind === "xlsx") {
+          var highlightRows = {};
+          rows.forEach(function (x, i) {
+            if (x.cls === "foot") highlightRows[exported.headerRowIndex + 1 + i] = true;
+          });
+          var blob = buildXlsx(table, {
+            sheetName: exported.sheetName, highlightRows: highlightRows,
+            headerRowIndex: exported.headerRowIndex
+          });
+          return new File([blob], name, { type: blob.type });
+        }
+        var escCsv = function (v) { return '"' + String(v).replace(/"/g, '""') + '"'; };
+        var text = "\uFEFF" + table.map(function (row) { return row.map(escCsv).join(","); }).join("\r\n");
+        return new File([text], name, { type: "text/csv;charset=utf-8" });
+      }
+      /* iPad 上 blob + <a download> 會靜靜雞冇反應，所以 Apple 裝置用系統
+         分享選單（揀「儲存到檔案」）；桌面用正常下載；兩樣都唔得就留一條
+         真係撳到嘅儲存連結，唔會再撳咗冇反應。 */
+      function deliverFile(file) {
+        var isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+          (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var canShareFile = typeof navigator.share === "function" &&
+          typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+        function tryShare() {
+          return navigator.share({ files: [file], title: file.name }).then(
+            function () { return "shared"; },
+            function (e) { return e && e.name === "AbortError" ? "cancelled" : "blocked"; }
+          );
+        }
+        if (isAppleTouch) {
+          if (!canShareFile) return Promise.resolve("blocked");
+          return tryShare();
+        }
+        try {
+          var url = URL.createObjectURL(file);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          a.rel = "noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          return Promise.resolve("downloaded");
+        } catch (e) {
+          return canShareFile ? tryShare() : Promise.resolve("blocked");
+        }
+      }
+      function handleExport(kind) {
+        if (exportLink) { URL.revokeObjectURL(exportLink.url); exportLink = null; }
+        var file;
+        try { file = buildReportFile(kind); }
+        catch (e) {
+          noticeText("匯出失敗：產生檔案時出錯，請再試一次，或者用「複製文字」。");
+          return;
+        }
+        noticeText("準備緊 " + file.name + "…");
+        deliverFile(file).then(function (outcome) {
+          if (outcome === "shared") {
+            noticeText("已開啟分享選單：揀「儲存到檔案」或者 Excel，即可儲存 " + file.name + "。");
+          } else if (outcome === "downloaded") {
+            noticeText("已開始下載 " + file.name + "，請喺瀏覽器下載清單或者「檔案」App 查看。");
+          } else if (outcome === "cancelled") {
+            noticeText("已取消儲存，未有匯出檔案。再撳「匯出 Excel」可以重新儲存。");
+          } else {
+            exportLink = { url: URL.createObjectURL(file), name: file.name };
+            setNotice("<p>呢個畫面阻擋咗自動下載。請撳下面條連結儲存 " + esc(file.name) +
+              "，再揀「儲存到檔案」。</p>" +
+              '<a class="btn btn-accent" href="' + exportLink.url + '" download="' + esc(file.name) +
+              '" target="_blank" rel="noreferrer">撳呢度儲存 ' + esc(file.name) + "</a>");
+          }
+        });
+      }
+      function copyText(text) {
+        function fallback() {
+          var ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          ta.remove();
+          return ok;
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          return navigator.clipboard.writeText(text).then(function () { return true; }, fallback);
+        }
+        return Promise.resolve(fallback());
+      }
+      function reportText() {
+        var rows = reportRows();
+        var lines = [REPORT_TITLE[report] + "（到貨日期 " + shipmentDate + "）共 " + rows.length + " 張"];
+        rows.forEach(function (x, i) {
+          var o = x.order, est = x.est;
+          lines.push(
+            (i + 1) + ". [" + CLS_STYLE[x.cls].label + "] " + TYPE_LABEL[o.orderType] + " " + fmtTimeLabel(o) +
+            (o.orderNo ? " #" + o.orderNo : "") + " " + (o.address || "門市自取") + " " + amountLabel(o.amount) +
+            (x.directWalk ? "（步行直達約 " + x.directWalk.minutes + " 分鐘）"
+              : est && o.orderType !== "pickup" ? "（總預計約 " + est.total + " 分鐘）" : "") +
+            (o.goodsDisplay ? "\n 貨品：" + o.goodsDisplay : "") +
+            (x.directWalk
+              ? "\n 路線：由成業工業大廈步行前往，唔使搭車，步行" + settings.directWalkCap + "分鐘內，優先步兵"
+              : est ? "\n 路線：" + est.route + "，" + est.station + "站步行約 " + est.walk + " 分鐘" : "") +
+            "\n " + x.reasons.join("；")
+          );
+        });
+        return lines.join("\n");
+      }
+      function showPrint() {
+        var rows = reportRows();
+        var prevTitle = document.title;
+        document.title = exportFileName(report).replace(/\.xlsx$/, "");
+        $("print-view").innerHTML =
+          '<div class="print-bar"><button type="button" class="btn" id="print-back">返回</button>' +
+          "<p>列印版已排好。用 iPad／瀏覽器嘅列印功能（分享 → 列印）即可出紙或存 PDF，檔名會用 " +
+          esc(exportFileName(report).replace(/\.xlsx$/, "")) + "。</p></div>" +
+          '<div class="print-main"><h1>' + REPORT_TITLE[report] + "（共 " + rows.length + ' 張）</h1>' +
+          '<p class="print-sub">' + esc(batchName) + "・到貨日期：" + esc(shipmentDate) +
+          "・起點：觀塘成業街成業工業大廈・排序：指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後</p>" +
+          "<table><thead><tr><th>#</th><th>分類</th><th>類型／時間</th><th>訂單／地址</th><th>金額</th><th>路線／預計</th></tr></thead><tbody>" +
+          rows.map(function (x, i) {
+            var o = x.order, est = x.est;
+            return '<tr' + (x.cls === "foot" ? ' class="foot"' : "") + "><td><strong>" + (i + 1) + "</strong></td>" +
+              "<td><strong>" + CLS_STYLE[x.cls].label + "</strong></td>" +
+              "<td>" + TYPE_LABEL[o.orderType] + "<br>" + esc(fmtTimeLabel(o)) + "</td>" +
+              "<td>" + (o.orderNo ? "<strong>#" + esc(o.orderNo) + "</strong> " : "") + esc(o.address || "門市自取") +
+              (o.goodsDisplay ? "<div><strong>貨品：" + esc(o.goodsDisplay) + "</strong></div>" : "") +
+              (o.recipient || o.phone ? '<div style="color:#555">' + esc([o.recipient, o.phone].filter(Boolean).join("・")) + "</div>" : "") + "</td>" +
+              "<td>" + amountLabel(o.amount) + "</td>" +
+              "<td>" + (x.directWalk ? "<div>步行直達約 " + x.directWalk.minutes + " 分鐘</div>"
+                : est && o.orderType !== "pickup" ? "<div>總預計約 " + est.total + " 分鐘</div>" : "") +
+              (x.directWalk
+                ? "<div>由成業工業大廈步行前往，唔使搭車，步行" + settings.directWalkCap + "分鐘內，優先步兵</div>"
+                : est ? "<div>" + esc(est.route) + "，" + esc(est.station) + "站步行約 " + est.walk + " 分鐘</div>" : "") +
+              '<div style="color:#555">' + esc(x.reasons.join("；")) + "</div></td></tr>";
+          }).join("") +
+          "</tbody></table></div>";
+        document.body.classList.add("printing");
+        window.scrollTo(0, 0);
+        $("print-back").addEventListener("click", function () {
+          document.body.classList.remove("printing");
+          document.title = prevTitle;
+        });
+      }
+
+      /* ================= 事件 ================= */
+      $("pick-file").addEventListener("click", function () { $("file-input").click(); });
+      $("file-input").addEventListener("change", function (e) {
+        handleFile(e.target.files && e.target.files[0]);
+        e.target.value = "";
+      });
+      var dropzone = $("dropzone");
+      dropzone.addEventListener("dragover", function (e) { e.preventDefault(); dropzone.classList.add("drag"); });
+      dropzone.addEventListener("dragleave", function () { dropzone.classList.remove("drag"); });
+      dropzone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropzone.classList.remove("drag");
+        handleFile(e.dataTransfer.files && e.dataTransfer.files[0]);
+      });
+      $("toggle-manual").addEventListener("click", function () {
+        if ($("manual-panel").innerHTML) { $("manual-panel").innerHTML = ""; return; }
+        $("manual-panel").innerHTML = orderFormHtml("手動新增訂單", null, "manual-form");
+        bindOrderForm("manual-form", "manual-panel", function (data) {
+          data.manualEntry = true;
+          data.rawRow = constructRawRow(data);
+          data.id = nextId++;
+          data.override = null;
+          data.status = "pending";
+          orders.push(data);
+          renderAll();
+          noticeText("訂單已新增並完成分類。");
+        });
+      });
+      $("toggle-settings").addEventListener("click", function () {
+        if ($("settings-panel").innerHTML) { $("settings-panel").innerHTML = ""; return; }
+        renderSettingsPanel();
+      });
+      document.addEventListener("click", function (e) {
+        var el = e.target.closest ? e.target.closest("[data-action]") : null;
+        if (!el) return;
+        var action = el.getAttribute("data-action");
+        var id = Number(el.getAttribute("data-id"));
+        var order = orders.filter(function (o) { return o.id === id; })[0];
+        if (action === "tab") { report = el.getAttribute("data-report"); renderReport(); }
+        else if (action === "export-xlsx") handleExport("xlsx");
+        else if (action === "export-csv") handleExport("csv");
+        else if (action === "copy") {
+          copyText(reportText()).then(function (ok) {
+            noticeText(ok ? "報表文字已複製，可以貼去 WhatsApp。" : "複製失敗，請用匯出 Excel。");
+          });
+        }
+        else if (action === "print") showPrint();
+        else if (action === "status" && order) { order.status = el.getAttribute("data-status"); renderAll(); }
+        else if (action === "edit" && order) {
+          editingId = id;
+          $("edit-panel").innerHTML = orderFormHtml("編輯訂單 " + (order.orderNo || ""), order, "edit-form");
+          bindOrderForm("edit-form", "edit-panel", function (data) {
+            var before = {};
+            for (var bk in order) before[bk] = order[bk];
+            data.hasProductColumn = order.hasProductColumn || !!data.productDetail;
+            for (var k in data) order[k] = data[k];
+            if (!order.rawRow) order.rawRow = constructRawRow(order);
+            else syncEditedRawRow(order, before, data);
+            editingId = null;
+            renderAll();
+            noticeText("訂單已更新並重新分類。");
+          });
+          $("edit-panel").scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+        else if (action === "delete") { deleteConfirmId = id; renderReport(); }
+        else if (action === "delete-cancel") { deleteConfirmId = null; renderReport(); }
+        else if (action === "delete-confirm") {
+          orders = orders.filter(function (o) { return o.id !== id; });
+          deleteConfirmId = null;
+          renderAll();
+          noticeText("訂單已刪除。");
+        }
+        else if (action === "clear") { confirmClear = true; renderStats(); }
+        else if (action === "clear-cancel") { confirmClear = false; renderStats(); }
+        else if (action === "clear-confirm") {
+          orders = [];
+          batchName = "";
+          shipmentDate = todayIso();
+          shipmentDateSource = "";
+          shipmentDates = [];
+          sourceHeader = null;
+          sourceMapping = null;
+          sourceSheetName = "";
+          sourcePreRows = [];
+          confirmClear = false;
+          report = "all";
+          renderAll();
+          noticeText("全部訂單已清除，可以上載新一批 Excel。");
+        }
+      });
+      document.addEventListener("change", function (e) {
+        var el = e.target.closest ? e.target.closest("[data-action='override']") : null;
+        if (!el) return;
+        var id = Number(el.getAttribute("data-id"));
+        var order = orders.filter(function (o) { return o.id === id; })[0];
+        if (!order) return;
+        order.override = el.value === "auto" ? null : el.value;
+        renderAll();
+      });
+
+      renderAll();
+    </script>
+  </body>
+</html>
