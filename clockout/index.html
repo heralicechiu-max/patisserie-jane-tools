@@ -79,6 +79,16 @@
   .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.92rem}
   .chip:active{background:rgba(255,255,255,.14)}
+  .special-wrap{margin-top:14px;border-top:1px solid rgba(255,255,255,.16);padding-top:12px}
+  .special-grid{display:flex;flex-wrap:wrap;gap:8px}
+  .special-btn{min-height:48px;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.95rem}
+  .special-btn[aria-pressed="true"]{background:#ffc266;border-color:#ffc266;color:#2a1a00;font-weight:900}
+  .special-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
+  .special-row .grow{flex:1;min-width:160px}
+  .toggle-btn{min-height:48px;padding:9px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+  .toggle-btn[aria-pressed="true"]{background:#ffc266;border-color:#ffc266;color:#2a1a00}
+  .special-note{color:var(--hero-dim);font-size:.92rem;margin-top:10px}
+  [hidden]{display:none !important}
 
   .segmented{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
   .segmented button{min-height:52px;border:none;background:var(--surface2);color:var(--muted);font:inherit;font-weight:800;cursor:pointer;padding:8px 6px}
@@ -180,7 +190,7 @@
   <!-- 1. 今日幾點走 -->
   <section class="card hero" aria-labelledby="h-today">
     <h2 id="h-today" style="color:var(--hero-ink)">今日幾點走？</h2>
-    <p class="label">官方 9:00 返工 · 17:45 放工 — 遲幾多返，遲幾多走；早到都係 17:45 走。</p>
+    <p class="label" id="heroSub">官方 9:00 返工 · 17:45 放工 — 遲幾多返，遲幾多走；早到都係 17:45 走。</p>
     <div class="hero-grid">
       <div>
         <div class="label">今日應走時間</div>
@@ -206,6 +216,24 @@
       <button class="chip" id="arrivalNow" type="button">而家返到</button>
       <button class="chip" id="example916" type="button">試吓：9:16 返 → 18:01 走</button>
     </div>
+    <div class="special-wrap">
+      <label class="field" id="specialLabel">今日特別放工？</label>
+      <div class="special-grid" role="group" aria-labelledby="specialLabel">
+        <button class="special-btn" type="button" data-special="none" aria-pressed="true">普通日 17:45</button>
+        <button class="special-btn" type="button" data-special="dongzhi" aria-pressed="false">冬至 16:30</button>
+        <button class="special-btn" type="button" data-special="christmasEve" aria-pressed="false">平安夜 16:30</button>
+        <button class="special-btn" type="button" data-special="newYearEve" aria-pressed="false">除夕 16:30</button>
+        <button class="special-btn" type="button" data-special="custom" aria-pressed="false">自訂時間</button>
+      </div>
+      <div class="special-row" id="specialOptions" hidden>
+        <div class="grow" id="customSpecialWrap" hidden>
+          <label class="field" for="customSpecial">自訂特別放工時間</label>
+          <input type="time" id="customSpecial" value="16:30">
+        </div>
+        <button class="toggle-btn" type="button" id="lateAddsToggle" aria-pressed="true">遲到照加：開</button>
+      </div>
+      <p class="special-note" id="specialNote"></p>
+    </div>
     <p class="hero-note" id="lateNote" style="margin-top:14px"></p>
   </section>
 
@@ -215,7 +243,7 @@
     <p class="sub">遲咗返，可以今日留返，或者聽日補。</p>
     <div class="segmented" role="group" aria-label="補鐘方式">
       <button type="button" id="modeToday" aria-pressed="true">今日補返<br><span style="font-weight:500;font-size:.85rem">留到應走時間</span></button>
-      <button type="button" id="modeTomorrow" aria-pressed="false">聽日補<br><span style="font-weight:500;font-size:.85rem">今日 17:45 走先</span></button>
+      <button type="button" id="modeTomorrow" aria-pressed="false">聽日補<br><span style="font-weight:500;font-size:.85rem" id="modeTomorrowSub">今日 17:45 走先</span></button>
     </div>
     <div id="makeupResult" aria-live="polite"></div>
     <div class="note" id="makeupAssumption"></div>
@@ -224,7 +252,7 @@
       <div class="settings-grid">
         <div>
           <label class="field" for="minMakeup">聽日最少補（分鐘）</label>
-          <input type="number" id="minMakeup" value="30" min="0" step="5" inputmode="numeric">
+          <input type="number" id="minMakeup" value="15" min="0" step="5" inputmode="numeric">
         </div>
         <div>
           <label class="field" for="makeupStep">每級（分鐘）</label>
@@ -374,8 +402,15 @@
     return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
   }
 
+  var SPECIAL_PRESETS = {
+    dongzhi:{label:"冬至", time:16*60+30},
+    christmasEve:{label:"平安夜", time:16*60+30},
+    newYearEve:{label:"除夕", time:16*60+30}
+  };
   var state = {
     makeupMode: "today",
+    special: "none",
+    lateAdds: true,
     records: [],
     checklist: [
       {text:"熄自己房燈", done:false, custom:false},
@@ -387,9 +422,19 @@
   };
 
   /* ---------- core calculations ---------- */
-  function dueFor(arrivalMins){
-    if(arrivalMins===null) return OFFICIAL_END;
-    return OFFICIAL_END + Math.max(0, arrivalMins - OFFICIAL_START);
+  function specialInfo(){
+    if(state.special==="none") return {isSpecial:false, label:"", baseEnd:OFFICIAL_END};
+    if(state.special==="custom"){
+      var t = parseTime($("customSpecial").value);
+      return {isSpecial:true, label:"自訂特別放工", baseEnd:(t===null?16*60+30:t)};
+    }
+    var preset = SPECIAL_PRESETS[state.special];
+    return {isSpecial:true, label:preset.label, baseEnd:preset.time};
+  }
+  function dueFor(arrivalMins, baseEnd, lateAdds){
+    baseEnd = (baseEnd===undefined ? OFFICIAL_END : baseEnd);
+    if(arrivalMins===null || lateAdds===false) return baseEnd;
+    return baseEnd + Math.max(0, arrivalMins - OFFICIAL_START);
   }
   function calcOT(extraMins){
     if(extraMins < OT_THRESHOLD) return 0;
@@ -418,58 +463,75 @@
 
   function current(){
     var arrival = parseTime($("arrival").value);
-    var due = dueFor(arrival);
+    var sp = specialInfo();
+    var due = dueFor(arrival, sp.baseEnd, state.lateAdds);
     var late = arrival===null ? 0 : Math.max(0, arrival-OFFICIAL_START);
     var actual = parseTime($("actualLeave").value);
-    return {arrival:arrival, due:due, late:late, actual:actual, date:$("workDate").value || todayStr()};
+    return {arrival:arrival, due:due, late:late, actual:actual, date:$("workDate").value || todayStr(),
+      baseEnd:sp.baseEnd, isSpecial:sp.isSpecial, specialLabel:sp.label, lateAdds:state.lateAdds};
   }
 
   /* ---------- rendering ---------- */
   function renderHero(c){
     $("dueTime").textContent = fmtTime(c.due);
-    $("dueAlt").textContent = fmtTimeZh(c.due);
-    $("barDue").textContent = "應走 "+fmtTime(c.due);
+    $("dueAlt").textContent = fmtTimeZh(c.due) + (c.isSpecial ? " · "+c.specialLabel+"特別放工" : "");
+    $("barDue").textContent = "應走 "+fmtTime(c.due) + (c.isSpecial ? "（"+c.specialLabel+"）" : "");
+    $("modeTomorrowSub").textContent = "今日 "+fmtTime(c.baseEnd)+" 走先";
+    $("example916").textContent = "試吓：9:16 返 → "+fmtTime(dueFor(9*60+16, c.baseEnd, state.lateAdds))+" 走";
+    if(c.isSpecial){
+      $("heroSub").textContent = "今日"+c.specialLabel+"特別 "+fmtTime(c.baseEnd)+" 放工" +
+        (state.lateAdds ? " — 遲幾多返，照加幾多；早到都係 "+fmtTime(c.baseEnd)+" 走。" : " — 遲到唔加，"+fmtTime(c.baseEnd)+" 走。");
+      $("specialNote").textContent = state.lateAdds
+        ? "遲到照加：例 9:16 返（遲 16 分鐘）→ "+fmtTime(c.baseEnd+16)+" 走。OT、補鐘、倒數同提醒全部跟應走時間 "+fmtTime(c.due)+" 計。"
+        : "遲到唔加：唔理幾點返，都係 "+fmtTime(c.baseEnd)+" 走。OT、補鐘、倒數同提醒全部跟應走時間 "+fmtTime(c.due)+" 計。";
+    } else {
+      $("heroSub").textContent = "官方 9:00 返工 · 17:45 放工 — 遲幾多返，遲幾多走；早到都係 17:45 走。";
+      $("specialNote").textContent = "冬至、平安夜、除夕 16:30 放工嗰日，撳上面揀返；其他特別時間揀「自訂時間」。";
+    }
     var note;
     if(c.arrival===null){
       note = "入返工時間，幫你計應走時間。";
+    } else if(c.late>0 && c.isSpecial && !state.lateAdds){
+      note = "你 <strong>"+fmtTime(c.arrival)+"</strong> 返到，遲咗 <strong>"+fmtDur(c.late)+"</strong>，但今日"+c.specialLabel+"特別放工、遲到唔加，所以 <strong>"+fmtTime(c.due)+"</strong> 走得，唔使補鐘。";
     } else if(c.late>0){
-      note = "你 <strong>"+fmtTime(c.arrival)+"</strong> 返到，遲咗 <strong>"+fmtDur(c.late)+"</strong>，所以今日 <strong>"+fmtTime(c.due)+"</strong> 先走得（17:45 + "+c.late+" 分鐘）。";
+      note = "你 <strong>"+fmtTime(c.arrival)+"</strong> 返到，遲咗 <strong>"+fmtDur(c.late)+"</strong>，所以今日 <strong>"+fmtTime(c.due)+"</strong> 先走得（"+fmtTime(c.baseEnd)+" + "+c.late+" 分鐘）。";
     } else if(c.arrival < OFFICIAL_START){
-      note = "你 <strong>"+fmtTime(c.arrival)+"</strong> 早到咗，不過早到唔早走，都係 <strong>17:45</strong> 走。";
+      note = "你 <strong>"+fmtTime(c.arrival)+"</strong> 早到咗，不過早到唔早走，都係 <strong>"+fmtTime(c.baseEnd)+"</strong> 走。";
     } else {
-      note = "準時 <strong>9:00</strong> 返，今日 <strong>17:45</strong> 走。";
+      note = "準時 <strong>9:00</strong> 返，今日 <strong>"+fmtTime(c.baseEnd)+"</strong> 走。";
     }
     $("lateNote").innerHTML = note;
   }
 
   function renderMakeup(c){
     var box = $("makeupResult");
-    var minMakeup = Math.max(0, num("minMakeup",30));
+    var minMakeup = Math.max(0, num("minMakeup",15));
     var step = Math.max(1, num("makeupStep",15));
-    // 欠鐘：有實際走時間就按實際計，否則假設今日17:45走
+    // 欠鐘：有實際走時間就按實際計，否則假設今日按基本放工時間走
     var owed, owedBasis;
     if(c.actual!==null){
       owed = Math.max(0, c.due - c.actual);
       owedBasis = "按你入嘅實際走時間 "+fmtTime(c.actual)+" 計";
     } else {
-      owed = c.late;
-      owedBasis = "假設你今日 17:45 走";
+      owed = Math.max(0, c.due - c.baseEnd);
+      owedBasis = "假設你今日 "+fmtTime(c.baseEnd)+" 走";
     }
 
-    if(owed===0 && state.makeupMode==="tomorrow"){
-      box.innerHTML = '<div class="good-note">冇欠鐘，唔使聽日補。'+(c.actual!==null ? '你 '+fmtTime(c.actual)+' 走，已經補晒。' : fmtTime(c.due)+' 走得。')+'</div>';
-    } else if(c.late===0 && owed===0){
-      box.innerHTML = '<div class="good-note">今日冇遲到，唔使補鐘，'+fmtTime(c.due)+' 走得。</div>';
+    if(owed===0){
+      var why = (c.isSpecial && !state.lateAdds && c.late>0 && c.actual===null)
+        ? '今日'+c.specialLabel+'遲到唔加，冇欠鐘。'
+        : (c.late===0 ? '今日冇遲到，唔使補鐘。' : '冇欠鐘，唔使補。');
+      box.innerHTML = '<div class="good-note">'+why+(c.actual!==null && c.actual>=c.due ? '你 '+fmtTime(c.actual)+' 走，已經夠鐘。' : fmtTime(c.due)+' 走得。')+'</div>';
     } else if(state.makeupMode==="today"){
       box.innerHTML =
         '<div class="result"><div class="big">今日留到 '+fmtTime(c.due)+' 走</div>'+
         '<div class="kv"><span class="k">遲到</span><span class="v">'+fmtDur(c.late)+'</span></div>'+
-        '<div class="kv"><span class="k">今日補返</span><span class="v">'+fmtDur(c.late)+'（17:45 → '+fmtTime(c.due)+'）</span></div>'+
+        '<div class="kv"><span class="k">今日補返</span><span class="v">'+fmtDur(owed)+'（'+fmtTime(c.baseEnd)+' → '+fmtTime(c.due)+'）</span></div>'+
         '<div class="kv"><span class="k">欠鐘</span><span class="v">0 分鐘，唔使聽日補</span></div></div>';
     } else {
       var required = owed===0 ? 0 : Math.max(minMakeup, Math.ceil(owed/step)*step);
       var tArr = parseTime($("tomorrowArrival").value);
-      var tDue = dueFor(tArr);
+      var tDue = dueFor(tArr, OFFICIAL_END, true); // 聽日按普通日 17:45 計
       var tLeave = tDue + required;
       var tiers = "";
       if(required>0){
@@ -482,15 +544,18 @@
         '<div class="result"><div class="big">聽日留到 '+fmtTime(tLeave)+' 先補得晒</div>'+
         '<div class="kv"><span class="k">欠鐘</span><span class="v">'+fmtDur(owed)+'（'+owedBasis+'）</span></div>'+
         '<div class="kv"><span class="k">要補</span><span class="v">'+fmtDur(required)+'（向上取整到 '+step+' 分鐘一級'+(required>owed && owed<minMakeup ? '，最少補 '+minMakeup+' 分鐘':'')+'）</span></div>'+
-        '<div class="kv"><span class="k">聽日應走（未計補鐘）</span><span class="v">'+fmtTime(tDue)+'</span></div>'+
+        '<div class="kv"><span class="k">聽日應走（普通日，未計補鐘）</span><span class="v">'+fmtTime(tDue)+'</span></div>'+
         '<div class="kv total"><span class="k">聽日實際要留到</span><span class="v">'+fmtTime(tLeave)+'（'+fmtTimeZh(tLeave)+'）</span></div>'+
         (tiers ? '<div class="tiers">'+tiers+'</div>' : '')+
         '</div>';
     }
+    var ex10 = Math.max(minMakeup, Math.ceil(10/step)*step);
+    var ex16 = Math.max(minMakeup, Math.ceil(16/step)*step);
     $("makeupAssumption").innerHTML =
-      "<strong>假設，請核對：</strong>聽日補鐘最少補 "+minMakeup+" 分鐘先計（即準時返嘅話要留到 "+
-      fmtTime(OFFICIAL_END+minMakeup)+"），之後每 "+step+" 分鐘一級，欠鐘向上取整。"+
-      "例：9:16 返、17:45 走，欠 16 分鐘 → 聽日要補 30 分鐘 → 留到 18:15。"+
+      "<strong>補鐘計法：</strong>聽日補鐘最少補 "+minMakeup+" 分鐘先計，之後每 "+step+" 分鐘一級，"+
+      "要補分鐘 = 欠鐘向上取整到 "+step+" 分鐘（最少 "+minMakeup+" 分鐘）。"+
+      "例（普通日、聽日準時返）：欠 10 分鐘 → 補 "+ex10+" 分鐘 → 留到 "+fmtTime(OFFICIAL_END+ex10)+"；"+
+      "欠 16 分鐘 → 補 "+ex16+" 分鐘 → 留到 "+fmtTime(OFFICIAL_END+ex16)+"（留到 "+fmtTime(OFFICIAL_END+minMakeup)+" 先開始計補鐘）。"+
       "如果公司計法唔同，撳下面「改補鐘計法」改返。";
   }
 
@@ -601,11 +666,12 @@
       var div = document.createElement("div");
       div.className = "record";
       var otText = r.otMins>0 ? "OT "+fmtDur(r.otMins)+" · 實收 "+fmtMoney(r.net) : "冇 OT";
+      var specialText = r.specialLabel ? " · "+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd) : "";
       var owedText = r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
       div.innerHTML =
         '<div class="record-head"><span class="date">'+r.date+'</span>'+
         '<button type="button" class="del-btn">刪除</button></div>'+
-        '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+fmtTime(r.actual)+' 走<br>'+otText+owedText+'</div>';
+        '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+fmtTime(r.actual)+' 走'+specialText+'<br>'+otText+owedText+'</div>';
       div.querySelector(".del-btn").addEventListener("click", function(){
         state.records = state.records.filter(function(x){ return x!==r; });
         setRecordStatus("已刪除 "+r.date+" 嘅紀錄。", false);
@@ -680,7 +746,7 @@
   }
 
   /* ---------- events ---------- */
-  ["workDate","arrival","actualLeave","hourly","salary","mpfRate","minMakeup","makeupStep","tomorrowArrival"]
+  ["workDate","arrival","actualLeave","hourly","salary","mpfRate","minMakeup","makeupStep","tomorrowArrival","customSpecial"]
     .forEach(function(id){
       $(id).addEventListener("input", renderAll);
       $(id).addEventListener("change", renderAll);
@@ -696,6 +762,24 @@
   $("leaveClear").addEventListener("click", function(){ $("actualLeave").value=""; renderAll(); });
   $("example916").addEventListener("click", function(){
     $("arrival").value = "09:16";
+    renderAll();
+  });
+
+  document.querySelectorAll("[data-special]").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.special = btn.getAttribute("data-special");
+      document.querySelectorAll("[data-special]").forEach(function(b){
+        b.setAttribute("aria-pressed", b===btn ? "true" : "false");
+      });
+      $("specialOptions").hidden = state.special==="none";
+      $("customSpecialWrap").hidden = state.special!=="custom";
+      renderAll();
+    });
+  });
+  $("lateAddsToggle").addEventListener("click", function(){
+    state.lateAdds = !state.lateAdds;
+    this.setAttribute("aria-pressed", state.lateAdds ? "true" : "false");
+    this.textContent = "遲到照加：" + (state.lateAdds ? "開" : "關");
     renderAll();
   });
 
@@ -731,6 +815,7 @@
     var m = otMoney(ot);
     var rec = {
       date:c.date, arrival:c.arrival, due:c.due, actual:c.actual,
+      baseEnd:c.baseEnd, specialLabel:(c.isSpecial?c.specialLabel:""),
       otMins:ot, gross:m.gross, mpfEmployee:m.mpfEmployee, mpfEmployer:m.mpfEmployer,
       net:m.net, owedMins:Math.max(0,-extra)
     };
@@ -747,10 +832,11 @@
 
   $("exportCsv").addEventListener("click", function(){
     if(state.records.length===0){ setRecordStatus("未有紀錄可以匯出。", true); return; }
-    var lines = ["日期,返工時間,應走時間,實際走時間,OT分鐘,OT小時,OT毛額(HK$),僱員強積金(HK$),僱主強積金(HK$),OT實收(HK$),欠鐘分鐘"];
+    var lines = ["日期,返工時間,應走時間,實際走時間,OT分鐘,OT小時,OT毛額(HK$),僱員強積金(HK$),僱主強積金(HK$),OT實收(HK$),欠鐘分鐘,特別放工"];
     state.records.slice().sort(function(a,b){ return a.date.localeCompare(b.date); }).forEach(function(r){
       lines.push([r.date,fmtTime(r.arrival),fmtTime(r.due),fmtTime(r.actual),r.otMins,(r.otMins/60),
-        r.gross.toFixed(2),r.mpfEmployee.toFixed(2),r.mpfEmployer.toFixed(2),r.net.toFixed(2),r.owedMins].join(","));
+        r.gross.toFixed(2),r.mpfEmployee.toFixed(2),r.mpfEmployer.toFixed(2),r.net.toFixed(2),r.owedMins,
+        (r.specialLabel?r.specialLabel+" "+fmtTime(r.baseEnd):"")].join(","));
     });
     var blob = new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
     var a = document.createElement("a");
