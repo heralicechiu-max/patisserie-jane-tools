@@ -168,6 +168,27 @@
   .preview{font-size:.88rem;font-variant-numeric:tabular-nums;background:var(--surface2);border-radius:10px;padding:8px 11px;margin-top:10px}
   .preview strong{color:var(--teal)}
 
+  /* Excel import */
+  .import-box{border:1.5px dashed var(--teal);border-radius:12px;padding:11px 12px;margin:0 0 12px;background:var(--surface2)}
+  .import-box h3{margin:0 0 2px;font-size:.95rem;font-weight:900}
+  .import-box .sub{margin-bottom:9px}
+  .import-preview{margin-top:11px}
+  .import-summary{background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:9px 11px;font-size:.88rem;font-variant-numeric:tabular-nums}
+  .import-summary .big{font-size:1rem;font-weight:900}
+  .imp-head,.imp-row{display:grid;grid-template-columns:3.4em 3em 3em 3em 1fr;gap:6px;align-items:baseline;padding:6px 2px;font-variant-numeric:tabular-nums}
+  .imp-head{color:var(--muted);font-size:.76rem;font-weight:700;border-bottom:1.5px solid var(--line);margin-top:8px}
+  .imp-row{border-bottom:1px solid var(--line);font-size:.86rem}
+  .imp-row:last-of-type{border-bottom:none}
+  .imp-row .d{font-weight:900}
+  .imp-row .tag{display:block;color:var(--amber);font-size:.72rem;font-weight:800}
+  .imp-row .res{font-weight:800;text-align:right}
+  .imp-row .res .tag{text-align:right;color:var(--muted)}
+  .imp-row.incomplete .res{color:var(--amber)}
+  .imp-row.dup .res .tag{color:var(--amber)}
+  @media (max-width:380px){
+    .imp-head,.imp-row{grid-template-columns:3.1em 2.8em 2.8em 2.8em 1fr;gap:4px;font-size:.8rem}
+  }
+
   /* Banner */
   .banner{
     display:none;position:sticky;top:8px;z-index:30;background:#e8930c;color:#2a1a00;
@@ -195,7 +216,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.2 糧期版</span></h1>
+    <h1>收工助手 <span class="version">v3.3 Excel 版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -411,6 +432,13 @@
   <section class="card" id="recordsCard" aria-labelledby="h-records">
     <h2 id="h-records">每日紀錄（可補入之前日子）</h2>
     <p class="sub">揀日期、入返工同實際走時間，自動計應走時間、OT 同強積金。紀錄存喺呢部機嘅瀏覽器，閂咗再開都仲喺度；換機或清瀏覽器資料前，記得匯出 CSV 備份。</p>
+    <div class="import-box">
+      <h3>匯入 Excel 考勤表</h3>
+      <p class="sub">公司 Attendance Report（.xlsx / .xls）直接入嚟計：自動讀日期、In / Out（Manual In / Out 有值會優先），Remarks 寫住冬至、平安夜、除夕或提早下班會自動當特別放工。檔案只喺呢部機解析，唔會上傳；入之前會俾你預覽確認。</p>
+      <label class="btn btn-primary" for="importExcelFile" style="cursor:pointer">揀 Excel 檔案</label>
+      <input type="file" id="importExcelFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
+      <div class="import-preview" id="importPreview" aria-live="polite"></div>
+    </div>
     <div class="row3">
       <div>
         <label class="field" for="recDate">日期</label>
@@ -486,6 +514,7 @@
   </div>
 </div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script>
 (function(){
   "use strict";
@@ -565,6 +594,11 @@
     var d = parseDateStr(s);
     if(!d) return s || "";
     return (d.getMonth()+1)+"/"+d.getDate();
+  }
+  function escapeHtml(v){
+    return String(v===undefined||v===null ? "" : v)
+      .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")
+      .replace(/"/g,"&quot;").replace(/'/g,"&#39;");
   }
 
   var SPECIAL_PRESETS = {
@@ -1023,7 +1057,7 @@
     var key = $("recSpecial").value;
     var lateAdds = $("recLateAdds").value !== "no";
     return {arrival:arrival, actual:actual, key:key, lateAdds:lateAdds,
-      calc:(arrival===null||actual===null) ? null : calcRecord(arrival, actual, key, $("recCustomTime").value, lateAdds)};
+      calc:(arrival===null) ? null : calcRecord(arrival, actual, key, $("recCustomTime").value, lateAdds)};
   }
   function renderRecordPreview(){
     var key = $("recSpecial").value;
@@ -1032,16 +1066,18 @@
     var f = recordFormCalc();
     var date = $("recDate").value;
     if(!parseDateStr(date) || !f.calc){
-      $("recPreview").innerHTML = "入日期、返工同實際走時間，呢度會即刻計應走時間、OT 同實收，先加入紀錄。";
+      $("recPreview").innerHTML = "入日期同返工時間，呢度會即刻計應走時間；入埋實際走時間就計埋 OT 同實收。未有走時間都可以加入做未完成紀錄，唔計 OT。";
       return;
     }
     var r = f.calc;
     var period = periodForDate(date);
-    var otText = r.otMins>0
-      ? "OT <strong>"+fmtDur(r.otMins)+"</strong> · 毛額 "+fmtMoney(r.gross)+" · 扣強積金 "+fmtMoney(r.mpfEmployee)+" · 實收 <strong>"+fmtMoney(r.net)+"</strong>"
-      : "冇 OT"+(r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "");
+    var otText = r.actual===null
+      ? "未有走時間 — 未完成紀錄，唔計 OT"
+      : (r.otMins>0
+        ? "OT <strong>"+fmtDur(r.otMins)+"</strong> · 毛額 "+fmtMoney(r.gross)+" · 扣強積金 "+fmtMoney(r.mpfEmployee)+" · 實收 <strong>"+fmtMoney(r.net)+"</strong>"
+        : "冇 OT"+(r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : ""));
     $("recPreview").innerHTML =
-      fmtDateZh(date,true)+"："+fmtTime(r.arrival)+" 返 → 應走 <strong>"+fmtTime(r.due)+"</strong> → 實際 "+fmtTime(r.actual)+" 走"+
+      fmtDateZh(date,true)+"："+fmtTime(r.arrival)+" 返 → 應走 <strong>"+fmtTime(r.due)+"</strong> → 實際 "+(r.actual===null?"未打卡":fmtTime(r.actual)+" 走")+
       (r.specialLabel ? "（"+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd)+"）" : "")+"<br>"+otText+
       "<br>入糧期："+fmtDateShort(period.start)+" – "+fmtDateShort(period.end)+" 截數，"+fmtDateZh(period.payday,true)+" 出糧";
   }
@@ -1074,14 +1110,17 @@
       g.recs.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).forEach(function(r){
         var div = document.createElement("div");
         div.className = "record";
-        var otText = r.otMins>0 ? "OT "+fmtDur(r.otMins)+" · 毛額 "+fmtMoney(r.gross)+" · 實收 "+fmtMoney(r.net) : "冇 OT";
+        var otText = (r.actual===null || r.actual===undefined)
+          ? "未完成（未有走時間），唔計 OT"
+          : (r.otMins>0 ? "OT "+fmtDur(r.otMins)+" · 毛額 "+fmtMoney(r.gross)+" · 實收 "+fmtMoney(r.net) : "冇 OT");
         var specialText = r.specialLabel ? " · "+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd) : "";
         var owedText = r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
         div.innerHTML =
           '<div class="record-head"><span class="date">'+r.date+'</span>'+
           '<span class="record-btns"><button type="button" class="mini-btn edit-btn">編輯</button>'+
           '<button type="button" class="mini-btn danger del-btn">刪除</button></span></div>'+
-          '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+fmtTime(r.actual)+' 走'+specialText+'<br>'+otText+owedText+'</div>';
+          '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+((r.actual===null||r.actual===undefined)?'未打卡':fmtTime(r.actual)+' 走')+specialText+'<br>'+otText+owedText+
+          (r.remarks ? '<br>備註：'+escapeHtml(r.remarks) : '')+'</div>';
         div.querySelector(".del-btn").addEventListener("click", function(){
           state.records = state.records.filter(function(x){ return x!==r; });
           if(state.editingDate===r.date) cancelEdit();
@@ -1100,7 +1139,7 @@
     state.editingDate = r.date;
     $("recDate").value = r.date;
     $("recArrival").value = fmtTime(r.arrival);
-    $("recLeave").value = fmtTime(r.actual);
+    $("recLeave").value = (r.actual===null||r.actual===undefined) ? "" : fmtTime(r.actual);
     var key = r.specialKey || LABEL_TO_SPECIAL[r.specialLabel] || (r.specialLabel ? "custom" : "none");
     $("recSpecial").value = key;
     if(key==="custom") $("recCustomTime").value = fmtTime(r.baseEnd);
@@ -1202,6 +1241,400 @@
     row.push(field);
     if(row.length>1 || row[0]!=="") rows.push(row);
     return rows;
+  }
+
+  /* ---------- Excel attendance import (.xlsx / .xls, parsed locally) ---------- */
+  var pendingImport = null; // {fileName, rangeStart, rangeEnd, entries, skipped, missingIn, conflictMode}
+
+  function cellText(v){
+    if(v===null || v===undefined) return "";
+    if(v instanceof Date) return todayStr(v);
+    return String(v).trim();
+  }
+  function parseTimeCell(v){
+    if(v===null || v===undefined || v==="") return null;
+    if(v instanceof Date) return v.getHours()*60+v.getMinutes();
+    if(typeof v==="number"){
+      if(v>0 && v<1) return Math.round(v*1440); // Excel time fraction
+      if(v>=100 && v<=2359){ // HHMM
+        var hh = Math.floor(v/100), mm = Math.round(v%100);
+        if(hh<24 && mm<60) return hh*60+mm;
+      }
+      return null;
+    }
+    var s = String(v).trim();
+    var m = s.match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?$/);
+    if(!m) return null;
+    var h = parseInt(m[1],10), min = parseInt(m[2],10);
+    if(m[3]){
+      var pm = /pm/i.test(m[3]);
+      if(pm && h<12) h+=12;
+      if(!pm && h===12) h=0;
+    }
+    if(h>23 || min>59) return null;
+    return h*60+min;
+  }
+  function parseDateCell(v){
+    if(v instanceof Date) return todayStr(v);
+    var s = cellText(v);
+    var m = s.match(/^(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/);
+    if(m) return m[1]+"-"+pad(parseInt(m[2],10))+"-"+pad(parseInt(m[3],10));
+    return null;
+  }
+  var MONTH_ABBR = {JAN:1,FEB:2,MAR:3,APR:4,MAY:5,JUN:6,JUL:7,AUG:8,SEP:9,SEPT:9,OCT:10,NOV:11,DEC:12,
+    JANUARY:1,FEBRUARY:2,MARCH:3,APRIL:4,JUNE:6,JULY:7,AUGUST:8,SEPTEMBER:9,OCTOBER:10,NOVEMBER:11,DECEMBER:12};
+
+  function specialFromRemarks(remarks){
+    if(!remarks) return {key:"none", custom:"16:30"};
+    var key = null;
+    if(remarks.indexOf("冬至")!==-1) key = "dongzhi";
+    else if(remarks.indexOf("平安夜")!==-1) key = "christmasEve";
+    else if(remarks.indexOf("除夕")!==-1) key = "newYearEve";
+    var early = remarks.indexOf("提早下班")!==-1 || remarks.indexOf("提早放工")!==-1;
+    if(!key && !early) return {key:"none", custom:"16:30"};
+    var endMins = 16*60+30;
+    var m = remarks.match(/(\d{1,2}):(\d{2})\s*[-–—~至]\s*(\d{1,2}):(\d{2})/);
+    if(m){
+      var h = parseInt(m[3],10), min = parseInt(m[4],10);
+      if(h<24 && min<60) endMins = h*60+min;
+    }
+    if(key && endMins===16*60+30) return {key:key, custom:"16:30"};
+    return {key:"custom", custom:fmtTime(endMins)};
+  }
+
+  function parseAttendanceRows(rows, fileName){
+    var rangeStart = null, rangeEnd = null;
+    var rangeRe = /(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})\s*[-–—]\s*(\d{4})[\/\-](\d{1,2})[\/\-](\d{1,2})/;
+    for(var r=0; r<rows.length && !rangeStart; r++){
+      for(var c=0; c<(rows[r]||[]).length; c++){
+        var m = cellText(rows[r][c]).match(rangeRe);
+        if(m){
+          rangeStart = m[1]+"-"+pad(parseInt(m[2],10))+"-"+pad(parseInt(m[3],10));
+          rangeEnd = m[4]+"-"+pad(parseInt(m[5],10))+"-"+pad(parseInt(m[6],10));
+          break;
+        }
+      }
+    }
+    if(!rangeStart && fileName){
+      var fm = String(fileName).match(/(\d{4})(\d{2})(\d{2})\D+(\d{4})(\d{2})(\d{2})/);
+      if(fm){
+        rangeStart = fm[1]+"-"+fm[2]+"-"+fm[3];
+        rangeEnd = fm[4]+"-"+fm[5]+"-"+fm[6];
+      }
+    }
+
+    var headerRow = -1, col = {};
+    for(var i=0; i<rows.length; i++){
+      var cells = (rows[i]||[]).map(function(v){ return cellText(v).toLowerCase(); });
+      var dateIdx = cells.indexOf("date");
+      var inIdx = cells.indexOf("in");
+      var outIdx = cells.indexOf("out");
+      if(dateIdx!==-1 && inIdx!==-1 && outIdx!==-1){
+        headerRow = i;
+        col = {
+          date: dateIdx, in: inIdx, out: outIdx,
+          manualIn: cells.indexOf("manual in"),
+          manualOut: cells.indexOf("manual out"),
+          remarks: -1
+        };
+        for(var j=outIdx+1; j<cells.length; j++){
+          if(cells[j].indexOf("remarks")!==-1){ col.remarks = j; break; }
+        }
+        break;
+      }
+    }
+    if(headerRow===-1) throw new Error("搵唔到 Date / In / Out 表頭，呢個檔案唔似公司 Attendance Report。");
+
+    var startDate = parseDateStr(rangeStart) || new Date();
+    var curYear = startDate.getFullYear();
+    var curMonth = startDate.getMonth()+1;
+    var prevMonth = null;
+    var byDate = {};
+    var skipped = 0, missingIn = 0;
+
+    for(var k=headerRow+1; k<rows.length; k++){
+      var row = rows[k] || [];
+      var date = parseDateCell(row[col.date]);
+      if(!date){
+        var monthText = cellText(row[col.date]).toUpperCase();
+        if(MONTH_ABBR[monthText]){
+          var mm = MONTH_ABBR[monthText];
+          if(prevMonth!==null && mm<prevMonth) curYear++;
+          curMonth = mm;
+          prevMonth = mm;
+        }
+        var day = parseInt(cellText(row[col.date+2]),10);
+        if(isNaN(day) || day<1 || day>31) continue; // footer / blank rows
+        var lastDay = new Date(curYear, curMonth, 0).getDate();
+        if(day>lastDay) continue;
+        date = curYear+"-"+pad(curMonth)+"-"+pad(day);
+        if(rangeStart && rangeEnd && (date<rangeStart || date>rangeEnd)){
+          [-1,1].forEach(function(dy){
+            var alt = (curYear+dy)+"-"+pad(curMonth)+"-"+pad(day);
+            if(alt>=rangeStart && alt<=rangeEnd) date = alt;
+          });
+        }
+      }
+      var manualIn = col.manualIn>=0 ? parseTimeCell(row[col.manualIn]) : null;
+      var manualOut = col.manualOut>=0 ? parseTimeCell(row[col.manualOut]) : null;
+      var arrival = manualIn!==null ? manualIn : parseTimeCell(row[col.in]);
+      var actual = manualOut!==null ? manualOut : parseTimeCell(row[col.out]);
+      if(arrival===null && actual===null){ skipped++; continue; }
+      if(arrival===null){ missingIn++; skipped++; continue; }
+      var remarks = col.remarks>=0 ? cellText(row[col.remarks]) : "";
+      var sp = specialFromRemarks(remarks);
+      var calc = calcRecord(arrival, actual, sp.key, sp.custom, true);
+      byDate[date] = {
+        date: date, arrival: arrival, actual: actual,
+        manualIn: manualIn!==null, manualOut: manualOut!==null,
+        remarks: remarks, calc: calc
+      };
+    }
+    var entries = Object.keys(byDate).sort().map(function(d){ return byDate[d]; });
+    if(entries.length===0) throw new Error("檔案入面冇有 In 時間嘅日子，冇嘢可以匯入。");
+    return {rangeStart:rangeStart, rangeEnd:rangeEnd, entries:entries, skipped:skipped, missingIn:missingIn};
+  }
+
+  /* Native .xlsx reader (fallback when the SheetJS CDN library cannot load) */
+  function xlsxRowsNative(buffer){
+    var dv = new DataView(buffer);
+    var bytes = new Uint8Array(buffer);
+    var eocd = -1;
+    for(var i=bytes.length-22; i>=0 && i>=bytes.length-22-65536; i--){
+      if(dv.getUint32(i,true)===0x06054b50){ eocd = i; break; }
+    }
+    if(eocd===-1) throw new Error("讀唔到呢個 .xlsx 檔案。");
+    var count = dv.getUint16(eocd+10,true);
+    var cdOff = dv.getUint32(eocd+16,true);
+    var files = {};
+    var pos = cdOff;
+    var decoder = new TextDecoder("utf-8");
+    for(var n=0; n<count; n++){
+      if(dv.getUint32(pos,true)!==0x02014b50) break;
+      var method = dv.getUint16(pos+10,true);
+      var compSize = dv.getUint32(pos+20,true);
+      var nameLen = dv.getUint16(pos+28,true);
+      var extraLen = dv.getUint16(pos+30,true);
+      var commentLen = dv.getUint16(pos+32,true);
+      var localOff = dv.getUint32(pos+42,true);
+      var name = decoder.decode(bytes.subarray(pos+46, pos+46+nameLen));
+      files[name] = {method:method, compSize:compSize, localOff:localOff};
+      pos += 46+nameLen+extraLen+commentLen;
+    }
+    function extract(name){
+      var f = files[name];
+      if(!f) return Promise.resolve(null);
+      var nLen = dv.getUint16(f.localOff+26,true);
+      var eLen = dv.getUint16(f.localOff+28,true);
+      var start = f.localOff+30+nLen+eLen;
+      var data = bytes.subarray(start, start+f.compSize);
+      if(f.method===0) return Promise.resolve(data);
+      if(f.method===8 && typeof DecompressionStream!=="undefined"){
+        var stream = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+        return new Response(stream).arrayBuffer().then(function(ab){ return new Uint8Array(ab); });
+      }
+      return Promise.reject(new Error("呢個瀏覽器解唔到 .xlsx，請用 .xls 或換瀏覽器再試。"));
+    }
+    function xmlOf(name){
+      return extract(name).then(function(data){
+        if(!data) return null;
+        return new DOMParser().parseFromString(decoder.decode(data), "application/xml");
+      });
+    }
+    function allText(el){
+      var ts = el.getElementsByTagNameNS("*","t");
+      var out = "";
+      for(var t=0; t<ts.length; t++) out += ts[t].textContent;
+      return out;
+    }
+    return Promise.all([xmlOf("xl/workbook.xml"), xmlOf("xl/_rels/workbook.xml.rels"), xmlOf("xl/sharedStrings.xml")])
+    .then(function(docs){
+      var wb = docs[0], rels = docs[1], sharedDoc = docs[2];
+      var shared = [];
+      if(sharedDoc){
+        var sis = sharedDoc.getElementsByTagNameNS("*","si");
+        for(var s=0; s<sis.length; s++) shared.push(allText(sis[s]));
+      }
+      var relMap = {};
+      if(rels){
+        var relEls = rels.getElementsByTagNameNS("*","Relationship");
+        for(var q=0; q<relEls.length; q++) relMap[relEls[q].getAttribute("Id")] = relEls[q].getAttribute("Target");
+      }
+      var sheetPath = "xl/worksheets/sheet1.xml";
+      if(wb){
+        var sheets = wb.getElementsByTagNameNS("*","sheet");
+        var chosen = null;
+        for(var w=0; w<sheets.length; w++){
+          if(!chosen) chosen = sheets[w];
+          if((sheets[w].getAttribute("name")||"").toLowerCase()==="attendance") chosen = sheets[w];
+        }
+        if(chosen){
+          var rid = chosen.getAttribute("r:id") ||
+            chosen.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id");
+          var target = relMap[rid];
+          if(target){
+            sheetPath = target.replace(/^\//,"");
+            if(sheetPath.indexOf("xl/")!==0) sheetPath = "xl/"+sheetPath.replace(/^\.\//,"");
+          }
+        }
+      }
+      return xmlOf(sheetPath).then(function(sheet){
+        if(!sheet) throw new Error("讀唔到 Excel 入面嘅工作表。");
+        var rows = [];
+        var rowEls = sheet.getElementsByTagNameNS("*","row");
+        for(var r2=0; r2<rowEls.length; r2++){
+          var cells = rowEls[r2].getElementsByTagNameNS("*","c");
+          var out = [];
+          var nextCol = 0;
+          for(var c2=0; c2<cells.length; c2++){
+            var cell = cells[c2];
+            var ref = cell.getAttribute("r") || "";
+            var letters = ref.match(/^[A-Z]+/);
+            var colIdx = nextCol;
+            if(letters){
+              colIdx = 0;
+              for(var L=0; L<letters[0].length; L++) colIdx = colIdx*26 + (letters[0].charCodeAt(L)-64);
+              colIdx -= 1;
+            }
+            nextCol = colIdx+1;
+            var type = cell.getAttribute("t");
+            var value = "";
+            if(type==="inlineStr"){
+              value = allText(cell);
+            } else {
+              var vEls = cell.getElementsByTagNameNS("*","v");
+              var raw = vEls.length ? vEls[0].textContent : "";
+              if(type==="s") value = shared[parseInt(raw,10)] || "";
+              else if(type==="str" || type==="b") value = raw;
+              else if(raw!==""){ var numV = parseFloat(raw); value = isNaN(numV) ? raw : numV; }
+            }
+            out[colIdx] = value;
+          }
+          rows.push(out);
+        }
+        return rows;
+      });
+    });
+  }
+
+  function readExcelRows(file, buffer){
+    if(window.XLSX){
+      try{
+        var wb = window.XLSX.read(new Uint8Array(buffer), {type:"array", cellDates:true});
+        var sheetName = wb.SheetNames.filter(function(n){ return n.toLowerCase()==="attendance"; })[0] || wb.SheetNames[0];
+        return Promise.resolve(window.XLSX.utils.sheet_to_json(wb.Sheets[sheetName], {header:1, raw:true, defval:""}));
+      }catch(e){
+        if(/\.xls$/i.test(file.name)) throw e;
+      }
+    }
+    if(/\.xls$/i.test(file.name) && !/\.xlsx$/i.test(file.name)){
+      return Promise.reject(new Error("Excel 解析器未載入到（可能冇網絡），.xls 暫時讀唔到；可以試吓 .xlsx，或者連返網再開頁面。"));
+    }
+    return xlsxRowsNative(buffer);
+  }
+
+  function importWillEntries(){
+    if(!pendingImport) return [];
+    return pendingImport.entries.filter(function(e){
+      var exists = state.records.some(function(r){ return r.date===e.date; });
+      return !(exists && pendingImport.conflictMode==="skip");
+    });
+  }
+  function renderImportPreview(){
+    var box = $("importPreview");
+    if(!pendingImport){ box.innerHTML = ""; return; }
+    var dupCount = pendingImport.entries.filter(function(e){
+      return state.records.some(function(r){ return r.date===e.date; });
+    }).length;
+    var will = importWillEntries();
+    var otMins = 0, gross = 0, net = 0, owed = 0, incomplete = 0;
+    will.forEach(function(e){
+      otMins += e.calc.otMins; gross += e.calc.gross; net += e.calc.net;
+      owed += e.calc.owedMins;
+      if(e.actual===null) incomplete++;
+    });
+    var rangeText = pendingImport.rangeStart
+      ? fmtDateZh(pendingImport.rangeStart,true)+" – "+fmtDateZh(pendingImport.rangeEnd,true)
+      : "日期範圍未標明";
+    var html = '<div class="import-summary"><div class="big">預覽：'+escapeHtml(pendingImport.fileName)+'</div>'+
+      '<div>'+rangeText+' · 讀到 '+pendingImport.entries.length+' 日有返工'+
+      (pendingImport.skipped ? ' · 跳過 '+pendingImport.skipped+' 日冇 In/Out'+(pendingImport.missingIn?'（其中 '+pendingImport.missingIn+' 日得 Out 冇 In）':'') : '')+'</div>'+
+      '<div class="kv"><span class="k">將匯入</span><span class="v">'+will.length+' 日'+(incomplete?'（未完成 '+incomplete+' 日，唔計 OT）':'')+'</span></div>'+
+      '<div class="kv"><span class="k">呢批 OT 合共</span><span class="v">'+fmtDur(otMins)+' · 毛額 '+fmtMoney(gross)+' · 扣強積金實收 '+fmtMoney(net)+'</span></div>'+
+      (owed>0 ? '<div class="kv"><span class="k">呢批欠鐘合共</span><span class="v">'+fmtDur(owed)+'</span></div>' : '')+
+      (dupCount>0
+        ? '<div class="kv"><span class="k">同日期已有紀錄</span><span class="v">'+dupCount+' 日</span></div>'+
+          '<label class="field" for="importConflictMode" style="margin-top:8px">同日期已有紀錄點處理？</label>'+
+          '<select id="importConflictMode">'+
+          '<option value="overwrite"'+(pendingImport.conflictMode==="overwrite"?" selected":"")+'>用 Excel 覆蓋舊紀錄</option>'+
+          '<option value="skip"'+(pendingImport.conflictMode==="skip"?" selected":"")+'>跳過，保留舊紀錄</option>'+
+          '</select>'
+        : '')+
+      '</div>';
+    html += '<div class="imp-head"><span>日期</span><span>返工</span><span>走</span><span>應走</span><span style="text-align:right">結果</span></div>';
+    pendingImport.entries.forEach(function(e){
+      var exists = state.records.some(function(r){ return r.date===e.date; });
+      var result, cls = "imp-row";
+      if(e.actual===null){ result = "未完成"; cls += " incomplete"; }
+      else if(e.calc.otMins>0) result = "OT "+fmtDur(e.calc.otMins)+" · "+fmtMoney(e.calc.net);
+      else if(e.calc.owedMins>0) result = "欠鐘 "+fmtDur(e.calc.owedMins);
+      else result = "冇 OT";
+      var tags = "";
+      if(e.calc.specialLabel) tags += '<span class="tag">'+escapeHtml(e.calc.specialLabel)+'特別放工 '+fmtTime(e.calc.baseEnd)+'</span>';
+      var resTag = exists
+        ? '<span class="tag">'+(pendingImport.conflictMode==="skip" ? "已有紀錄 · 將跳過" : "已有紀錄 · 將覆蓋")+'</span>'
+        : '<span class="tag">新紀錄</span>';
+      if(exists) cls += " dup";
+      html += '<div class="'+cls+'"><span class="d">'+fmtDateShort(e.date)+tags+'</span>'+
+        '<span>'+fmtTime(e.arrival)+(e.manualIn?'<span class="tag">手動</span>':'')+'</span>'+
+        '<span>'+(e.actual===null?"—":fmtTime(e.actual))+(e.manualOut?'<span class="tag">手動</span>':'')+'</span>'+
+        '<span>'+fmtTime(e.calc.due)+'</span>'+
+        '<span class="res">'+result+resTag+'</span></div>';
+    });
+    html += '<div class="btn-row">'+
+      '<button class="btn btn-primary" id="confirmImport" type="button">確認匯入 '+will.length+' 日</button>'+
+      '<button class="btn" id="cancelImport" type="button">取消</button></div>'+
+      '<p class="sub" style="margin-top:7px">確認後先會寫入紀錄，唔會重複計同一日；之後喺下面紀錄清單可以逐日編輯或刪除。</p>';
+    box.innerHTML = html;
+    var modeSel = $("importConflictMode");
+    if(modeSel) modeSel.addEventListener("change", function(){
+      pendingImport.conflictMode = this.value;
+      renderImportPreview();
+    });
+    $("cancelImport").addEventListener("click", function(){
+      pendingImport = null;
+      renderImportPreview();
+      setRecordStatus("已取消匯入，冇改到任何紀錄。", false);
+    });
+    $("confirmImport").addEventListener("click", confirmImport);
+  }
+  function confirmImport(){
+    if(!pendingImport) return;
+    var will = importWillEntries();
+    var added = 0, overwritten = 0;
+    will.forEach(function(e){
+      var r = e.calc;
+      var rec = {
+        date:e.date, arrival:r.arrival, due:r.due, actual:r.actual,
+        baseEnd:r.baseEnd, specialLabel:r.specialLabel, specialKey:r.specialKey, lateAdds:r.lateAdds,
+        otMins:r.otMins, gross:r.gross, mpfEmployee:r.mpfEmployee, mpfEmployer:r.mpfEmployer,
+        net:r.net, owedMins:r.owedMins, remarks:e.remarks, source:"excel"
+      };
+      var existing = state.records.findIndex(function(x){ return x.date===e.date; });
+      if(existing>=0){ state.records[existing] = rec; overwritten++; }
+      else { state.records.push(rec); added++; }
+    });
+    var lastDate = pendingImport.rangeEnd || (will.length ? will[will.length-1].date : todayStr());
+    var otMins = will.reduce(function(s,e){ return s+e.calc.otMins; },0);
+    var net = will.reduce(function(s,e){ return s+e.calc.net; },0);
+    pendingImport = null;
+    renderImportPreview();
+    state.selectedPeriodEnd = periodForDate(lastDate).end;
+    saveStore();
+    renderAll();
+    setRecordStatus("Excel 匯入完成：新增 "+added+" 日"+(overwritten?"、覆蓋 "+overwritten+" 日":"")+
+      "。呢批 OT "+fmtDur(otMins)+"，實收 "+fmtMoney(net)+"；糧期已切去嗰期，上面睇到總數。", false);
+    $("recordsCard").scrollIntoView({behavior:"smooth", block:"start"});
   }
 
   /* ---------- events ---------- */
@@ -1316,7 +1749,7 @@
     if(!parseDateStr(date)){ setRecordStatus("揀咗日期先啦（可以揀之前日子）。", true); $("recDate").focus(); return; }
     var f = recordFormCalc();
     if(f.arrival===null){ setRecordStatus("入咗返工時間先啦。", true); $("recArrival").focus(); return; }
-    if(f.actual===null){ setRecordStatus("入咗實際走時間先加入到紀錄。", true); $("recLeave").focus(); return; }
+    /* 未有走時間都可以加入做未完成紀錄，唔計 OT */
     var r = f.calc;
     var rec = {
       date:date, arrival:r.arrival, due:r.due, actual:r.actual,
@@ -1339,12 +1772,41 @@
     renderAll();
   });
 
+  $("importExcelFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    if(!/\.xlsx?$/i.test(file.name)){
+      setRecordStatus("揀返 .xlsx 或 .xls 嘅 Attendance Report 檔案啦。", true);
+      return;
+    }
+    setRecordStatus("讀緊 Excel…", false);
+    file.arrayBuffer().then(function(buffer){
+      return readExcelRows(file, buffer);
+    }).then(function(rows){
+      var parsed = parseAttendanceRows(rows, file.name);
+      pendingImport = {
+        fileName: file.name,
+        rangeStart: parsed.rangeStart, rangeEnd: parsed.rangeEnd,
+        entries: parsed.entries, skipped: parsed.skipped, missingIn: parsed.missingIn,
+        conflictMode: "overwrite"
+      };
+      renderImportPreview();
+      setRecordStatus("讀到 "+parsed.entries.length+" 日，檢查預覽啱先撳「確認匯入」。", false);
+      $("importPreview").scrollIntoView({behavior:"smooth", block:"nearest"});
+    }).catch(function(err){
+      pendingImport = null;
+      renderImportPreview();
+      setRecordStatus((err && err.message) ? err.message : "讀唔到呢個 Excel 檔案，再試吓。", true);
+    });
+  });
+
   $("exportCsv").addEventListener("click", function(){
     if(state.records.length===0){ setRecordStatus("未有紀錄可以匯出。", true); return; }
     var lines = ["日期,返工時間,應走時間,實際走時間,OT分鐘,OT小時,OT毛額(HK$),僱員強積金(HK$),僱主強積金(HK$),OT實收(HK$),欠鐘分鐘,特別放工,糧期截數日,預計出糧日"];
     state.records.slice().sort(function(a,b){ return a.date.localeCompare(b.date); }).forEach(function(r){
       var p = periodForDate(r.date);
-      lines.push([r.date,fmtTime(r.arrival),fmtTime(r.due),fmtTime(r.actual),r.otMins,(r.otMins/60),
+      lines.push([r.date,fmtTime(r.arrival),fmtTime(r.due),(r.actual===null||r.actual===undefined)?'':fmtTime(r.actual),r.otMins,(r.otMins/60),
         Number(r.gross).toFixed(2),Number(r.mpfEmployee).toFixed(2),Number(r.mpfEmployer).toFixed(2),
         Number(r.net).toFixed(2),r.owedMins,
         (r.specialLabel?r.specialLabel+" "+fmtTime(r.baseEnd):""),p.end,p.payday].map(csvEscape).join(","));
@@ -1376,7 +1838,7 @@
           var arrival = parseTime((cols[1]||"").trim());
           var due = parseTime((cols[2]||"").trim());
           var actual = parseTime((cols[3]||"").trim());
-          if(!parseDateStr(date) || arrival===null || actual===null){ skipped++; return; }
+          if(!parseDateStr(date) || arrival===null){ skipped++; return; }
           var specialText = (cols[11]||"").trim();
           var specialLabel = "", baseEnd = OFFICIAL_END, specialKey = "none";
           if(specialText){
@@ -1393,7 +1855,7 @@
             var v = parseFloat(cols[i]);
             return isNaN(v) ? fallback : v;
           }
-          var extra = actual-due;
+          var extra = actual===null ? 0 : actual-due;
           var otMins = colNum(4, calcOT(extra));
           var m = otMoney(otMins);
           var rec = {
