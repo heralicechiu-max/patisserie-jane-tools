@@ -1,0 +1,837 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>收工助手</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#e9efec; --surface:#ffffff; --surface2:#f2f6f4; --ink:#15211e; --muted:#5b6b66;
+    --line:#d5dfda; --teal:#0d6e63; --teal-ink:#ffffff; --amber:#c77400; --amber-bg:#fdf0dc;
+    --hero:#0c3b36; --hero-ink:#f2f7f5; --hero-dim:#a9c8c1; --good:#177245; --good-bg:#e2f2e7;
+    --warn-bg:#fdf0dc; --bad:#b42318; --shadow:0 10px 28px rgba(12,59,54,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0c1413; --surface:#16211f; --surface2:#1c2a27; --ink:#e9f1ee; --muted:#9db3ac;
+      --line:#2a3a36; --teal:#2ea89a; --teal-ink:#06231f; --amber:#f0a83c; --amber-bg:#3a2c14;
+      --hero:#0a2e2a; --hero-ink:#f2f7f5; --hero-dim:#93b8b0; --good:#5fce8f; --good-bg:#14301f;
+      --warn-bg:#3a2c14; --bad:#ff8a7a; --shadow:0 10px 28px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Noto Sans TC",-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
+    line-height:1.55; -webkit-text-size-adjust:100%;
+    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  main{max-width:760px;margin:0 auto;padding:16px 14px 28px}
+  h1{font-size:1.35rem;margin:0;font-weight:900;letter-spacing:.02em}
+  h2{font-size:1.12rem;margin:0 0 4px;font-weight:900}
+  p{margin:0}
+  .sub{color:var(--muted);font-size:.92rem}
+  .topbar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 2px 14px;flex-wrap:wrap}
+  .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.92rem;font-weight:700}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
+  .card .sub{margin-bottom:12px}
+
+  /* Hero */
+  .hero{background:var(--hero);color:var(--hero-ink);border:none}
+  .hero .label{color:var(--hero-dim);font-size:.9rem;font-weight:700}
+  .hero-grid{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:2px 0 14px}
+  .due-time{font-size:clamp(3rem,14vw,4.4rem);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+  .due-alt{color:var(--hero-dim);font-weight:700}
+  .countdown{text-align:right}
+  @media (max-width:520px){.countdown{text-align:left}}
+  .countdown .cd-label{color:var(--hero-dim);font-size:.85rem;font-weight:700}
+  .countdown .cd-value{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums;color:#ffc266}
+  .hero-note{color:var(--hero-dim);font-size:.92rem;border-top:1px solid rgba(255,255,255,.16);padding-top:12px}
+  .hero-note strong{color:var(--hero-ink)}
+
+  label.field{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px}
+  input[type="time"],input[type="date"],input[type="number"],input[type="text"]{
+    width:100%;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-variant-numeric:tabular-nums;
+  }
+  input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  .hero input[type="time"],.hero input[type="date"]{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:var(--hero-ink)}
+  .hero label.field{color:var(--hero-dim)}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:520px){.row{grid-template-columns:1fr 1fr;gap:10px}}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
+    padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);
+    color:var(--ink);font:inherit;font-weight:800;cursor:pointer;text-decoration:none;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn-primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+  .btn-amber{background:#e8930c;border-color:#e8930c;color:#2a1a00}
+  .btn-small{min-height:44px;padding:8px 14px;font-size:.92rem}
+  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+  .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.92rem}
+  .chip:active{background:rgba(255,255,255,.14)}
+
+  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
+  .segmented button{min-height:52px;border:none;background:var(--surface2);color:var(--muted);font:inherit;font-weight:800;cursor:pointer;padding:8px 6px}
+  .segmented button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink)}
+
+  .result{background:var(--surface2);border-radius:14px;padding:14px 16px;margin-top:14px}
+  .result .big{font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums}
+  .kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+  .kv:last-child{border-bottom:none}
+  .kv .k{color:var(--muted)}
+  .kv .v{font-weight:800;text-align:right}
+  .kv.total .v{color:var(--teal);font-size:1.15rem}
+  .note{background:var(--warn-bg);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:12px}
+  .note strong{color:var(--amber)}
+  .good-note{background:var(--good-bg);border-radius:12px;padding:12px 14px;font-size:.95rem;margin-top:12px;font-weight:700;color:var(--good)}
+  .tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .tier{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:800;font-variant-numeric:tabular-nums;font-size:.95rem}
+  .tier span{color:var(--muted);font-weight:500;font-size:.85rem}
+  .tier.hit{border-color:var(--teal);color:var(--teal)}
+
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.98rem}
+  th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  th{color:var(--muted);font-size:.85rem;font-weight:700}
+  tr:last-child td{border-bottom:none}
+
+  details{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
+  summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--teal)}
+  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:8px 0 4px}
+
+  /* Checklist */
+  .check-item{
+    display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;
+    padding:12px 14px;margin:0 0 10px;border:1.5px solid var(--line);border-radius:14px;
+    background:var(--surface);color:var(--ink);font:inherit;font-size:1.08rem;font-weight:700;cursor:pointer;
+  }
+  .check-item .box{
+    flex:0 0 auto;width:32px;height:32px;border-radius:9px;border:2px solid var(--muted);
+    display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:transparent;background:var(--surface2);
+  }
+  .check-item.done{border-color:var(--good);background:var(--good-bg)}
+  .check-item.done .box{background:var(--good);border-color:var(--good);color:#fff}
+  .check-item.done .txt{text-decoration:line-through;color:var(--muted)}
+  .check-item .del{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border:none;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer;border-radius:10px}
+  .progress{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:4px 0 14px}
+  .progress > div{height:100%;background:var(--good);border-radius:999px;transition:width .25s ease;width:0}
+  .all-done{display:none;text-align:center;font-size:1.6rem;font-weight:900;color:var(--good);padding:14px 0 4px}
+  .all-done.show{display:block}
+  .add-row{display:flex;gap:10px;margin-top:4px}
+  .add-row input{flex:1;min-width:0}
+
+  /* Records */
+  .record{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--surface2)}
+  .record-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  .record-head .date{font-weight:900;font-variant-numeric:tabular-nums}
+  .record .meta{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums;margin-top:2px}
+  .del-btn{min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--bad);font:inherit;font-weight:700;cursor:pointer}
+  .empty{color:var(--muted);text-align:center;padding:18px 8px}
+  .status{font-size:.92rem;color:var(--teal);font-weight:700;margin-top:10px;min-height:1.4em}
+  .status.err{color:var(--bad)}
+
+  /* Banner */
+  .banner{
+    display:none;position:sticky;top:10px;z-index:30;background:#e8930c;color:#2a1a00;
+    border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow);font-weight:800;
+  }
+  .banner.show{display:block}
+  .banner .btn{margin-top:10px;background:#2a1a00;color:#ffd9a0;border-color:#2a1a00}
+
+  /* Sticky bottom bar */
+  .bottombar{
+    position:fixed;left:0;right:0;bottom:0;z-index:40;
+    background:var(--surface);border-top:1px solid var(--line);
+    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .bottombar-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bottombar .info{flex:1;min-width:0;font-variant-numeric:tabular-nums}
+  .bottombar .info .t{font-weight:900;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bottombar .info .s{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  @media (prefers-reduced-motion: reduce){
+    html{scroll-behavior:auto}
+    .progress > div{transition:none}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="topbar">
+    <h1>收工助手</h1>
+    <div class="clock" id="clock" aria-label="而家時間"></div>
+  </div>
+
+  <div class="banner" id="banner" role="alert">
+    <div id="bannerText"></div>
+    <button class="btn btn-small" id="bannerChecklist" type="button">去收工清單</button>
+    <button class="btn btn-small" id="bannerDismiss" type="button">知道啦</button>
+  </div>
+
+  <!-- 1. 今日幾點走 -->
+  <section class="card hero" aria-labelledby="h-today">
+    <h2 id="h-today" style="color:var(--hero-ink)">今日幾點走？</h2>
+    <p class="label">官方 9:00 返工 · 17:45 放工 — 遲幾多返，遲幾多走；早到都係 17:45 走。</p>
+    <div class="hero-grid">
+      <div>
+        <div class="label">今日應走時間</div>
+        <div class="due-time" id="dueTime">17:45</div>
+        <div class="due-alt" id="dueAlt">下午 5:45</div>
+      </div>
+      <div class="countdown">
+        <div class="cd-label" id="cdLabel">仲有</div>
+        <div class="cd-value" id="cdValue">—</div>
+      </div>
+    </div>
+    <div class="row">
+      <div>
+        <label class="field" for="workDate">日期</label>
+        <input type="date" id="workDate">
+      </div>
+      <div>
+        <label class="field" for="arrival">今日幾點返到？</label>
+        <input type="time" id="arrival" value="09:00">
+      </div>
+    </div>
+    <div class="chip-row">
+      <button class="chip" id="arrivalNow" type="button">而家返到</button>
+      <button class="chip" id="example916" type="button">試吓：9:16 返 → 18:01 走</button>
+    </div>
+    <p class="hero-note" id="lateNote" style="margin-top:14px"></p>
+  </section>
+
+  <!-- 2. 補鐘 -->
+  <section class="card" aria-labelledby="h-makeup">
+    <h2 id="h-makeup">補鐘點計？</h2>
+    <p class="sub">遲咗返，可以今日留返，或者聽日補。</p>
+    <div class="segmented" role="group" aria-label="補鐘方式">
+      <button type="button" id="modeToday" aria-pressed="true">今日補返<br><span style="font-weight:500;font-size:.85rem">留到應走時間</span></button>
+      <button type="button" id="modeTomorrow" aria-pressed="false">聽日補<br><span style="font-weight:500;font-size:.85rem">今日 17:45 走先</span></button>
+    </div>
+    <div id="makeupResult" aria-live="polite"></div>
+    <div class="note" id="makeupAssumption"></div>
+    <details>
+      <summary>改補鐘計法</summary>
+      <div class="settings-grid">
+        <div>
+          <label class="field" for="minMakeup">聽日最少補（分鐘）</label>
+          <input type="number" id="minMakeup" value="30" min="0" step="5" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="makeupStep">每級（分鐘）</label>
+          <input type="number" id="makeupStep" value="15" min="1" step="5" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="tomorrowArrival">聽日預計幾點返？</label>
+          <input type="time" id="tomorrowArrival" value="09:00">
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 3. OT -->
+  <section class="card" aria-labelledby="h-ot">
+    <h2 id="h-ot">OT 計錢</h2>
+    <p class="sub">留多過應走時間 30 分鐘或以上先計 OT，之後每 15 分鐘一級（向下取整：留 40 分鐘計 30 分鐘，留 50 分鐘計 45 分鐘）。</p>
+    <div class="row">
+      <div>
+        <label class="field" for="actualLeave">實際幾點走？</label>
+        <input type="time" id="actualLeave">
+      </div>
+      <div>
+        <label class="field" for="hourly">OT 時薪（HK$）</label>
+        <input type="number" id="hourly" value="120" min="0" step="1" inputmode="decimal">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-small" id="leaveNow" type="button">而家走</button>
+      <button class="btn btn-small" id="leaveClear" type="button">清除走時間</button>
+    </div>
+    <div id="otResult" aria-live="polite"></div>
+    <details>
+      <summary>月薪同強積金設定</summary>
+      <div class="settings-grid">
+        <div>
+          <label class="field" for="salary">月薪（HK$）</label>
+          <input type="number" id="salary" value="24000" min="0" step="100" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="mpfRate">強積金供款（%）</label>
+          <input type="number" id="mpfRate" value="5" min="0" max="100" step="0.5" inputmode="decimal">
+        </div>
+      </div>
+      <p class="sub" style="margin:8px 0 0">強積金按有關入息上限 HK$30,000 計：月薪 HK$24,000 未超上限，OT 嗰部分僱員、僱主各供 5%（直至月薪加 OT 達 HK$30,000 為止）。</p>
+    </details>
+  </section>
+
+  <!-- 4. 收工清單 -->
+  <section class="card" id="checklistCard" aria-labelledby="h-checklist">
+    <h2 id="h-checklist">收工清單</h2>
+    <p class="sub">自己房最後走嗰陣，逐樣剔晒先走。 <span id="checkProgressText"></span></p>
+    <div class="progress" aria-hidden="true"><div id="checkProgressBar"></div></div>
+    <div id="checklist"></div>
+    <div class="all-done" id="allDone">全部搞掂，可以走啦！</div>
+    <div class="add-row">
+      <input type="text" id="newCheckItem" placeholder="加自己嘅項目，例如：鎖房門" aria-label="新清單項目">
+      <button class="btn btn-primary" id="addCheckItem" type="button">加入</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-small" id="resetChecklist" type="button">重新嚟過（取消所有剔）</button>
+    </div>
+  </section>
+
+  <!-- 5. 每日紀錄 -->
+  <section class="card" aria-labelledby="h-records">
+    <h2 id="h-records">每日紀錄同月結</h2>
+    <p class="sub">入好返工同實際走時間，撳「加入紀錄」。紀錄只留喺今次開頁，記得匯出 CSV 保存。</p>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-primary" id="addRecord" type="button">加入紀錄</button>
+      <button class="btn" id="exportCsv" type="button">匯出 CSV</button>
+      <button class="btn" id="copySummary" type="button">複製月結</button>
+    </div>
+    <div class="status" id="recordStatus" aria-live="polite"></div>
+    <div class="result" id="monthSummary" style="margin-bottom:14px"></div>
+    <div id="recordList"></div>
+  </section>
+
+  <!-- 6. 提醒 -->
+  <section class="card" aria-labelledby="h-remind">
+    <h2 id="h-remind">收工提醒</h2>
+    <p class="sub">頁面開住嗰陣，應走時間前 15 分鐘同到時會彈提示同震機。網頁關咗就提唔到，唔好靠晒佢。</p>
+    <div class="btn-row" style="margin-top:0">
+      <button class="btn btn-amber" id="enableNotify" type="button">開通知提醒</button>
+      <button class="btn" id="testNotify" type="button">試吓提醒</button>
+    </div>
+    <div class="status" id="notifyStatus" aria-live="polite"></div>
+  </section>
+</main>
+
+<div class="bottombar">
+  <div class="bottombar-inner">
+    <div class="info">
+      <div class="t" id="barDue">應走 17:45</div>
+      <div class="s" id="barSub">—</div>
+    </div>
+    <button class="btn btn-primary" id="barChecklist" type="button">收工清單 <span id="barCheckCount">0/4</span></button>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var OFFICIAL_START = 9*60;        // 09:00
+  var OFFICIAL_END   = 17*60 + 45;  // 17:45
+  var OT_THRESHOLD   = 30;          // 留多30分鐘先計OT
+  var OT_STEP        = 15;
+  var MPF_INCOME_CAP = 30000;
+  var MPF_MIN_INCOME = 7100;        // 僱員供款最低有關入息
+
+  function $(id){ return document.getElementById(id); }
+  function pad(n){ return (n<10?"0":"")+n; }
+  function parseTime(v){
+    if(!v) return null;
+    var p = v.split(":");
+    if(p.length<2) return null;
+    var h = parseInt(p[0],10), m = parseInt(p[1],10);
+    if(isNaN(h)||isNaN(m)) return null;
+    return h*60+m;
+  }
+  function fmtTime(mins){
+    mins = ((Math.round(mins)%1440)+1440)%1440;
+    return pad(Math.floor(mins/60))+":"+pad(mins%60);
+  }
+  function fmtTimeZh(mins){
+    mins = ((Math.round(mins)%1440)+1440)%1440;
+    var h = Math.floor(mins/60), m = mins%60;
+    var period = h<6 ? "凌晨" : h<12 ? "上午" : h<18 ? "下午" : "晚上";
+    var h12 = h%12; if(h12===0) h12=12;
+    return period+" "+h12+":"+pad(m);
+  }
+  function fmtDur(mins){
+    mins = Math.round(Math.abs(mins));
+    if(mins<60) return mins+" 分鐘";
+    var h = Math.floor(mins/60), m = mins%60;
+    return h+" 小時"+(m? " "+m+" 分鐘":"");
+  }
+  function fmtMoney(n){
+    return "HK$"+n.toLocaleString("en-HK",{minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function num(id, fallback){
+    var v = parseFloat($(id).value);
+    return isNaN(v) ? fallback : v;
+  }
+  function todayStr(d){
+    d = d || new Date();
+    return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+  }
+
+  var state = {
+    makeupMode: "today",
+    records: [],
+    checklist: [
+      {text:"熄自己房燈", done:false, custom:false},
+      {text:"熄冷氣", done:false, custom:false},
+      {text:"熄杰（上司）電腦", done:false, custom:false},
+      {text:"簽大簿", done:false, custom:false}
+    ],
+    firedReminders: {}
+  };
+
+  /* ---------- core calculations ---------- */
+  function dueFor(arrivalMins){
+    if(arrivalMins===null) return OFFICIAL_END;
+    return OFFICIAL_END + Math.max(0, arrivalMins - OFFICIAL_START);
+  }
+  function calcOT(extraMins){
+    if(extraMins < OT_THRESHOLD) return 0;
+    return Math.floor(extraMins/OT_STEP)*OT_STEP;
+  }
+  function mpfOnOT(gross){
+    var salary = Math.max(0, num("salary",24000));
+    var rate = Math.max(0, num("mpfRate",5))/100;
+    function employee(income){
+      if(income < MPF_MIN_INCOME) return 0;
+      return Math.min(income, MPF_INCOME_CAP)*rate;
+    }
+    function employer(income){
+      return Math.min(income, MPF_INCOME_CAP)*rate;
+    }
+    return {
+      employee: Math.max(0, employee(salary+gross)-employee(salary)),
+      employer: Math.max(0, employer(salary+gross)-employer(salary))
+    };
+  }
+  function otMoney(otMins){
+    var gross = otMins/60 * Math.max(0, num("hourly",120));
+    var mpf = mpfOnOT(gross);
+    return {gross:gross, mpfEmployee:mpf.employee, mpfEmployer:mpf.employer, net:gross-mpf.employee};
+  }
+
+  function current(){
+    var arrival = parseTime($("arrival").value);
+    var due = dueFor(arrival);
+    var late = arrival===null ? 0 : Math.max(0, arrival-OFFICIAL_START);
+    var actual = parseTime($("actualLeave").value);
+    return {arrival:arrival, due:due, late:late, actual:actual, date:$("workDate").value || todayStr()};
+  }
+
+  /* ---------- rendering ---------- */
+  function renderHero(c){
+    $("dueTime").textContent = fmtTime(c.due);
+    $("dueAlt").textContent = fmtTimeZh(c.due);
+    $("barDue").textContent = "應走 "+fmtTime(c.due);
+    var note;
+    if(c.arrival===null){
+      note = "入返工時間，幫你計應走時間。";
+    } else if(c.late>0){
+      note = "你 <strong>"+fmtTime(c.arrival)+"</strong> 返到，遲咗 <strong>"+fmtDur(c.late)+"</strong>，所以今日 <strong>"+fmtTime(c.due)+"</strong> 先走得（17:45 + "+c.late+" 分鐘）。";
+    } else if(c.arrival < OFFICIAL_START){
+      note = "你 <strong>"+fmtTime(c.arrival)+"</strong> 早到咗，不過早到唔早走，都係 <strong>17:45</strong> 走。";
+    } else {
+      note = "準時 <strong>9:00</strong> 返，今日 <strong>17:45</strong> 走。";
+    }
+    $("lateNote").innerHTML = note;
+  }
+
+  function renderMakeup(c){
+    var box = $("makeupResult");
+    var minMakeup = Math.max(0, num("minMakeup",30));
+    var step = Math.max(1, num("makeupStep",15));
+    // 欠鐘：有實際走時間就按實際計，否則假設今日17:45走
+    var owed, owedBasis;
+    if(c.actual!==null){
+      owed = Math.max(0, c.due - c.actual);
+      owedBasis = "按你入嘅實際走時間 "+fmtTime(c.actual)+" 計";
+    } else {
+      owed = c.late;
+      owedBasis = "假設你今日 17:45 走";
+    }
+
+    if(owed===0 && state.makeupMode==="tomorrow"){
+      box.innerHTML = '<div class="good-note">冇欠鐘，唔使聽日補。'+(c.actual!==null ? '你 '+fmtTime(c.actual)+' 走，已經補晒。' : fmtTime(c.due)+' 走得。')+'</div>';
+    } else if(c.late===0 && owed===0){
+      box.innerHTML = '<div class="good-note">今日冇遲到，唔使補鐘，'+fmtTime(c.due)+' 走得。</div>';
+    } else if(state.makeupMode==="today"){
+      box.innerHTML =
+        '<div class="result"><div class="big">今日留到 '+fmtTime(c.due)+' 走</div>'+
+        '<div class="kv"><span class="k">遲到</span><span class="v">'+fmtDur(c.late)+'</span></div>'+
+        '<div class="kv"><span class="k">今日補返</span><span class="v">'+fmtDur(c.late)+'（17:45 → '+fmtTime(c.due)+'）</span></div>'+
+        '<div class="kv"><span class="k">欠鐘</span><span class="v">0 分鐘，唔使聽日補</span></div></div>';
+    } else {
+      var required = owed===0 ? 0 : Math.max(minMakeup, Math.ceil(owed/step)*step);
+      var tArr = parseTime($("tomorrowArrival").value);
+      var tDue = dueFor(tArr);
+      var tLeave = tDue + required;
+      var tiers = "";
+      if(required>0){
+        var start = Math.max(minMakeup, step);
+        for(var t=start; t<=required; t+=step){
+          tiers += '<span class="tier'+(t===required?' hit':'')+'">'+fmtTime(tDue+t)+' <span>補 '+t+' 分鐘</span></span>';
+        }
+      }
+      box.innerHTML =
+        '<div class="result"><div class="big">聽日留到 '+fmtTime(tLeave)+' 先補得晒</div>'+
+        '<div class="kv"><span class="k">欠鐘</span><span class="v">'+fmtDur(owed)+'（'+owedBasis+'）</span></div>'+
+        '<div class="kv"><span class="k">要補</span><span class="v">'+fmtDur(required)+'（向上取整到 '+step+' 分鐘一級'+(required>owed && owed<minMakeup ? '，最少補 '+minMakeup+' 分鐘':'')+'）</span></div>'+
+        '<div class="kv"><span class="k">聽日應走（未計補鐘）</span><span class="v">'+fmtTime(tDue)+'</span></div>'+
+        '<div class="kv total"><span class="k">聽日實際要留到</span><span class="v">'+fmtTime(tLeave)+'（'+fmtTimeZh(tLeave)+'）</span></div>'+
+        (tiers ? '<div class="tiers">'+tiers+'</div>' : '')+
+        '</div>';
+    }
+    $("makeupAssumption").innerHTML =
+      "<strong>假設，請核對：</strong>聽日補鐘最少補 "+minMakeup+" 分鐘先計（即準時返嘅話要留到 "+
+      fmtTime(OFFICIAL_END+minMakeup)+"），之後每 "+step+" 分鐘一級，欠鐘向上取整。"+
+      "例：9:16 返、17:45 走，欠 16 分鐘 → 聽日要補 30 分鐘 → 留到 18:15。"+
+      "如果公司計法唔同，撳下面「改補鐘計法」改返。";
+  }
+
+  function otTableHTML(){
+    var rows = [30,45,60,90,120].map(function(extra){
+      var ot = calcOT(extra), m = otMoney(ot);
+      return "<tr><td>留多 "+fmtDur(extra)+"</td><td>"+fmtDur(ot)+"</td><td>"+fmtMoney(m.gross)+"</td><td>"+fmtMoney(m.net)+"</td></tr>";
+    }).join("");
+    return '<div class="result"><p style="font-weight:800;margin-bottom:6px">未入走時間住 — 留多幾耐有幾多錢？</p>'+
+      "<table><thead><tr><th>留多</th><th>計 OT</th><th>毛額</th><th>扣強積金實收</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
+  }
+
+  function renderOT(c){
+    var box = $("otResult");
+    if(c.actual===null){ box.innerHTML = otTableHTML(); return; }
+    var extra = c.actual - c.due;
+    if(extra < 0){
+      box.innerHTML = '<div class="note"><strong>未到應走時間就走：</strong>你 '+fmtTime(c.actual)+' 走，'+
+        '比應走時間 '+fmtTime(c.due)+' 早咗 '+fmtDur(-extra)+'，欠鐘 '+fmtDur(-extra)+'，可以聽日補（睇上面補鐘）。冇 OT。</div>';
+      return;
+    }
+    var ot = calcOT(extra);
+    if(ot===0){
+      box.innerHTML = '<div class="note"><strong>未夠 30 分鐘，未計 OT。</strong>你留多咗 '+fmtDur(extra)+
+        '，仲差 '+fmtDur(OT_THRESHOLD-extra)+'（留到 '+fmtTime(c.due+OT_THRESHOLD)+'）先開始計 OT。</div>';
+      return;
+    }
+    var m = otMoney(ot);
+    var nextTier = ot + OT_STEP;
+    box.innerHTML =
+      '<div class="result"><div class="big">OT '+fmtDur(ot)+' · 實收 '+fmtMoney(m.net)+'</div>'+
+      '<div class="kv"><span class="k">應走 → 實際走</span><span class="v">'+fmtTime(c.due)+' → '+fmtTime(c.actual)+'（留多 '+fmtDur(extra)+'）</span></div>'+
+      '<div class="kv"><span class="k">計 OT 時間（向下取整到 15 分鐘）</span><span class="v">'+fmtDur(ot)+'（'+(ot/60)+' 小時）</span></div>'+
+      '<div class="kv"><span class="k">OT 毛額（時薪 '+fmtMoney(Math.max(0,num("hourly",120)))+'）</span><span class="v">'+fmtMoney(m.gross)+'</span></div>'+
+      '<div class="kv"><span class="k">扣僱員強積金 '+num("mpfRate",5)+'%</span><span class="v">− '+fmtMoney(m.mpfEmployee)+'</span></div>'+
+      '<div class="kv total"><span class="k">實收</span><span class="v">'+fmtMoney(m.net)+'</span></div>'+
+      '<div class="kv"><span class="k">僱主強積金供款（參考，唔扣你錢）</span><span class="v">'+fmtMoney(m.mpfEmployer)+'</span></div>'+
+      '<div class="kv"><span class="k">下一級</span><span class="v">留到 '+fmtTime(c.due+nextTier)+' 就計 '+fmtDur(nextTier)+' OT</span></div>'+
+      '</div>';
+  }
+
+  function renderChecklist(){
+    var wrap = $("checklist");
+    wrap.innerHTML = "";
+    state.checklist.forEach(function(item, i){
+      var row = document.createElement("div");
+      row.className = "check-item"+(item.done?" done":"");
+      row.setAttribute("role","checkbox");
+      row.setAttribute("aria-checked", item.done?"true":"false");
+      row.setAttribute("tabindex","0");
+      row.setAttribute("aria-label", item.text);
+      var box = document.createElement("span"); box.className="box"; box.textContent="✓";
+      var txt = document.createElement("span"); txt.className="txt"; txt.textContent=item.text;
+      row.appendChild(box); row.appendChild(txt);
+      if(item.custom){
+        var del = document.createElement("button");
+        del.type="button"; del.className="del"; del.textContent="×";
+        del.setAttribute("aria-label","刪除「"+item.text+"」");
+        del.addEventListener("click", function(e){
+          e.stopPropagation();
+          state.checklist.splice(i,1);
+          renderChecklist();
+        });
+        row.appendChild(del);
+      }
+      function toggle(){ item.done = !item.done; renderChecklist(); }
+      row.addEventListener("click", toggle);
+      row.addEventListener("keydown", function(e){
+        if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(); }
+      });
+      wrap.appendChild(row);
+    });
+    var done = state.checklist.filter(function(i){return i.done;}).length;
+    var total = state.checklist.length;
+    $("checkProgressText").textContent = "（"+done+"/"+total+"）";
+    $("checkProgressBar").style.width = (total? (done/total*100):0)+"%";
+    $("barCheckCount").textContent = done+"/"+total;
+    $("allDone").className = "all-done"+(total>0 && done===total ? " show":"");
+  }
+
+  function monthKey(dateStr){ return dateStr.slice(0,7); }
+  function renderRecords(){
+    var c = current();
+    var mk = monthKey(c.date);
+    var monthRecords = state.records.filter(function(r){ return monthKey(r.date)===mk; });
+    var totOT = monthRecords.reduce(function(s,r){return s+r.otMins;},0);
+    var totGross = monthRecords.reduce(function(s,r){return s+r.gross;},0);
+    var totMpf = monthRecords.reduce(function(s,r){return s+r.mpfEmployee;},0);
+    var totNet = monthRecords.reduce(function(s,r){return s+r.net;},0);
+    var totOwed = monthRecords.reduce(function(s,r){return s+r.owedMins;},0);
+    var parts = mk.split("-");
+    $("monthSummary").innerHTML =
+      '<div class="big" style="font-size:1.2rem;font-weight:900">'+parts[0]+" 年 "+parseInt(parts[1],10)+' 月月結</div>'+
+      '<div class="kv"><span class="k">紀錄日數</span><span class="v">'+monthRecords.length+' 日</span></div>'+
+      '<div class="kv"><span class="k">總 OT</span><span class="v">'+fmtDur(totOT)+'（'+(totOT/60)+' 小時）</span></div>'+
+      '<div class="kv"><span class="k">OT 毛額</span><span class="v">'+fmtMoney(totGross)+'</span></div>'+
+      '<div class="kv"><span class="k">扣僱員強積金</span><span class="v">− '+fmtMoney(totMpf)+'</span></div>'+
+      '<div class="kv total"><span class="k">OT 實收</span><span class="v">'+fmtMoney(totNet)+'</span></div>'+
+      '<div class="kv"><span class="k">總欠鐘</span><span class="v">'+fmtDur(totOwed)+'</span></div>';
+
+    var list = $("recordList");
+    if(state.records.length===0){
+      list.innerHTML = '<div class="empty">未有紀錄。入好今日返工同走時間，撳「加入紀錄」。</div>';
+      return;
+    }
+    list.innerHTML = "";
+    state.records.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).forEach(function(r){
+      var div = document.createElement("div");
+      div.className = "record";
+      var otText = r.otMins>0 ? "OT "+fmtDur(r.otMins)+" · 實收 "+fmtMoney(r.net) : "冇 OT";
+      var owedText = r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
+      div.innerHTML =
+        '<div class="record-head"><span class="date">'+r.date+'</span>'+
+        '<button type="button" class="del-btn">刪除</button></div>'+
+        '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+fmtTime(r.actual)+' 走<br>'+otText+owedText+'</div>';
+      div.querySelector(".del-btn").addEventListener("click", function(){
+        state.records = state.records.filter(function(x){ return x!==r; });
+        setRecordStatus("已刪除 "+r.date+" 嘅紀錄。", false);
+        renderRecords();
+      });
+      list.appendChild(div);
+    });
+  }
+
+  function setRecordStatus(msg, isErr){
+    var el = $("recordStatus");
+    el.textContent = msg;
+    el.className = "status"+(isErr?" err":"");
+  }
+
+  function renderAll(){
+    var c = current();
+    renderHero(c);
+    renderMakeup(c);
+    renderOT(c);
+    renderRecords();
+    tick();
+  }
+
+  /* ---------- countdown + reminders ---------- */
+  function showBanner(msg){
+    $("bannerText").textContent = msg;
+    $("banner").className = "banner show";
+    if(navigator.vibrate) { try{ navigator.vibrate([200,100,200]); }catch(e){} }
+    if("Notification" in window && Notification.permission==="granted"){
+      try{ new Notification("收工助手", {body: msg}); }catch(e){}
+    }
+  }
+  function tick(){
+    var now = new Date();
+    $("clock").textContent = "而家 "+pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
+    var c = current();
+    var isToday = c.date === todayStr(now);
+    var nowMins = now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
+    var diff = c.due - nowMins;
+    var cdLabel = $("cdLabel"), cdValue = $("cdValue"), barSub = $("barSub");
+    if(!isToday){
+      cdLabel.textContent = c.date+" 應走";
+      cdValue.textContent = fmtTime(c.due);
+      barSub.textContent = c.date+" · 應走 "+fmtTime(c.due);
+      return;
+    }
+    if(diff > 0){
+      cdLabel.textContent = "仲有";
+      cdValue.textContent = fmtDur(Math.ceil(diff));
+      barSub.textContent = "仲有 "+fmtDur(Math.ceil(diff))+" 收工";
+    } else if(diff > -1){
+      cdLabel.textContent = "到鐘啦";
+      cdValue.textContent = "可以走啦";
+      barSub.textContent = "到應走時間啦";
+    } else {
+      var over = Math.floor(-diff);
+      var ot = calcOT(over);
+      cdLabel.textContent = "已過應走時間";
+      cdValue.textContent = fmtDur(over);
+      barSub.textContent = ot>0 ? "已計 OT "+fmtDur(ot) : "留多 "+fmtDur(OT_THRESHOLD-over)+" 先計 OT";
+    }
+    // reminders: 15 min before + at due time (page must stay open)
+    [["before15", c.due-15, "仲有 15 分鐘就到應走時間（"+fmtTime(c.due)+"），準備收工，記得睇清單！"],
+     ["due", c.due, "到應走時間啦（"+fmtTime(c.due)+"）！走之前逐樣剔收工清單。"]].forEach(function(r){
+      var key = c.date+"|"+c.due+"|"+r[0];
+      if(nowMins >= r[1] && nowMins < r[1]+2 && !state.firedReminders[key]){
+        state.firedReminders[key] = true;
+        showBanner(r[2]);
+      }
+    });
+  }
+
+  /* ---------- events ---------- */
+  ["workDate","arrival","actualLeave","hourly","salary","mpfRate","minMakeup","makeupStep","tomorrowArrival"]
+    .forEach(function(id){
+      $(id).addEventListener("input", renderAll);
+      $(id).addEventListener("change", renderAll);
+    });
+
+  function setNow(inputId){
+    var now = new Date();
+    $(inputId).value = pad(now.getHours())+":"+pad(now.getMinutes());
+    renderAll();
+  }
+  $("arrivalNow").addEventListener("click", function(){ setNow("arrival"); });
+  $("leaveNow").addEventListener("click", function(){ setNow("actualLeave"); });
+  $("leaveClear").addEventListener("click", function(){ $("actualLeave").value=""; renderAll(); });
+  $("example916").addEventListener("click", function(){
+    $("arrival").value = "09:16";
+    renderAll();
+  });
+
+  function setMode(mode){
+    state.makeupMode = mode;
+    $("modeToday").setAttribute("aria-pressed", mode==="today"?"true":"false");
+    $("modeTomorrow").setAttribute("aria-pressed", mode==="tomorrow"?"true":"false");
+    renderAll();
+  }
+  $("modeToday").addEventListener("click", function(){ setMode("today"); });
+  $("modeTomorrow").addEventListener("click", function(){ setMode("tomorrow"); });
+
+  $("addCheckItem").addEventListener("click", addCheckItem);
+  $("newCheckItem").addEventListener("keydown", function(e){ if(e.key==="Enter") addCheckItem(); });
+  function addCheckItem(){
+    var v = $("newCheckItem").value.trim();
+    if(!v) return;
+    state.checklist.push({text:v, done:false, custom:true});
+    $("newCheckItem").value = "";
+    renderChecklist();
+  }
+  $("resetChecklist").addEventListener("click", function(){
+    state.checklist.forEach(function(i){ i.done=false; });
+    renderChecklist();
+  });
+
+  $("addRecord").addEventListener("click", function(){
+    var c = current();
+    if(c.arrival===null){ setRecordStatus("入咗返工時間先啦。", true); $("arrival").focus(); return; }
+    if(c.actual===null){ setRecordStatus("入咗實際走時間先加入到紀錄。", true); $("actualLeave").focus(); return; }
+    var extra = c.actual - c.due;
+    var ot = calcOT(extra);
+    var m = otMoney(ot);
+    var rec = {
+      date:c.date, arrival:c.arrival, due:c.due, actual:c.actual,
+      otMins:ot, gross:m.gross, mpfEmployee:m.mpfEmployee, mpfEmployer:m.mpfEmployer,
+      net:m.net, owedMins:Math.max(0,-extra)
+    };
+    var existing = state.records.findIndex(function(r){ return r.date===rec.date; });
+    if(existing>=0){
+      state.records[existing] = rec;
+      setRecordStatus("已更新 "+rec.date+" 嘅紀錄（同一日只留一筆）。", false);
+    } else {
+      state.records.push(rec);
+      setRecordStatus("已加入 "+rec.date+" 嘅紀錄。記得匯出 CSV 保存。", false);
+    }
+    renderRecords();
+  });
+
+  $("exportCsv").addEventListener("click", function(){
+    if(state.records.length===0){ setRecordStatus("未有紀錄可以匯出。", true); return; }
+    var lines = ["日期,返工時間,應走時間,實際走時間,OT分鐘,OT小時,OT毛額(HK$),僱員強積金(HK$),僱主強積金(HK$),OT實收(HK$),欠鐘分鐘"];
+    state.records.slice().sort(function(a,b){ return a.date.localeCompare(b.date); }).forEach(function(r){
+      lines.push([r.date,fmtTime(r.arrival),fmtTime(r.due),fmtTime(r.actual),r.otMins,(r.otMins/60),
+        r.gross.toFixed(2),r.mpfEmployee.toFixed(2),r.mpfEmployer.toFixed(2),r.net.toFixed(2),r.owedMins].join(","));
+    });
+    var blob = new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "收工紀錄.csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
+    setRecordStatus("已匯出 CSV。", false);
+  });
+
+  $("copySummary").addEventListener("click", function(){
+    var c = current();
+    var mk = monthKey(c.date);
+    var monthRecords = state.records.filter(function(r){ return monthKey(r.date)===mk; });
+    if(monthRecords.length===0){ setRecordStatus("呢個月未有紀錄可以複製。", true); return; }
+    var totOT = monthRecords.reduce(function(s,r){return s+r.otMins;},0);
+    var totGross = monthRecords.reduce(function(s,r){return s+r.gross;},0);
+    var totMpf = monthRecords.reduce(function(s,r){return s+r.mpfEmployee;},0);
+    var totNet = monthRecords.reduce(function(s,r){return s+r.net;},0);
+    var parts = mk.split("-");
+    var text = parts[0]+"年"+parseInt(parts[1],10)+"月 OT 月結\n"+
+      "紀錄日數："+monthRecords.length+" 日\n"+
+      "總 OT："+fmtDur(totOT)+"（"+(totOT/60)+" 小時）\n"+
+      "OT 毛額："+fmtMoney(totGross)+"\n"+
+      "扣僱員強積金："+fmtMoney(totMpf)+"\n"+
+      "OT 實收："+fmtMoney(totNet);
+    function done(){ setRecordStatus("月結已複製。", false); }
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try{ document.execCommand("copy"); }catch(e){}
+    document.body.removeChild(ta);
+  }
+
+  function notifyStatusText(){
+    var el = $("notifyStatus");
+    if(!("Notification" in window)){
+      el.textContent = "呢個瀏覽器唔支援通知，不過頁面開住嗰陣照樣會彈提示同震機。";
+    } else if(Notification.permission==="granted"){
+      el.textContent = "通知已開：應走前 15 分鐘同到時會提你（頁面要開住）。";
+    } else if(Notification.permission==="denied"){
+      el.textContent = "通知俾瀏覽器封咗，要去瀏覽器設定開返；頁面開住嗰陣照樣會彈提示同震機。";
+    } else {
+      el.textContent = "未開通知。撳「開通知提醒」授權。";
+    }
+  }
+  $("enableNotify").addEventListener("click", function(){
+    if(!("Notification" in window)){ notifyStatusText(); return; }
+    try{
+      var p = Notification.requestPermission();
+      if(p && p.then) p.then(notifyStatusText);
+      else notifyStatusText();
+    }catch(e){ notifyStatusText(); }
+  });
+  $("testNotify").addEventListener("click", function(){
+    showBanner("試吓提醒：到時就會咁彈出嚟，記得剔收工清單先走！");
+  });
+  $("bannerDismiss").addEventListener("click", function(){ $("banner").className="banner"; });
+  function goChecklist(){
+    $("banner").className="banner";
+    $("checklistCard").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  $("bannerChecklist").addEventListener("click", goChecklist);
+  $("barChecklist").addEventListener("click", goChecklist);
+
+  /* ---------- init ---------- */
+  $("workDate").value = todayStr();
+  renderChecklist();
+  renderAll();
+  notifyStatusText();
+  setInterval(tick, 1000);
+})();
+</script>
+</body>
+</html>
