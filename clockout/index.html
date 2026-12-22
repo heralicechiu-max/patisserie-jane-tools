@@ -195,7 +195,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.1 糧期版</span></h1>
+    <h1>收工助手 <span class="version">v3.2 糧期版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -394,7 +394,7 @@
   <!-- 5. 收工清單 -->
   <section class="card" id="checklistCard" aria-labelledby="h-checklist">
     <h2 id="h-checklist">收工清單</h2>
-    <p class="sub">自己房最後走嗰陣，逐樣剔晒先走。 <span id="checkProgressText"></span></p>
+    <p class="sub">自己房最後走嗰陣，逐樣剔晒先走；成層最後一個走，記得熄女廁燈同鎖門。 <span id="checkProgressText"></span></p>
     <div class="progress" aria-hidden="true"><div id="checkProgressBar"></div></div>
     <div id="checklist"></div>
     <div class="all-done" id="allDone">全部搞掂，可以走啦！</div>
@@ -482,7 +482,7 @@
       <div class="t" id="barDue">應走 17:45</div>
       <div class="s" id="barSub">—</div>
     </div>
-    <button class="btn btn-primary btn-small" id="barChecklist" type="button">收工清單 <span id="barCheckCount">0/4</span></button>
+    <button class="btn btn-primary btn-small" id="barChecklist" type="button">收工清單 <span id="barCheckCount">0/6</span></button>
   </div>
 </div>
 
@@ -585,7 +585,9 @@
       {text:"熄自己房燈", done:false, custom:false},
       {text:"熄冷氣", done:false, custom:false},
       {text:"熄杰（上司）電腦", done:false, custom:false},
-      {text:"簽大簿", done:false, custom:false}
+      {text:"簽大簿", done:false, custom:false},
+      {text:"熄女廁燈（成層最後一個走）", done:false, custom:false},
+      {text:"鎖門（成層最後一個走）", done:false, custom:false}
     ],
     firedReminders: {}
   };
@@ -623,6 +625,14 @@
         state.checklist = data.checklist.map(function(i){
           return {text:String(i.text||""), done: sameDay ? !!i.done : false, custom: !!i.custom};
         }).filter(function(i){ return i.text; });
+        /* 成層最後一個走嘅項目：舊清單冇就補上（鎖門排最後） */
+        [
+          {text:"熄女廁燈（成層最後一個走）", key:"女廁"},
+          {text:"鎖門（成層最後一個走）", key:"鎖門"}
+        ].forEach(function(add){
+          var exists = state.checklist.some(function(i){ return i.text.indexOf(add.key) !== -1; });
+          if(!exists) state.checklist.push({text:add.text, done:false, custom:false});
+        });
       }
     }catch(e){}
   }
