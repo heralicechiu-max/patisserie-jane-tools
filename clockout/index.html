@@ -14,160 +14,178 @@
     --bg:#e9efec; --surface:#ffffff; --surface2:#f2f6f4; --ink:#15211e; --muted:#5b6b66;
     --line:#d5dfda; --teal:#0d6e63; --teal-ink:#ffffff; --amber:#c77400; --amber-bg:#fdf0dc;
     --hero:#0c3b36; --hero-ink:#f2f7f5; --hero-dim:#a9c8c1; --good:#177245; --good-bg:#e2f2e7;
-    --warn-bg:#fdf0dc; --bad:#b42318; --shadow:0 10px 28px rgba(12,59,54,.10);
-    --radius:18px;
+    --warn-bg:#fdf0dc; --bad:#b42318; --shadow:0 6px 18px rgba(12,59,54,.08);
+    --radius:14px;
   }
   @media (prefers-color-scheme: dark){
     :root{
       --bg:#0c1413; --surface:#16211f; --surface2:#1c2a27; --ink:#e9f1ee; --muted:#9db3ac;
       --line:#2a3a36; --teal:#2ea89a; --teal-ink:#06231f; --amber:#f0a83c; --amber-bg:#3a2c14;
       --hero:#0a2e2a; --hero-ink:#f2f7f5; --hero-dim:#93b8b0; --good:#5fce8f; --good-bg:#14301f;
-      --warn-bg:#3a2c14; --bad:#ff8a7a; --shadow:0 10px 28px rgba(0,0,0,.35);
+      --warn-bg:#3a2c14; --bad:#ff8a7a; --shadow:0 6px 18px rgba(0,0,0,.35);
     }
   }
   *{box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{
-    margin:0; background:var(--bg); color:var(--ink);
+    margin:0; background:var(--bg); color:var(--ink); font-size:15px;
     font-family:"Noto Sans TC",-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
-    line-height:1.55; -webkit-text-size-adjust:100%;
-    padding-bottom:calc(84px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    line-height:1.45; -webkit-text-size-adjust:100%;
+    padding-bottom:calc(64px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
-  main{max-width:760px;margin:0 auto;padding:16px 14px 28px}
-  h1{font-size:1.35rem;margin:0;font-weight:900;letter-spacing:.02em}
-  h2{font-size:1.12rem;margin:0 0 4px;font-weight:900}
+  main{max-width:720px;margin:0 auto;padding:10px 10px 20px}
+  h1{font-size:1.05rem;margin:0;font-weight:900;letter-spacing:.02em}
+  h2{font-size:.98rem;margin:0 0 2px;font-weight:900}
   p{margin:0}
-  .sub{color:var(--muted);font-size:.92rem}
-  .topbar{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:4px 2px 14px;flex-wrap:wrap}
-  .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.92rem;font-weight:700}
-  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin:0 0 14px;box-shadow:var(--shadow)}
-  .card .sub{margin-bottom:12px}
+  .sub{color:var(--muted);font-size:.82rem}
+  .topbar{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 2px 8px;flex-wrap:wrap}
+  .version{color:var(--muted);font-size:.72rem;font-weight:700}
+  .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.82rem;font-weight:700}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:0 0 10px;box-shadow:var(--shadow)}
+  .card .sub{margin-bottom:8px}
 
   /* Hero */
   .hero{background:var(--hero);color:var(--hero-ink);border:none}
-  .hero .label{color:var(--hero-dim);font-size:.9rem;font-weight:700}
-  .hero-grid{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin:2px 0 14px}
-  .due-time{font-size:clamp(3rem,14vw,4.4rem);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums;letter-spacing:.01em}
-  .due-alt{color:var(--hero-dim);font-weight:700}
+  .hero .label{color:var(--hero-dim);font-size:.8rem;font-weight:700}
+  .hero-grid{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+  .due-time{font-size:clamp(2.1rem,11vw,3rem);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+  .due-alt{color:var(--hero-dim);font-weight:700;font-size:.85rem}
   .countdown{text-align:right}
-  @media (max-width:520px){.countdown{text-align:left}}
-  .countdown .cd-label{color:var(--hero-dim);font-size:.85rem;font-weight:700}
-  .countdown .cd-value{font-size:1.5rem;font-weight:900;font-variant-numeric:tabular-nums;color:#ffc266}
-  .hero-note{color:var(--hero-dim);font-size:.92rem;border-top:1px solid rgba(255,255,255,.16);padding-top:12px}
+  .countdown .cd-label{color:var(--hero-dim);font-size:.78rem;font-weight:700}
+  .countdown .cd-value{font-size:1.2rem;font-weight:900;font-variant-numeric:tabular-nums;color:#ffc266}
+  .hero-note{color:var(--hero-dim);font-size:.84rem;border-top:1px solid rgba(255,255,255,.16);padding-top:8px}
   .hero-note strong{color:var(--hero-ink)}
 
-  label.field{display:block;font-weight:700;font-size:.95rem;margin-bottom:6px}
-  input[type="time"],input[type="date"],input[type="number"],input[type="text"]{
-    width:100%;min-height:52px;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;
-    background:var(--surface);color:var(--ink);font:inherit;font-size:1.1rem;font-variant-numeric:tabular-nums;
+  label.field{display:block;font-weight:700;font-size:.85rem;margin-bottom:4px}
+  input[type="time"],input[type="date"],input[type="number"],input[type="text"],select{
+    width:100%;min-height:42px;padding:7px 10px;border:1.5px solid var(--line);border-radius:10px;
+    background:var(--surface);color:var(--ink);font:inherit;font-size:.95rem;font-variant-numeric:tabular-nums;
   }
-  input:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  input:focus,select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
   .hero input[type="time"],.hero input[type="date"]{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:var(--hero-ink)}
   .hero label.field{color:var(--hero-dim)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-  @media (max-width:520px){.row{grid-template-columns:1fr 1fr;gap:10px}}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media (max-width:520px){.row3{grid-template-columns:1fr 1fr}}
   .btn{
-    display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:48px;
-    padding:10px 18px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);
-    color:var(--ink);font:inherit;font-weight:800;cursor:pointer;text-decoration:none;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;
+    padding:7px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);
+    color:var(--ink);font:inherit;font-size:.9rem;font-weight:800;cursor:pointer;text-decoration:none;
   }
   .btn:active{transform:translateY(1px)}
   .btn-primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
   .btn-amber{background:#e8930c;border-color:#e8930c;color:#2a1a00}
-  .btn-small{min-height:44px;padding:8px 14px;font-size:.92rem}
-  .btn-row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-  .chip-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
-  .chip{min-height:44px;padding:8px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.92rem}
+  .btn-small{min-height:38px;padding:6px 12px;font-size:.85rem}
+  .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
+  .chip{min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.85rem}
   .chip:active{background:rgba(255,255,255,.14)}
-  .special-wrap{margin-top:14px;border-top:1px solid rgba(255,255,255,.16);padding-top:12px}
-  .special-grid{display:flex;flex-wrap:wrap;gap:8px}
-  .special-btn{min-height:48px;padding:9px 14px;border-radius:12px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.95rem}
+  .special-wrap{margin-top:10px;border-top:1px solid rgba(255,255,255,.16);padding-top:9px}
+  .special-grid{display:flex;flex-wrap:wrap;gap:7px}
+  .special-btn{min-height:40px;padding:7px 12px;border-radius:10px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.88rem}
   .special-btn[aria-pressed="true"]{background:#ffc266;border-color:#ffc266;color:#2a1a00;font-weight:900}
-  .special-row{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap;margin-top:12px}
-  .special-row .grow{flex:1;min-width:160px}
-  .toggle-btn{min-height:48px;padding:9px 16px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap}
+  .special-row{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:10px}
+  .special-row .grow{flex:1;min-width:150px}
+  .toggle-btn{min-height:42px;padding:7px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap;font-size:.88rem}
   .toggle-btn[aria-pressed="true"]{background:#ffc266;border-color:#ffc266;color:#2a1a00}
-  .special-note{color:var(--hero-dim);font-size:.92rem;margin-top:10px}
+  .special-note{color:var(--hero-dim);font-size:.84rem;margin-top:8px}
   [hidden]{display:none !important}
 
-  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:14px}
-  .segmented button{min-height:52px;border:none;background:var(--surface2);color:var(--muted);font:inherit;font-weight:800;cursor:pointer;padding:8px 6px}
+  .segmented{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
+  .segmented button{min-height:46px;border:none;background:var(--surface2);color:var(--muted);font:inherit;font-size:.92rem;font-weight:800;cursor:pointer;padding:6px}
   .segmented button[aria-pressed="true"]{background:var(--teal);color:var(--teal-ink)}
 
-  .result{background:var(--surface2);border-radius:14px;padding:14px 16px;margin-top:14px}
-  .result .big{font-size:1.45rem;font-weight:900;font-variant-numeric:tabular-nums}
-  .kv{display:flex;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums}
+  .result{background:var(--surface2);border-radius:12px;padding:10px 12px;margin-top:10px}
+  .result .big{font-size:1.15rem;font-weight:900;font-variant-numeric:tabular-nums}
+  .kv{display:flex;justify-content:space-between;gap:12px;padding:5px 0;border-bottom:1px dashed var(--line);font-variant-numeric:tabular-nums;font-size:.9rem}
   .kv:last-child{border-bottom:none}
   .kv .k{color:var(--muted)}
   .kv .v{font-weight:800;text-align:right}
-  .kv.total .v{color:var(--teal);font-size:1.15rem}
-  .note{background:var(--warn-bg);border-radius:12px;padding:12px 14px;font-size:.92rem;margin-top:12px}
+  .kv.total .v{color:var(--teal);font-size:1rem}
+  .note{background:var(--warn-bg);border-radius:10px;padding:9px 11px;font-size:.85rem;margin-top:10px}
   .note strong{color:var(--amber)}
-  .good-note{background:var(--good-bg);border-radius:12px;padding:12px 14px;font-size:.95rem;margin-top:12px;font-weight:700;color:var(--good)}
-  .tiers{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
-  .tier{background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:8px 12px;font-weight:800;font-variant-numeric:tabular-nums;font-size:.95rem}
-  .tier span{color:var(--muted);font-weight:500;font-size:.85rem}
+  .good-note{background:var(--good-bg);border-radius:10px;padding:9px 11px;font-size:.9rem;margin-top:10px;font-weight:700;color:var(--good)}
+  .tiers{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .tier{background:var(--surface);border:1.5px solid var(--line);border-radius:9px;padding:6px 10px;font-weight:800;font-variant-numeric:tabular-nums;font-size:.88rem}
+  .tier span{color:var(--muted);font-weight:500;font-size:.8rem}
   .tier.hit{border-color:var(--teal);color:var(--teal)}
 
-  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.98rem}
-  th,td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:.88rem}
+  th,td{padding:6px 4px;text-align:right;border-bottom:1px solid var(--line)}
   th:first-child,td:first-child{text-align:left}
-  th{color:var(--muted);font-size:.85rem;font-weight:700}
+  th{color:var(--muted);font-size:.78rem;font-weight:700}
   tr:last-child td{border-bottom:none}
 
-  details{margin-top:14px;border-top:1px solid var(--line);padding-top:6px}
-  summary{min-height:44px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--teal)}
-  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;padding:8px 0 4px}
+  details{margin-top:10px;border-top:1px solid var(--line);padding-top:4px}
+  summary{min-height:40px;display:flex;align-items:center;font-weight:800;cursor:pointer;color:var(--teal);font-size:.9rem}
+  .settings-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;padding:6px 0 4px}
+
+  /* Pay period */
+  .pay-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+  .pay-nav{display:flex;gap:6px}
+  .pay-range{font-size:1.02rem;font-weight:900;font-variant-numeric:tabular-nums;margin-top:4px}
+  .pay-meta{color:var(--muted);font-size:.85rem;font-variant-numeric:tabular-nums}
+  .pay-meta strong{color:var(--amber)}
+  .double-box{background:var(--amber-bg);border-radius:12px;padding:10px 12px;margin-top:10px;font-size:.9rem}
+  .double-box .big{font-size:1.05rem;font-weight:900}
+  .double-box .kv{border-bottom-color:rgba(0,0,0,.08)}
 
   /* Checklist */
   .check-item{
-    display:flex;align-items:center;gap:14px;width:100%;text-align:left;min-height:64px;
-    padding:12px 14px;margin:0 0 10px;border:1.5px solid var(--line);border-radius:14px;
-    background:var(--surface);color:var(--ink);font:inherit;font-size:1.08rem;font-weight:700;cursor:pointer;
+    display:flex;align-items:center;gap:11px;width:100%;text-align:left;min-height:48px;
+    padding:8px 11px;margin:0 0 7px;border:1.5px solid var(--line);border-radius:12px;
+    background:var(--surface);color:var(--ink);font:inherit;font-size:.98rem;font-weight:700;cursor:pointer;
   }
   .check-item .box{
-    flex:0 0 auto;width:32px;height:32px;border-radius:9px;border:2px solid var(--muted);
-    display:flex;align-items:center;justify-content:center;font-size:1.1rem;color:transparent;background:var(--surface2);
+    flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:2px solid var(--muted);
+    display:flex;align-items:center;justify-content:center;font-size:.95rem;color:transparent;background:var(--surface2);
   }
   .check-item.done{border-color:var(--good);background:var(--good-bg)}
   .check-item.done .box{background:var(--good);border-color:var(--good);color:#fff}
   .check-item.done .txt{text-decoration:line-through;color:var(--muted)}
-  .check-item .del{margin-left:auto;flex:0 0 auto;width:44px;height:44px;border:none;background:transparent;color:var(--muted);font-size:1.2rem;cursor:pointer;border-radius:10px}
-  .progress{height:10px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:4px 0 14px}
+  .check-item .del{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border:none;background:transparent;color:var(--muted);font-size:1.1rem;cursor:pointer;border-radius:9px}
+  .progress{height:8px;border-radius:999px;background:var(--surface2);overflow:hidden;margin:2px 0 10px}
   .progress > div{height:100%;background:var(--good);border-radius:999px;transition:width .25s ease;width:0}
-  .all-done{display:none;text-align:center;font-size:1.6rem;font-weight:900;color:var(--good);padding:14px 0 4px}
+  .all-done{display:none;text-align:center;font-size:1.25rem;font-weight:900;color:var(--good);padding:10px 0 2px}
   .all-done.show{display:block}
-  .add-row{display:flex;gap:10px;margin-top:4px}
+  .add-row{display:flex;gap:8px;margin-top:2px}
   .add-row input{flex:1;min-width:0}
 
   /* Records */
-  .record{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:10px;background:var(--surface2)}
-  .record-head{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  .record-head .date{font-weight:900;font-variant-numeric:tabular-nums}
-  .record .meta{color:var(--muted);font-size:.92rem;font-variant-numeric:tabular-nums;margin-top:2px}
-  .del-btn{min-height:44px;padding:6px 12px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--bad);font:inherit;font-weight:700;cursor:pointer}
-  .empty{color:var(--muted);text-align:center;padding:18px 8px}
-  .status{font-size:.92rem;color:var(--teal);font-weight:700;margin-top:10px;min-height:1.4em}
+  .period-group{margin-top:12px}
+  .period-group-head{font-weight:900;font-size:.9rem;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:7px 10px;font-variant-numeric:tabular-nums}
+  .period-group-head .sub{font-weight:500}
+  .record{border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-top:7px;background:var(--surface)}
+  .record-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .record-head .date{font-weight:900;font-variant-numeric:tabular-nums;font-size:.92rem}
+  .record .meta{color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums;margin-top:1px}
+  .record-btns{display:flex;gap:6px;flex:0 0 auto}
+  .mini-btn{min-height:36px;padding:5px 11px;border:1.5px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:inherit;font-size:.84rem;font-weight:700;cursor:pointer}
+  .mini-btn.danger{color:var(--bad)}
+  .empty{color:var(--muted);text-align:center;padding:14px 8px;font-size:.9rem}
+  .status{font-size:.85rem;color:var(--teal);font-weight:700;margin-top:8px;min-height:1.3em}
   .status.err{color:var(--bad)}
+  .preview{font-size:.88rem;font-variant-numeric:tabular-nums;background:var(--surface2);border-radius:10px;padding:8px 11px;margin-top:10px}
+  .preview strong{color:var(--teal)}
 
   /* Banner */
   .banner{
-    display:none;position:sticky;top:10px;z-index:30;background:#e8930c;color:#2a1a00;
-    border-radius:14px;padding:14px 16px;margin-bottom:14px;box-shadow:var(--shadow);font-weight:800;
+    display:none;position:sticky;top:8px;z-index:30;background:#e8930c;color:#2a1a00;
+    border-radius:12px;padding:11px 13px;margin-bottom:10px;box-shadow:var(--shadow);font-weight:800;font-size:.92rem;
   }
   .banner.show{display:block}
-  .banner .btn{margin-top:10px;background:#2a1a00;color:#ffd9a0;border-color:#2a1a00}
+  .banner .btn{margin-top:8px;background:#2a1a00;color:#ffd9a0;border-color:#2a1a00}
 
   /* Sticky bottom bar */
   .bottombar{
     position:fixed;left:0;right:0;bottom:0;z-index:40;
     background:var(--surface);border-top:1px solid var(--line);
-    padding:10px 14px calc(10px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+    padding:8px 12px calc(8px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
   }
-  .bottombar-inner{max-width:760px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bottombar-inner{max-width:720px;margin:0 auto;display:flex;align-items:center;gap:10px}
   .bottombar .info{flex:1;min-width:0;font-variant-numeric:tabular-nums}
-  .bottombar .info .t{font-weight:900;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .bottombar .info .s{color:var(--muted);font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bottombar .info .t{font-weight:900;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .bottombar .info .s{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .progress > div{transition:none}
@@ -177,7 +195,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手</h1>
+    <h1>收工助手 <span class="version">v3.1 糧期版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -234,16 +252,88 @@
       </div>
       <p class="special-note" id="specialNote"></p>
     </div>
-    <p class="hero-note" id="lateNote" style="margin-top:14px"></p>
+    <p class="hero-note" id="lateNote" style="margin-top:10px"></p>
   </section>
 
-  <!-- 2. 補鐘 -->
+  <!-- 2. 糧期 -->
+  <section class="card" aria-labelledby="h-pay">
+    <div class="pay-head">
+      <h2 id="h-pay">糧期</h2>
+      <div class="pay-nav">
+        <button class="mini-btn" id="periodPrev" type="button">‹ 上一期</button>
+        <button class="mini-btn" id="periodCurrent" type="button">今期</button>
+        <button class="mini-btn" id="periodNext" type="button">下一期 ›</button>
+      </div>
+    </div>
+    <div id="paySummary" aria-live="polite"></div>
+    <div id="doublePayBox"></div>
+    <details>
+      <summary>改糧期日期設定</summary>
+      <div class="settings-grid">
+        <div>
+          <label class="field" for="normalCutoffDay">平時每月幾號截數</label>
+          <input type="number" id="normalCutoffDay" value="18" min="1" max="31" step="1" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="paydayDay">出糧日（截數後下個月幾號）</label>
+          <input type="number" id="paydayDay" value="7" min="1" max="31" step="1" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="specialCutoff1">特別截數日 1</label>
+          <input type="date" id="specialCutoff1" value="2026-12-11">
+        </div>
+        <div>
+          <label class="field" for="specialCutoff2">特別截數日 2</label>
+          <input type="date" id="specialCutoff2" value="2027-01-18">
+        </div>
+        <div>
+          <label class="field" for="specialCutoff3">特別截數日 3（可留空）</label>
+          <input type="date" id="specialCutoff3" value="">
+        </div>
+        <div>
+          <label class="field" for="specialPayday1Cutoff">特別出糧日 1：邊期截數日</label>
+          <input type="date" id="specialPayday1Cutoff" value="2027-01-18">
+        </div>
+        <div>
+          <label class="field" for="specialPayday1Date">特別出糧日 1：出糧日期</label>
+          <input type="date" id="specialPayday1Date" value="2027-01-27">
+        </div>
+        <div>
+          <label class="field" for="specialPayday2Cutoff">特別出糧日 2：邊期截數日（可留空）</label>
+          <input type="date" id="specialPayday2Cutoff" value="">
+        </div>
+        <div>
+          <label class="field" for="specialPayday2Date">特別出糧日 2：出糧日期（可留空）</label>
+          <input type="date" id="specialPayday2Date" value="">
+        </div>
+        <div>
+          <label class="field" for="doublePayDate">年終雙糧日期</label>
+          <input type="date" id="doublePayDate" value="2026-12-31">
+        </div>
+        <div>
+          <label class="field" for="doublePayAmount">雙糧金額（HK$）</label>
+          <input type="number" id="doublePayAmount" value="24000" min="0" step="100" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="doubleMpfMode">雙糧強積金計法</label>
+          <select id="doubleMpfMode">
+            <option value="capped" selected>計入有關入息，受每月上限封頂</option>
+            <option value="none">雙糧唔扣強積金</option>
+            <option value="full">雙糧全額扣 5%，無上限</option>
+          </select>
+        </div>
+      </div>
+      <p class="sub" style="margin:6px 0 0">特別截數日會取代嗰個月嘅平時截數日（例：2026 年 12 月 11 號截糧，下一期由 12 月 12 號去到 2027 年 1 月 18 號截數、1 月 27 號出糧；2 月起恢復每月 18 號截數）。特別出糧日嗰期唔跟「截數後下個月出糧」嘅平時規則，上面可改。改完即刻生效，設定會存喺呢部機。</p>
+    </details>
+  </section>
+
+  <!-- 3. 補鐘 -->
   <section class="card" aria-labelledby="h-makeup">
     <h2 id="h-makeup">補鐘點計？</h2>
     <p class="sub">遲咗返，可以今日留返，或者聽日補。</p>
     <div class="segmented" role="group" aria-label="補鐘方式">
-      <button type="button" id="modeToday" aria-pressed="true">今日補返<br><span style="font-weight:500;font-size:.85rem">留到應走時間</span></button>
-      <button type="button" id="modeTomorrow" aria-pressed="false">聽日補<br><span style="font-weight:500;font-size:.85rem" id="modeTomorrowSub">今日 17:45 走先</span></button>
+      <button type="button" id="modeToday" aria-pressed="true">今日補返<br><span style="font-weight:500;font-size:.8rem">留到應走時間</span></button>
+      <button type="button" id="modeTomorrow" aria-pressed="false">聽日補<br><span style="font-weight:500;font-size:.8rem" id="modeTomorrowSub">今日 17:45 走先</span></button>
     </div>
     <div id="makeupResult" aria-live="polite"></div>
     <div class="note" id="makeupAssumption"></div>
@@ -266,7 +356,7 @@
     </details>
   </section>
 
-  <!-- 3. OT -->
+  <!-- 4. OT -->
   <section class="card" aria-labelledby="h-ot">
     <h2 id="h-ot">OT 計錢</h2>
     <p class="sub">留多過應走時間 30 分鐘或以上先計 OT，之後每 15 分鐘一級（向下取整：留 40 分鐘計 30 分鐘，留 50 分鐘計 45 分鐘）。</p>
@@ -297,11 +387,11 @@
           <input type="number" id="mpfRate" value="5" min="0" max="100" step="0.5" inputmode="decimal">
         </div>
       </div>
-      <p class="sub" style="margin:8px 0 0">強積金按有關入息上限 HK$30,000 計：月薪 HK$24,000 未超上限，OT 嗰部分僱員、僱主各供 5%（直至月薪加 OT 達 HK$30,000 為止）。</p>
+      <p class="sub" style="margin:6px 0 0">強積金按有關入息上限 HK$30,000 計：月薪 HK$24,000 未超上限，OT 嗰部分僱員、僱主各供 5%（直至月薪加 OT 達 HK$30,000 為止）。</p>
     </details>
   </section>
 
-  <!-- 4. 收工清單 -->
+  <!-- 5. 收工清單 -->
   <section class="card" id="checklistCard" aria-labelledby="h-checklist">
     <h2 id="h-checklist">收工清單</h2>
     <p class="sub">自己房最後走嗰陣，逐樣剔晒先走。 <span id="checkProgressText"></span></p>
@@ -317,27 +407,70 @@
     </div>
   </section>
 
-  <!-- 5. 每日紀錄 -->
-  <section class="card" aria-labelledby="h-records">
-    <h2 id="h-records">每日紀錄同月結</h2>
-    <p class="sub">入好返工同實際走時間，撳「加入紀錄」。紀錄只留喺今次開頁，記得匯出 CSV 保存。</p>
-    <div class="btn-row" style="margin-top:0">
+  <!-- 6. 紀錄（可補入之前日子） -->
+  <section class="card" id="recordsCard" aria-labelledby="h-records">
+    <h2 id="h-records">每日紀錄（可補入之前日子）</h2>
+    <p class="sub">揀日期、入返工同實際走時間，自動計應走時間、OT 同強積金。紀錄存喺呢部機嘅瀏覽器，閂咗再開都仲喺度；換機或清瀏覽器資料前，記得匯出 CSV 備份。</p>
+    <div class="row3">
+      <div>
+        <label class="field" for="recDate">日期</label>
+        <input type="date" id="recDate">
+      </div>
+      <div>
+        <label class="field" for="recArrival">返工時間</label>
+        <input type="time" id="recArrival" value="09:00">
+      </div>
+      <div>
+        <label class="field" for="recLeave">實際走時間</label>
+        <input type="time" id="recLeave">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <label class="field" for="recSpecial">嗰日放工安排</label>
+        <select id="recSpecial">
+          <option value="none" selected>普通日 17:45</option>
+          <option value="dongzhi">冬至 16:30</option>
+          <option value="christmasEve">平安夜 16:30</option>
+          <option value="newYearEve">除夕 16:30</option>
+          <option value="custom">自訂時間</option>
+        </select>
+      </div>
+      <div id="recCustomWrap" hidden>
+        <label class="field" for="recCustomTime">自訂放工時間</label>
+        <input type="time" id="recCustomTime" value="16:30">
+      </div>
+      <div id="recLateAddsWrap" hidden>
+        <label class="field" for="recLateAdds">遲到照加？</label>
+        <select id="recLateAdds">
+          <option value="yes" selected>照加</option>
+          <option value="no">唔加</option>
+        </select>
+      </div>
+    </div>
+    <div class="preview" id="recPreview" aria-live="polite"></div>
+    <div class="btn-row">
       <button class="btn btn-primary" id="addRecord" type="button">加入紀錄</button>
-      <button class="btn" id="exportCsv" type="button">匯出 CSV</button>
-      <button class="btn" id="copySummary" type="button">複製月結</button>
+      <button class="btn" id="cancelEdit" type="button" hidden>取消修改</button>
+      <button class="btn btn-small" id="fillFromToday" type="button">用上面今日時間填入</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-small" id="exportCsv" type="button">匯出 CSV</button>
+      <label class="btn btn-small" for="importCsvFile" style="cursor:pointer">匯入 CSV</label>
+      <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden>
+      <button class="btn btn-small" id="copySummary" type="button">複製呢期糧期總結</button>
     </div>
     <div class="status" id="recordStatus" aria-live="polite"></div>
-    <div class="result" id="monthSummary" style="margin-bottom:14px"></div>
     <div id="recordList"></div>
   </section>
 
-  <!-- 6. 提醒 -->
+  <!-- 7. 提醒 -->
   <section class="card" aria-labelledby="h-remind">
     <h2 id="h-remind">收工提醒</h2>
     <p class="sub">頁面開住嗰陣，應走時間前 15 分鐘同到時會彈提示同震機。網頁關咗就提唔到，唔好靠晒佢。</p>
     <div class="btn-row" style="margin-top:0">
-      <button class="btn btn-amber" id="enableNotify" type="button">開通知提醒</button>
-      <button class="btn" id="testNotify" type="button">試吓提醒</button>
+      <button class="btn btn-amber btn-small" id="enableNotify" type="button">開通知提醒</button>
+      <button class="btn btn-small" id="testNotify" type="button">試吓提醒</button>
     </div>
     <div class="status" id="notifyStatus" aria-live="polite"></div>
   </section>
@@ -349,7 +482,7 @@
       <div class="t" id="barDue">應走 17:45</div>
       <div class="s" id="barSub">—</div>
     </div>
-    <button class="btn btn-primary" id="barChecklist" type="button">收工清單 <span id="barCheckCount">0/4</span></button>
+    <button class="btn btn-primary btn-small" id="barChecklist" type="button">收工清單 <span id="barCheckCount">0/4</span></button>
   </div>
 </div>
 
@@ -362,12 +495,13 @@
   var OT_STEP        = 15;
   var MPF_INCOME_CAP = 30000;
   var MPF_MIN_INCOME = 7100;        // 僱員供款最低有關入息
+  var STORE_KEY = "shou-gong-zhu-shou-v3";
 
   function $(id){ return document.getElementById(id); }
   function pad(n){ return (n<10?"0":"")+n; }
   function parseTime(v){
     if(!v) return null;
-    var p = v.split(":");
+    var p = String(v).split(":");
     if(p.length<2) return null;
     var h = parseInt(p[0],10), m = parseInt(p[1],10);
     if(isNaN(h)||isNaN(m)) return null;
@@ -391,7 +525,7 @@
     return h+" 小時"+(m? " "+m+" 分鐘":"");
   }
   function fmtMoney(n){
-    return "HK$"+n.toLocaleString("en-HK",{minimumFractionDigits:2,maximumFractionDigits:2});
+    return "HK$"+Number(n||0).toLocaleString("en-HK",{minimumFractionDigits:2,maximumFractionDigits:2});
   }
   function num(id, fallback){
     var v = parseFloat($(id).value);
@@ -401,17 +535,52 @@
     d = d || new Date();
     return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
   }
+  /* date helpers (local, yyyy-mm-dd strings compare lexicographically) */
+  function parseDateStr(s){
+    if(!s || !/^\d{4}-\d{2}-\d{2}$/.test(s)) return null;
+    var p = s.split("-");
+    return new Date(parseInt(p[0],10), parseInt(p[1],10)-1, parseInt(p[2],10));
+  }
+  function addDaysStr(s, days){
+    var d = parseDateStr(s);
+    if(!d) return s;
+    d.setDate(d.getDate()+days);
+    return todayStr(d);
+  }
+  function daysBetween(a, b){ // b - a in days
+    var da = parseDateStr(a), db = parseDateStr(b);
+    if(!da || !db) return 0;
+    return Math.round((db - da)/86400000);
+  }
+  function clampDay(year, month1to12, day){
+    var last = new Date(year, month1to12, 0).getDate();
+    return Math.min(Math.max(1, day), last);
+  }
+  function fmtDateZh(s, withYear){
+    var d = parseDateStr(s);
+    if(!d) return s || "";
+    return (withYear ? d.getFullYear()+" 年 " : "")+(d.getMonth()+1)+" 月 "+d.getDate()+" 日";
+  }
+  function fmtDateShort(s){
+    var d = parseDateStr(s);
+    if(!d) return s || "";
+    return (d.getMonth()+1)+"/"+d.getDate();
+  }
 
   var SPECIAL_PRESETS = {
     dongzhi:{label:"冬至", time:16*60+30},
     christmasEve:{label:"平安夜", time:16*60+30},
     newYearEve:{label:"除夕", time:16*60+30}
   };
+  var LABEL_TO_SPECIAL = {"冬至":"dongzhi","平安夜":"christmasEve","除夕":"newYearEve"};
+
   var state = {
     makeupMode: "today",
     special: "none",
     lateAdds: true,
     records: [],
+    editingDate: null,
+    selectedPeriodEnd: null,
     checklist: [
       {text:"熄自己房燈", done:false, custom:false},
       {text:"熄冷氣", done:false, custom:false},
@@ -421,16 +590,55 @@
     firedReminders: {}
   };
 
+  /* ---------- persistence (this device's browser) ---------- */
+  var SETTING_IDS = ["hourly","salary","mpfRate","minMakeup","makeupStep","tomorrowArrival",
+    "normalCutoffDay","paydayDay","specialCutoff1","specialCutoff2","specialCutoff3",
+    "specialPayday1Cutoff","specialPayday1Date","specialPayday2Cutoff","specialPayday2Date",
+    "doublePayDate","doublePayAmount","doubleMpfMode"];
+  function saveStore(){
+    try{
+      var settings = {};
+      SETTING_IDS.forEach(function(id){ settings[id] = $(id).value; });
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        records: state.records,
+        checklist: state.checklist,
+        checklistDate: todayStr(),
+        settings: settings
+      }));
+    }catch(e){ /* storage unavailable: app still works for this session */ }
+  }
+  function loadStore(){
+    try{
+      var raw = localStorage.getItem(STORE_KEY);
+      if(!raw) return;
+      var data = JSON.parse(raw);
+      if(data.settings){
+        SETTING_IDS.forEach(function(id){
+          if(data.settings[id] !== undefined && data.settings[id] !== null) $(id).value = data.settings[id];
+        });
+      }
+      if(Array.isArray(data.records)) state.records = data.records.filter(function(r){ return r && parseDateStr(r.date); });
+      if(Array.isArray(data.checklist) && data.checklist.length){
+        var sameDay = data.checklistDate === todayStr();
+        state.checklist = data.checklist.map(function(i){
+          return {text:String(i.text||""), done: sameDay ? !!i.done : false, custom: !!i.custom};
+        }).filter(function(i){ return i.text; });
+      }
+    }catch(e){}
+  }
+
   /* ---------- core calculations ---------- */
-  function specialInfo(){
-    if(state.special==="none") return {isSpecial:false, label:"", baseEnd:OFFICIAL_END};
-    if(state.special==="custom"){
-      var t = parseTime($("customSpecial").value);
+  function specialInfoFor(key, customValue){
+    if(!key || key==="none") return {isSpecial:false, label:"", baseEnd:OFFICIAL_END};
+    if(key==="custom"){
+      var t = parseTime(customValue);
       return {isSpecial:true, label:"自訂特別放工", baseEnd:(t===null?16*60+30:t)};
     }
-    var preset = SPECIAL_PRESETS[state.special];
+    var preset = SPECIAL_PRESETS[key];
+    if(!preset) return {isSpecial:false, label:"", baseEnd:OFFICIAL_END};
     return {isSpecial:true, label:preset.label, baseEnd:preset.time};
   }
+  function specialInfo(){ return specialInfoFor(state.special, $("customSpecial").value); }
   function dueFor(arrivalMins, baseEnd, lateAdds){
     baseEnd = (baseEnd===undefined ? OFFICIAL_END : baseEnd);
     if(arrivalMins===null || lateAdds===false) return baseEnd;
@@ -440,25 +648,40 @@
     if(extraMins < OT_THRESHOLD) return 0;
     return Math.floor(extraMins/OT_STEP)*OT_STEP;
   }
+  function mpfEmployeeOn(income){
+    var rate = Math.max(0, num("mpfRate",5))/100;
+    if(income < MPF_MIN_INCOME) return 0;
+    return Math.min(income, MPF_INCOME_CAP)*rate;
+  }
+  function mpfEmployerOn(income){
+    var rate = Math.max(0, num("mpfRate",5))/100;
+    return Math.min(income, MPF_INCOME_CAP)*rate;
+  }
   function mpfOnOT(gross){
     var salary = Math.max(0, num("salary",24000));
-    var rate = Math.max(0, num("mpfRate",5))/100;
-    function employee(income){
-      if(income < MPF_MIN_INCOME) return 0;
-      return Math.min(income, MPF_INCOME_CAP)*rate;
-    }
-    function employer(income){
-      return Math.min(income, MPF_INCOME_CAP)*rate;
-    }
     return {
-      employee: Math.max(0, employee(salary+gross)-employee(salary)),
-      employer: Math.max(0, employer(salary+gross)-employer(salary))
+      employee: Math.max(0, mpfEmployeeOn(salary+gross)-mpfEmployeeOn(salary)),
+      employer: Math.max(0, mpfEmployerOn(salary+gross)-mpfEmployerOn(salary))
     };
   }
   function otMoney(otMins){
     var gross = otMins/60 * Math.max(0, num("hourly",120));
     var mpf = mpfOnOT(gross);
     return {gross:gross, mpfEmployee:mpf.employee, mpfEmployer:mpf.employer, net:gross-mpf.employee};
+  }
+  function calcRecord(arrival, actual, specialKey, customValue, lateAdds){
+    var sp = specialInfoFor(specialKey, customValue);
+    var due = dueFor(arrival, sp.baseEnd, lateAdds);
+    var extra = (actual===null ? 0 : actual - due);
+    var ot = calcOT(extra);
+    var m = otMoney(ot);
+    return {
+      arrival:arrival, actual:actual, due:due, baseEnd:sp.baseEnd,
+      isSpecial:sp.isSpecial, specialLabel:(sp.isSpecial?sp.label:""), specialKey:specialKey||"none",
+      lateAdds: lateAdds!==false,
+      otMins:ot, gross:m.gross, mpfEmployee:m.mpfEmployee, mpfEmployer:m.mpfEmployer,
+      net:m.net, owedMins:Math.max(0,-extra), extraMins:extra
+    };
   }
 
   function current(){
@@ -471,7 +694,82 @@
       baseEnd:sp.baseEnd, isSpecial:sp.isSpecial, specialLabel:sp.label, lateAdds:state.lateAdds};
   }
 
-  /* ---------- rendering ---------- */
+  /* ---------- pay periods ---------- */
+  function cutoffDates(){
+    var normalDay = Math.min(31, Math.max(1, Math.round(num("normalCutoffDay",18))));
+    var years = {};
+    var thisYear = new Date().getFullYear();
+    for(var y=thisYear-3; y<=thisYear+3; y++) years[y]=true;
+    state.records.forEach(function(r){ years[parseInt(r.date.slice(0,4),10)] = true; });
+    ["specialCutoff1","specialCutoff2","specialCutoff3","specialPayday1Cutoff","specialPayday2Cutoff","doublePayDate"].forEach(function(id){
+      var v = $(id).value;
+      if(parseDateStr(v)) years[parseInt(v.slice(0,4),10)] = true;
+    });
+    var byMonth = {}; // "yyyy-mm" -> cutoff dateStr
+    Object.keys(years).forEach(function(yStr){
+      var y = parseInt(yStr,10);
+      for(var m=1; m<=12; m++){
+        byMonth[y+"-"+pad(m)] = y+"-"+pad(m)+"-"+pad(clampDay(y,m,normalDay));
+      }
+    });
+    ["specialCutoff1","specialCutoff2","specialCutoff3"].forEach(function(id){
+      var v = $(id).value;
+      if(parseDateStr(v)) byMonth[v.slice(0,7)] = v; // special replaces that month's normal cutoff
+    });
+    return Object.keys(byMonth).map(function(k){ return byMonth[k]; }).sort();
+  }
+  function specialPaydayFor(endStr){
+    var pairs = [["specialPayday1Cutoff","specialPayday1Date"],["specialPayday2Cutoff","specialPayday2Date"]];
+    for(var i=0;i<pairs.length;i++){
+      var cutoff = $(pairs[i][0]).value, payday = $(pairs[i][1]).value;
+      if(cutoff===endStr && parseDateStr(payday)) return payday;
+    }
+    return null;
+  }
+  function paydayForCutoff(endStr){
+    var special = specialPaydayFor(endStr);
+    if(special) return special;
+    var d = parseDateStr(endStr);
+    if(!d) return "";
+    var y = d.getFullYear(), m = d.getMonth()+2; // month after cutoff month (1-12 based +1)
+    if(m>12){ m-=12; y+=1; }
+    var day = clampDay(y, m, Math.min(31, Math.max(1, Math.round(num("paydayDay",7)))));
+    return y+"-"+pad(m)+"-"+pad(day);
+  }
+  function periodForEnd(endStr){
+    var cutoffs = cutoffDates();
+    var prev = null;
+    for(var i=0;i<cutoffs.length;i++){
+      if(cutoffs[i] < endStr) prev = cutoffs[i];
+      else break;
+    }
+    var start = prev ? addDaysStr(prev,1) : addDaysStr(endStr,-30);
+    return {start:start, end:endStr, payday:paydayForCutoff(endStr)};
+  }
+  function periodForDate(dateStr){
+    var cutoffs = cutoffDates();
+    var end = null;
+    for(var i=0;i<cutoffs.length;i++){
+      if(cutoffs[i] >= dateStr){ end = cutoffs[i]; break; }
+    }
+    if(!end) end = cutoffs[cutoffs.length-1];
+    return periodForEnd(end);
+  }
+  function recordsInPeriod(period){
+    return state.records.filter(function(r){ return r.date >= period.start && r.date <= period.end; });
+  }
+  function totalsOf(recs){
+    return {
+      days: recs.length,
+      otMins: recs.reduce(function(s,r){return s+(r.otMins||0);},0),
+      gross: recs.reduce(function(s,r){return s+(r.gross||0);},0),
+      mpf: recs.reduce(function(s,r){return s+(r.mpfEmployee||0);},0),
+      net: recs.reduce(function(s,r){return s+(r.net||0);},0),
+      owed: recs.reduce(function(s,r){return s+(r.owedMins||0);},0)
+    };
+  }
+
+  /* ---------- rendering: hero / makeup / OT ---------- */
   function renderHero(c){
     $("dueTime").textContent = fmtTime(c.due);
     $("dueAlt").textContent = fmtTimeZh(c.due) + (c.isSpecial ? " · "+c.specialLabel+"特別放工" : "");
@@ -507,7 +805,6 @@
     var box = $("makeupResult");
     var minMakeup = Math.max(0, num("minMakeup",15));
     var step = Math.max(1, num("makeupStep",15));
-    // 欠鐘：有實際走時間就按實際計，否則假設今日按基本放工時間走
     var owed, owedBasis;
     if(c.actual!==null){
       owed = Math.max(0, c.due - c.actual);
@@ -516,7 +813,6 @@
       owed = Math.max(0, c.due - c.baseEnd);
       owedBasis = "假設你今日 "+fmtTime(c.baseEnd)+" 走";
     }
-
     if(owed===0){
       var why = (c.isSpecial && !state.lateAdds && c.late>0 && c.actual===null)
         ? '今日'+c.specialLabel+'遲到唔加，冇欠鐘。'
@@ -529,16 +825,14 @@
         '<div class="kv"><span class="k">今日補返</span><span class="v">'+fmtDur(owed)+'（'+fmtTime(c.baseEnd)+' → '+fmtTime(c.due)+'）</span></div>'+
         '<div class="kv"><span class="k">欠鐘</span><span class="v">0 分鐘，唔使聽日補</span></div></div>';
     } else {
-      var required = owed===0 ? 0 : Math.max(minMakeup, Math.ceil(owed/step)*step);
+      var required = Math.max(minMakeup, Math.ceil(owed/step)*step);
       var tArr = parseTime($("tomorrowArrival").value);
-      var tDue = dueFor(tArr, OFFICIAL_END, true); // 聽日按普通日 17:45 計
+      var tDue = dueFor(tArr, OFFICIAL_END, true);
       var tLeave = tDue + required;
       var tiers = "";
-      if(required>0){
-        var start = Math.max(minMakeup, step);
-        for(var t=start; t<=required; t+=step){
-          tiers += '<span class="tier'+(t===required?' hit':'')+'">'+fmtTime(tDue+t)+' <span>補 '+t+' 分鐘</span></span>';
-        }
+      var start = Math.max(minMakeup, step);
+      for(var t=start; t<=required; t+=step){
+        tiers += '<span class="tier'+(t===required?' hit':'')+'">'+fmtTime(tDue+t)+' <span>補 '+t+' 分鐘</span></span>';
       }
       box.innerHTML =
         '<div class="result"><div class="big">聽日留到 '+fmtTime(tLeave)+' 先補得晒</div>'+
@@ -564,7 +858,7 @@
       var ot = calcOT(extra), m = otMoney(ot);
       return "<tr><td>留多 "+fmtDur(extra)+"</td><td>"+fmtDur(ot)+"</td><td>"+fmtMoney(m.gross)+"</td><td>"+fmtMoney(m.net)+"</td></tr>";
     }).join("");
-    return '<div class="result"><p style="font-weight:800;margin-bottom:6px">未入走時間住 — 留多幾耐有幾多錢？</p>'+
+    return '<div class="result"><p style="font-weight:800;margin-bottom:4px">未入走時間住 — 留多幾耐有幾多錢？</p>'+
       "<table><thead><tr><th>留多</th><th>計 OT</th><th>毛額</th><th>扣強積金實收</th></tr></thead><tbody>"+rows+"</tbody></table></div>";
   }
 
@@ -597,6 +891,76 @@
       '</div>';
   }
 
+  /* ---------- rendering: pay period + double pay ---------- */
+  function selectedPeriod(){
+    var todayPeriod = periodForDate(todayStr());
+    if(!state.selectedPeriodEnd) state.selectedPeriodEnd = todayPeriod.end;
+    return periodForEnd(state.selectedPeriodEnd);
+  }
+  function renderPay(){
+    var period = selectedPeriod();
+    var today = todayStr();
+    var isCurrent = period.end === periodForDate(today).end;
+    var recs = recordsInPeriod(period);
+    var tot = totalsOf(recs);
+    var salary = Math.max(0, num("salary",24000));
+    var totalMpf = mpfEmployeeOn(salary + tot.gross);
+    var estTakeHome = salary + tot.gross - totalMpf;
+    var toCutoff = daysBetween(today, period.end);
+    var cutoffText;
+    if(toCutoff > 0) cutoffText = "仲有 <strong>"+toCutoff+" 日</strong>截數";
+    else if(toCutoff === 0) cutoffText = "<strong>今日截數</strong>";
+    else cutoffText = "已截數 "+(-toCutoff)+" 日";
+    var toPayday = daysBetween(today, period.payday);
+    var paydayText = toPayday > 0 ? "（仲有 "+toPayday+" 日）" : (toPayday===0 ? "（今日出糧）" : "（已出糧）");
+    $("paySummary").innerHTML =
+      '<div class="pay-range">'+(isCurrent?"今期":"呢期")+'：'+fmtDateZh(period.start,true)+' – '+fmtDateZh(period.end,true)+' 截數</div>'+
+      '<div class="pay-meta">'+cutoffText+' · 預計 '+fmtDateZh(period.payday,true)+' 出糧'+(specialPaydayFor(period.end)?'（特別出糧日）':'')+' '+paydayText+'</div>'+
+      '<div class="result">'+
+      '<div class="kv"><span class="k">呢期紀錄</span><span class="v">'+tot.days+' 日</span></div>'+
+      '<div class="kv"><span class="k">呢期 OT 總時數</span><span class="v">'+fmtDur(tot.otMins)+'（'+(tot.otMins/60)+' 小時）</span></div>'+
+      '<div class="kv"><span class="k">OT 毛額</span><span class="v">'+fmtMoney(tot.gross)+'</span></div>'+
+      '<div class="kv"><span class="k">OT 扣僱員強積金</span><span class="v">− '+fmtMoney(tot.mpf)+'</span></div>'+
+      '<div class="kv"><span class="k">OT 實收</span><span class="v">'+fmtMoney(tot.net)+'</span></div>'+
+      (tot.owed>0 ? '<div class="kv"><span class="k">呢期總欠鐘</span><span class="v">'+fmtDur(tot.owed)+'</span></div>' : '')+
+      '<div class="kv"><span class="k">月薪</span><span class="v">'+fmtMoney(salary)+'</span></div>'+
+      '<div class="kv total"><span class="k">預計出糧約（月薪＋OT 毛額−強積金 '+fmtMoney(totalMpf)+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
+      '</div>'+
+      '<p class="sub" style="margin:6px 0 0">平時每月 '+Math.round(num("normalCutoffDay",18))+' 號截數、截數後下個月 '+Math.round(num("paydayDay",7))+' 號出糧；截數日之後嘅紀錄自動入下一期。日期唔啱撳下面「改糧期日期設定」。</p>';
+
+    /* double pay */
+    var dDate = $("doublePayDate").value;
+    var dAmount = Math.max(0, num("doublePayAmount",24000));
+    var mode = $("doubleMpfMode").value;
+    var rate = Math.max(0, num("mpfRate",5))/100;
+    var dMpf, dNote;
+    if(mode==="none"){
+      dMpf = 0;
+      dNote = "假設：雙糧唔扣強積金（可喺下面設定改）。";
+    } else if(mode==="full"){
+      dMpf = dAmount*rate;
+      dNote = "假設：雙糧全額扣 "+num("mpfRate",5)+"% 強積金、無上限（可喺下面設定改）。";
+    } else {
+      dMpf = Math.max(0, mpfEmployeeOn(salary+dAmount) - mpfEmployeeOn(salary));
+      dNote = "假設：雙糧計入嗰個月有關入息，僱員強積金受每月上限 HK$30,000 封頂（嗰個月最多供 "+fmtMoney(MPF_INCOME_CAP*rate)+"，比平時多 "+fmtMoney(dMpf)+"）；可喺下面設定改計法。";
+    }
+    if(parseDateStr(dDate)){
+      var toDouble = daysBetween(today, dDate);
+      var doubleWhen = toDouble>0 ? "仲有 "+toDouble+" 日" : (toDouble===0 ? "今日" : "已過 "+(-toDouble)+" 日");
+      $("doublePayBox").innerHTML =
+        '<div class="double-box"><div class="big">年終雙糧 · '+fmtDateZh(dDate,true)+'（'+doubleWhen+'）</div>'+
+        '<div class="kv"><span class="k">月薪</span><span class="v">'+fmtMoney(salary)+'</span></div>'+
+        '<div class="kv"><span class="k">雙糧</span><span class="v">+ '+fmtMoney(dAmount)+'</span></div>'+
+        '<div class="kv"><span class="k">嗰個月合共（未扣強積金）</span><span class="v">'+fmtMoney(salary+dAmount)+'</span></div>'+
+        '<div class="kv"><span class="k">雙糧部分扣僱員強積金</span><span class="v">− '+fmtMoney(dMpf)+'</span></div>'+
+        '<div class="kv total"><span class="k">雙糧實收約</span><span class="v">'+fmtMoney(dAmount-dMpf)+'</span></div>'+
+        '<p class="sub" style="margin:4px 0 0">'+dNote+'</p></div>';
+    } else {
+      $("doublePayBox").innerHTML = "";
+    }
+  }
+
+  /* ---------- rendering: checklist ---------- */
   function renderChecklist(){
     var wrap = $("checklist");
     wrap.innerHTML = "";
@@ -617,11 +981,12 @@
         del.addEventListener("click", function(e){
           e.stopPropagation();
           state.checklist.splice(i,1);
+          saveStore();
           renderChecklist();
         });
         row.appendChild(del);
       }
-      function toggle(){ item.done = !item.done; renderChecklist(); }
+      function toggle(){ item.done = !item.done; saveStore(); renderChecklist(); }
       row.addEventListener("click", toggle);
       row.addEventListener("keydown", function(e){
         if(e.key===" "||e.key==="Enter"){ e.preventDefault(); toggle(); }
@@ -636,60 +1001,116 @@
     $("allDone").className = "all-done"+(total>0 && done===total ? " show":"");
   }
 
-  function monthKey(dateStr){ return dateStr.slice(0,7); }
-  function renderRecords(){
-    var c = current();
-    var mk = monthKey(c.date);
-    var monthRecords = state.records.filter(function(r){ return monthKey(r.date)===mk; });
-    var totOT = monthRecords.reduce(function(s,r){return s+r.otMins;},0);
-    var totGross = monthRecords.reduce(function(s,r){return s+r.gross;},0);
-    var totMpf = monthRecords.reduce(function(s,r){return s+r.mpfEmployee;},0);
-    var totNet = monthRecords.reduce(function(s,r){return s+r.net;},0);
-    var totOwed = monthRecords.reduce(function(s,r){return s+r.owedMins;},0);
-    var parts = mk.split("-");
-    $("monthSummary").innerHTML =
-      '<div class="big" style="font-size:1.2rem;font-weight:900">'+parts[0]+" 年 "+parseInt(parts[1],10)+' 月月結</div>'+
-      '<div class="kv"><span class="k">紀錄日數</span><span class="v">'+monthRecords.length+' 日</span></div>'+
-      '<div class="kv"><span class="k">總 OT</span><span class="v">'+fmtDur(totOT)+'（'+(totOT/60)+' 小時）</span></div>'+
-      '<div class="kv"><span class="k">OT 毛額</span><span class="v">'+fmtMoney(totGross)+'</span></div>'+
-      '<div class="kv"><span class="k">扣僱員強積金</span><span class="v">− '+fmtMoney(totMpf)+'</span></div>'+
-      '<div class="kv total"><span class="k">OT 實收</span><span class="v">'+fmtMoney(totNet)+'</span></div>'+
-      '<div class="kv"><span class="k">總欠鐘</span><span class="v">'+fmtDur(totOwed)+'</span></div>';
-
-    var list = $("recordList");
-    if(state.records.length===0){
-      list.innerHTML = '<div class="empty">未有紀錄。入好今日返工同走時間，撳「加入紀錄」。</div>';
-      return;
-    }
-    list.innerHTML = "";
-    state.records.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).forEach(function(r){
-      var div = document.createElement("div");
-      div.className = "record";
-      var otText = r.otMins>0 ? "OT "+fmtDur(r.otMins)+" · 實收 "+fmtMoney(r.net) : "冇 OT";
-      var specialText = r.specialLabel ? " · "+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd) : "";
-      var owedText = r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
-      div.innerHTML =
-        '<div class="record-head"><span class="date">'+r.date+'</span>'+
-        '<button type="button" class="del-btn">刪除</button></div>'+
-        '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+fmtTime(r.actual)+' 走'+specialText+'<br>'+otText+owedText+'</div>';
-      div.querySelector(".del-btn").addEventListener("click", function(){
-        state.records = state.records.filter(function(x){ return x!==r; });
-        setRecordStatus("已刪除 "+r.date+" 嘅紀錄。", false);
-        renderRecords();
-      });
-      list.appendChild(div);
-    });
-  }
-
+  /* ---------- rendering: record form preview + grouped list ---------- */
   function setRecordStatus(msg, isErr){
     var el = $("recordStatus");
     el.textContent = msg;
     el.className = "status"+(isErr?" err":"");
   }
+  function recordFormCalc(){
+    var arrival = parseTime($("recArrival").value);
+    var actual = parseTime($("recLeave").value);
+    var key = $("recSpecial").value;
+    var lateAdds = $("recLateAdds").value !== "no";
+    return {arrival:arrival, actual:actual, key:key, lateAdds:lateAdds,
+      calc:(arrival===null||actual===null) ? null : calcRecord(arrival, actual, key, $("recCustomTime").value, lateAdds)};
+  }
+  function renderRecordPreview(){
+    var key = $("recSpecial").value;
+    $("recCustomWrap").hidden = key!=="custom";
+    $("recLateAddsWrap").hidden = key==="none";
+    var f = recordFormCalc();
+    var date = $("recDate").value;
+    if(!parseDateStr(date) || !f.calc){
+      $("recPreview").innerHTML = "入日期、返工同實際走時間，呢度會即刻計應走時間、OT 同實收，先加入紀錄。";
+      return;
+    }
+    var r = f.calc;
+    var period = periodForDate(date);
+    var otText = r.otMins>0
+      ? "OT <strong>"+fmtDur(r.otMins)+"</strong> · 毛額 "+fmtMoney(r.gross)+" · 扣強積金 "+fmtMoney(r.mpfEmployee)+" · 實收 <strong>"+fmtMoney(r.net)+"</strong>"
+      : "冇 OT"+(r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "");
+    $("recPreview").innerHTML =
+      fmtDateZh(date,true)+"："+fmtTime(r.arrival)+" 返 → 應走 <strong>"+fmtTime(r.due)+"</strong> → 實際 "+fmtTime(r.actual)+" 走"+
+      (r.specialLabel ? "（"+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd)+"）" : "")+"<br>"+otText+
+      "<br>入糧期："+fmtDateShort(period.start)+" – "+fmtDateShort(period.end)+" 截數，"+fmtDateZh(period.payday,true)+" 出糧";
+  }
+
+  function renderRecords(){
+    renderRecordPreview();
+    var list = $("recordList");
+    if(state.records.length===0){
+      list.innerHTML = '<div class="empty">未有紀錄。上面揀返之前日子，入返工同走時間就可以補入。</div>';
+      return;
+    }
+    var groups = {}; // period end -> {period, recs}
+    state.records.forEach(function(r){
+      var p = periodForDate(r.date);
+      if(!groups[p.end]) groups[p.end] = {period:p, recs:[]};
+      groups[p.end].recs.push(r);
+    });
+    var ends = Object.keys(groups).sort().reverse();
+    list.innerHTML = "";
+    ends.forEach(function(end){
+      var g = groups[end];
+      var tot = totalsOf(g.recs);
+      var groupDiv = document.createElement("div");
+      groupDiv.className = "period-group";
+      var head = document.createElement("div");
+      head.className = "period-group-head";
+      head.innerHTML = "糧期 "+fmtDateZh(g.period.start,true)+" – "+fmtDateZh(g.period.end,true)+" 截數"+
+        ' <span class="sub">· '+fmtDateZh(g.period.payday,true)+' 出糧 · '+tot.days+' 日 · OT '+fmtDur(tot.otMins)+' · 實收 '+fmtMoney(tot.net)+'</span>';
+      groupDiv.appendChild(head);
+      g.recs.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).forEach(function(r){
+        var div = document.createElement("div");
+        div.className = "record";
+        var otText = r.otMins>0 ? "OT "+fmtDur(r.otMins)+" · 毛額 "+fmtMoney(r.gross)+" · 實收 "+fmtMoney(r.net) : "冇 OT";
+        var specialText = r.specialLabel ? " · "+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd) : "";
+        var owedText = r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
+        div.innerHTML =
+          '<div class="record-head"><span class="date">'+r.date+'</span>'+
+          '<span class="record-btns"><button type="button" class="mini-btn edit-btn">編輯</button>'+
+          '<button type="button" class="mini-btn danger del-btn">刪除</button></span></div>'+
+          '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+fmtTime(r.actual)+' 走'+specialText+'<br>'+otText+owedText+'</div>';
+        div.querySelector(".del-btn").addEventListener("click", function(){
+          state.records = state.records.filter(function(x){ return x!==r; });
+          if(state.editingDate===r.date) cancelEdit();
+          saveStore();
+          setRecordStatus("已刪除 "+r.date+" 嘅紀錄。", false);
+          renderAll();
+        });
+        div.querySelector(".edit-btn").addEventListener("click", function(){ startEdit(r); });
+        groupDiv.appendChild(div);
+      });
+      list.appendChild(groupDiv);
+    });
+  }
+
+  function startEdit(r){
+    state.editingDate = r.date;
+    $("recDate").value = r.date;
+    $("recArrival").value = fmtTime(r.arrival);
+    $("recLeave").value = fmtTime(r.actual);
+    var key = r.specialKey || LABEL_TO_SPECIAL[r.specialLabel] || (r.specialLabel ? "custom" : "none");
+    $("recSpecial").value = key;
+    if(key==="custom") $("recCustomTime").value = fmtTime(r.baseEnd);
+    $("recLateAdds").value = r.lateAdds===false ? "no" : "yes";
+    $("addRecord").textContent = "保存修改";
+    $("cancelEdit").hidden = false;
+    renderRecordPreview();
+    setRecordStatus("編輯緊 "+r.date+" 嘅紀錄，改完撳「保存修改」。", false);
+    $("recordsCard").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function cancelEdit(){
+    state.editingDate = null;
+    $("addRecord").textContent = "加入紀錄";
+    $("cancelEdit").hidden = true;
+  }
 
   function renderAll(){
     var c = current();
     renderHero(c);
+    renderPay();
     renderMakeup(c);
     renderOT(c);
     renderRecords();
@@ -734,7 +1155,6 @@
       cdValue.textContent = fmtDur(over);
       barSub.textContent = ot>0 ? "已計 OT "+fmtDur(ot) : "留多 "+fmtDur(OT_THRESHOLD-over)+" 先計 OT";
     }
-    // reminders: 15 min before + at due time (page must stay open)
     [["before15", c.due-15, "仲有 15 分鐘就到應走時間（"+fmtTime(c.due)+"），準備收工，記得睇清單！"],
      ["due", c.due, "到應走時間啦（"+fmtTime(c.due)+"）！走之前逐樣剔收工清單。"]].forEach(function(r){
       var key = c.date+"|"+c.due+"|"+r[0];
@@ -745,12 +1165,48 @@
     });
   }
 
+  /* ---------- CSV export / import ---------- */
+  function csvEscape(v){
+    v = String(v===undefined||v===null ? "" : v);
+    return /[",\r\n]/.test(v) ? '"'+v.replace(/"/g,'""')+'"' : v;
+  }
+  function parseCSV(text){
+    var rows = [], row = [], field = "", inQuotes = false;
+    text = text.replace(/^\ufeff/, "");
+    for(var i=0;i<text.length;i++){
+      var ch = text[i];
+      if(inQuotes){
+        if(ch==='"'){
+          if(text[i+1]==='"'){ field += '"'; i++; }
+          else inQuotes = false;
+        } else field += ch;
+      } else if(ch==='"'){ inQuotes = true; }
+      else if(ch===","){ row.push(field); field=""; }
+      else if(ch==="\n" || ch==="\r"){
+        if(ch==="\r" && text[i+1]==="\n") i++;
+        row.push(field); field="";
+        if(row.length>1 || row[0]!=="") rows.push(row);
+        row = [];
+      } else field += ch;
+    }
+    row.push(field);
+    if(row.length>1 || row[0]!=="") rows.push(row);
+    return rows;
+  }
+
   /* ---------- events ---------- */
-  ["workDate","arrival","actualLeave","hourly","salary","mpfRate","minMakeup","makeupStep","tomorrowArrival","customSpecial"]
-    .forEach(function(id){
-      $(id).addEventListener("input", renderAll);
-      $(id).addEventListener("change", renderAll);
-    });
+  ["workDate","arrival","actualLeave","customSpecial"].forEach(function(id){
+    $(id).addEventListener("input", renderAll);
+    $(id).addEventListener("change", renderAll);
+  });
+  SETTING_IDS.forEach(function(id){
+    $(id).addEventListener("input", function(){ saveStore(); renderAll(); });
+    $(id).addEventListener("change", function(){ saveStore(); renderAll(); });
+  });
+  ["recDate","recArrival","recLeave","recSpecial","recCustomTime","recLateAdds"].forEach(function(id){
+    $(id).addEventListener("input", renderRecordPreview);
+    $(id).addEventListener("change", renderRecordPreview);
+  });
 
   function setNow(inputId){
     var now = new Date();
@@ -792,6 +1248,27 @@
   $("modeToday").addEventListener("click", function(){ setMode("today"); });
   $("modeTomorrow").addEventListener("click", function(){ setMode("tomorrow"); });
 
+  /* pay period navigation */
+  function movePeriod(dir){
+    var cutoffs = cutoffDates();
+    var cur = selectedPeriod().end;
+    var idx = cutoffs.indexOf(cur);
+    if(idx<0){
+      // selected end no longer a cutoff after settings change: snap to nearest
+      idx = cutoffs.findIndex(function(d){ return d>=cur; });
+      if(idx<0) idx = cutoffs.length-1;
+    }
+    var next = Math.min(cutoffs.length-1, Math.max(0, idx+dir));
+    state.selectedPeriodEnd = cutoffs[next];
+    renderPay();
+  }
+  $("periodPrev").addEventListener("click", function(){ movePeriod(-1); });
+  $("periodNext").addEventListener("click", function(){ movePeriod(1); });
+  $("periodCurrent").addEventListener("click", function(){
+    state.selectedPeriodEnd = periodForDate(todayStr()).end;
+    renderPay();
+  });
+
   $("addCheckItem").addEventListener("click", addCheckItem);
   $("newCheckItem").addEventListener("keydown", function(e){ if(e.key==="Enter") addCheckItem(); });
   function addCheckItem(){
@@ -799,73 +1276,154 @@
     if(!v) return;
     state.checklist.push({text:v, done:false, custom:true});
     $("newCheckItem").value = "";
+    saveStore();
     renderChecklist();
   }
   $("resetChecklist").addEventListener("click", function(){
     state.checklist.forEach(function(i){ i.done=false; });
+    saveStore();
     renderChecklist();
   });
 
+  $("fillFromToday").addEventListener("click", function(){
+    cancelEdit();
+    $("recDate").value = $("workDate").value || todayStr();
+    $("recArrival").value = $("arrival").value;
+    $("recLeave").value = $("actualLeave").value;
+    $("recSpecial").value = state.special;
+    $("recCustomTime").value = $("customSpecial").value;
+    $("recLateAdds").value = state.lateAdds ? "yes" : "no";
+    renderRecordPreview();
+    setRecordStatus("已用上面時間填入，檢查好撳「加入紀錄」。", false);
+  });
+  $("cancelEdit").addEventListener("click", function(){
+    cancelEdit();
+    setRecordStatus("已取消修改。", false);
+  });
+
   $("addRecord").addEventListener("click", function(){
-    var c = current();
-    if(c.arrival===null){ setRecordStatus("入咗返工時間先啦。", true); $("arrival").focus(); return; }
-    if(c.actual===null){ setRecordStatus("入咗實際走時間先加入到紀錄。", true); $("actualLeave").focus(); return; }
-    var extra = c.actual - c.due;
-    var ot = calcOT(extra);
-    var m = otMoney(ot);
+    var date = $("recDate").value;
+    if(!parseDateStr(date)){ setRecordStatus("揀咗日期先啦（可以揀之前日子）。", true); $("recDate").focus(); return; }
+    var f = recordFormCalc();
+    if(f.arrival===null){ setRecordStatus("入咗返工時間先啦。", true); $("recArrival").focus(); return; }
+    if(f.actual===null){ setRecordStatus("入咗實際走時間先加入到紀錄。", true); $("recLeave").focus(); return; }
+    var r = f.calc;
     var rec = {
-      date:c.date, arrival:c.arrival, due:c.due, actual:c.actual,
-      baseEnd:c.baseEnd, specialLabel:(c.isSpecial?c.specialLabel:""),
-      otMins:ot, gross:m.gross, mpfEmployee:m.mpfEmployee, mpfEmployer:m.mpfEmployer,
-      net:m.net, owedMins:Math.max(0,-extra)
+      date:date, arrival:r.arrival, due:r.due, actual:r.actual,
+      baseEnd:r.baseEnd, specialLabel:r.specialLabel, specialKey:r.specialKey, lateAdds:r.lateAdds,
+      otMins:r.otMins, gross:r.gross, mpfEmployee:r.mpfEmployee, mpfEmployer:r.mpfEmployer,
+      net:r.net, owedMins:r.owedMins
     };
-    var existing = state.records.findIndex(function(r){ return r.date===rec.date; });
-    if(existing>=0){
-      state.records[existing] = rec;
-      setRecordStatus("已更新 "+rec.date+" 嘅紀錄（同一日只留一筆）。", false);
-    } else {
-      state.records.push(rec);
-      setRecordStatus("已加入 "+rec.date+" 嘅紀錄。記得匯出 CSV 保存。", false);
+    var wasEditing = state.editingDate;
+    if(wasEditing && wasEditing!==date){
+      state.records = state.records.filter(function(x){ return x.date!==wasEditing; });
     }
-    renderRecords();
+    var existing = state.records.findIndex(function(x){ return x.date===date; });
+    if(existing>=0) state.records[existing] = rec;
+    else state.records.push(rec);
+    cancelEdit();
+    saveStore();
+    var period = periodForDate(date);
+    setRecordStatus((wasEditing ? "已保存修改 " : (existing>=0 ? "已更新 " : "已加入 ")) + date +
+      " 嘅紀錄，入糧期 "+fmtDateShort(period.start)+"–"+fmtDateShort(period.end)+"，存咗喺呢部機。", false);
+    renderAll();
   });
 
   $("exportCsv").addEventListener("click", function(){
     if(state.records.length===0){ setRecordStatus("未有紀錄可以匯出。", true); return; }
-    var lines = ["日期,返工時間,應走時間,實際走時間,OT分鐘,OT小時,OT毛額(HK$),僱員強積金(HK$),僱主強積金(HK$),OT實收(HK$),欠鐘分鐘,特別放工"];
+    var lines = ["日期,返工時間,應走時間,實際走時間,OT分鐘,OT小時,OT毛額(HK$),僱員強積金(HK$),僱主強積金(HK$),OT實收(HK$),欠鐘分鐘,特別放工,糧期截數日,預計出糧日"];
     state.records.slice().sort(function(a,b){ return a.date.localeCompare(b.date); }).forEach(function(r){
+      var p = periodForDate(r.date);
       lines.push([r.date,fmtTime(r.arrival),fmtTime(r.due),fmtTime(r.actual),r.otMins,(r.otMins/60),
-        r.gross.toFixed(2),r.mpfEmployee.toFixed(2),r.mpfEmployer.toFixed(2),r.net.toFixed(2),r.owedMins,
-        (r.specialLabel?r.specialLabel+" "+fmtTime(r.baseEnd):"")].join(","));
+        Number(r.gross).toFixed(2),Number(r.mpfEmployee).toFixed(2),Number(r.mpfEmployer).toFixed(2),
+        Number(r.net).toFixed(2),r.owedMins,
+        (r.specialLabel?r.specialLabel+" "+fmtTime(r.baseEnd):""),p.end,p.payday].map(csvEscape).join(","));
     });
     var blob = new Blob(["\ufeff"+lines.join("\r\n")], {type:"text/csv;charset=utf-8"});
+    var url = URL.createObjectURL(blob);
     var a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = "收工紀錄.csv";
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(a.href); }, 1000);
-    setRecordStatus("已匯出 CSV。", false);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    setRecordStatus("已匯出 CSV（"+state.records.length+" 日紀錄）。", false);
+  });
+
+  $("importCsvFile").addEventListener("change", function(){
+    var file = this.files && this.files[0];
+    this.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var rows = parseCSV(String(reader.result||""));
+        if(rows.length<2){ setRecordStatus("CSV 入面冇紀錄，匯入唔到。", true); return; }
+        var imported = 0, skipped = 0;
+        rows.slice(1).forEach(function(cols){
+          var date = (cols[0]||"").trim();
+          var arrival = parseTime((cols[1]||"").trim());
+          var due = parseTime((cols[2]||"").trim());
+          var actual = parseTime((cols[3]||"").trim());
+          if(!parseDateStr(date) || arrival===null || actual===null){ skipped++; return; }
+          var specialText = (cols[11]||"").trim();
+          var specialLabel = "", baseEnd = OFFICIAL_END, specialKey = "none";
+          if(specialText){
+            var m = specialText.match(/^(.*?)\s*(\d{1,2}:\d{2})$/);
+            if(m){ specialLabel = m[1].trim(); baseEnd = parseTime(m[2]); }
+            else specialLabel = specialText;
+            specialKey = LABEL_TO_SPECIAL[specialLabel] || "custom";
+            if(specialLabel==="自訂特別放工") specialKey = "custom";
+          }
+          var late = Math.max(0, arrival-OFFICIAL_START);
+          var lateAdds = due===null ? true : (due === baseEnd+late);
+          if(due===null) due = dueFor(arrival, baseEnd, lateAdds);
+          function colNum(i, fallback){
+            var v = parseFloat(cols[i]);
+            return isNaN(v) ? fallback : v;
+          }
+          var extra = actual-due;
+          var otMins = colNum(4, calcOT(extra));
+          var m = otMoney(otMins);
+          var rec = {
+            date:date, arrival:arrival, due:due, actual:actual, baseEnd:baseEnd,
+            specialLabel:specialLabel, specialKey:specialKey, lateAdds:lateAdds,
+            otMins:otMins, gross:colNum(6,m.gross), mpfEmployee:colNum(7,m.mpfEmployee),
+            mpfEmployer:colNum(8,m.mpfEmployer), net:colNum(9,m.net),
+            owedMins:colNum(10, Math.max(0,-extra))
+          };
+          var existing = state.records.findIndex(function(x){ return x.date===date; });
+          if(existing>=0) state.records[existing] = rec;
+          else state.records.push(rec);
+          imported++;
+        });
+        saveStore();
+        setRecordStatus("匯入完成："+imported+" 日紀錄（同一日會覆蓋舊嗰筆）"+(skipped?"，跳過 "+skipped+" 行唔啱格式":"")+"。", imported===0);
+        renderAll();
+      }catch(e){
+        setRecordStatus("讀唔到呢個 CSV，檢查吓係咪之前匯出嗰個檔案。", true);
+      }
+    };
+    reader.onerror = function(){ setRecordStatus("讀唔到檔案，再試吓。", true); };
+    reader.readAsText(file);
   });
 
   $("copySummary").addEventListener("click", function(){
-    var c = current();
-    var mk = monthKey(c.date);
-    var monthRecords = state.records.filter(function(r){ return monthKey(r.date)===mk; });
-    if(monthRecords.length===0){ setRecordStatus("呢個月未有紀錄可以複製。", true); return; }
-    var totOT = monthRecords.reduce(function(s,r){return s+r.otMins;},0);
-    var totGross = monthRecords.reduce(function(s,r){return s+r.gross;},0);
-    var totMpf = monthRecords.reduce(function(s,r){return s+r.mpfEmployee;},0);
-    var totNet = monthRecords.reduce(function(s,r){return s+r.net;},0);
-    var parts = mk.split("-");
-    var text = parts[0]+"年"+parseInt(parts[1],10)+"月 OT 月結\n"+
-      "紀錄日數："+monthRecords.length+" 日\n"+
-      "總 OT："+fmtDur(totOT)+"（"+(totOT/60)+" 小時）\n"+
-      "OT 毛額："+fmtMoney(totGross)+"\n"+
-      "扣僱員強積金："+fmtMoney(totMpf)+"\n"+
-      "OT 實收："+fmtMoney(totNet);
-    function done(){ setRecordStatus("月結已複製。", false); }
+    var period = selectedPeriod();
+    var recs = recordsInPeriod(period);
+    var tot = totalsOf(recs);
+    var salary = Math.max(0, num("salary",24000));
+    var totalMpf = mpfEmployeeOn(salary+tot.gross);
+    var text = "糧期 "+period.start+" – "+period.end+" 截數，"+period.payday+" 出糧\n"+
+      "紀錄日數："+tot.days+" 日\n"+
+      "總 OT："+fmtDur(tot.otMins)+"（"+(tot.otMins/60)+" 小時）\n"+
+      "OT 毛額："+fmtMoney(tot.gross)+"\n"+
+      "OT 扣僱員強積金："+fmtMoney(tot.mpf)+"\n"+
+      "OT 實收："+fmtMoney(tot.net)+"\n"+
+      "月薪："+fmtMoney(salary)+"\n"+
+      "預計出糧約："+fmtMoney(salary+tot.gross-totalMpf);
+    function done(){ setRecordStatus("呢期糧期總結已複製。", false); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
     } else { fallbackCopy(text); done(); }
@@ -912,7 +1470,10 @@
   $("barChecklist").addEventListener("click", goChecklist);
 
   /* ---------- init ---------- */
+  loadStore();
   $("workDate").value = todayStr();
+  $("recDate").value = todayStr();
+  state.selectedPeriodEnd = periodForDate(todayStr()).end;
   renderChecklist();
   renderAll();
   notifyStatusText();
