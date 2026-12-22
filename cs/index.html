@@ -625,10 +625,10 @@ var REGIONS = [
 {id:"pickup", name:"門市自取", en:"Store Pickup", fee:0}
 ];
 var PRODUCTS = [
-{id:"tartStd", name:"標準手工撻（6.5cm）", en:"Standard Artisanal Tartlets (6.5cm)", unit:"件", unitEn:"pcs", desc:"單件 HK$32 · 12件禮盒 HK$380（先拆禮盒計）", kind:"tart", boxPrice:380, singlePrice:32},
-{id:"tartMini", name:"迷你手工撻（4.5cm）", en:"Mini Artisanal Tartlets (4.5cm)", unit:"件", unitEn:"pcs", desc:"單件 HK$22 · 12件禮盒 HK$260（先拆禮盒計）", kind:"tart", boxPrice:260, singlePrice:22},
-{id:"cookiePremium", name:"特選流心曲奇", en:"Deluxe Filled Cookies", unit:"件", unitEn:"pcs", desc:"每件 HK$30，獨立包裝", kind:"cookie", singlePrice:30},
-{id:"cookieClassic", name:"經典軟心曲奇", en:"Classic Soft Cookies", unit:"件", unitEn:"pcs", desc:"每件 HK$25，獨立包裝", kind:"cookie", singlePrice:25},
+{id:"tartStd", name:"標準手工撻（6.5cm）", en:"Standard Artisanal Tartlet (6.5cm)", unit:"件", unitEn:"pcs", desc:"單件 HK$32 · 12件禮盒 HK$380（先拆禮盒計）", kind:"tart", boxPrice:380, singlePrice:32},
+{id:"tartMini", name:"迷你手工撻（4.5cm）", en:"Mini Artisanal Tartlet (4.5cm)", unit:"件", unitEn:"pcs", desc:"單件 HK$22 · 12件禮盒 HK$260（先拆禮盒計）", kind:"tart", boxPrice:260, singlePrice:22},
+{id:"cookiePremium", name:"特選流心曲奇", en:"Deluxe NYC Cookies", unit:"件", unitEn:"pcs", desc:"每件 HK$30，獨立包裝", kind:"cookie", singlePrice:30},
+{id:"cookieClassic", name:"經典軟心曲奇", en:"Classic NYC Cookies", unit:"件", unitEn:"pcs", desc:"每件 HK$25，獨立包裝", kind:"cookie", singlePrice:25},
 {id:"cookiePremiumBox", name:"特選紐約流心曲奇禮盒", en:"Deluxe NYC Cookies Set (6PCS)", unit:"盒", unitEn:"box(es)", desc:"每盒 HK$180", kind:"cookieBox", singlePrice:180, piecesPerBox:6},
 {id:"cookieClassicBox", name:"經典紐約軟心曲奇禮盒", en:"Classic NYC Cookies Set (6PCS)", unit:"盒", unitEn:"box(es)", desc:"每盒 HK$150", kind:"cookieBox", singlePrice:150, piecesPerBox:6}
 ];
@@ -792,7 +792,7 @@ else ownStickerFee=50;
 addonTotal+=ownStickerFee;
 addonLines.push({name:"自備貼紙代貼（一次性）", nameEn:"Sticker application for your own stickers (one-time)", qty:1, unit:"次", unitEn:"time(s)", amount:ownStickerFee,
 detail:ownStickerWaived?"手工撻滿600件，免代貼費":"一次性收費，不限張數",
-detailEn:ownStickerWaived?"waived as your order includes 600 or more handmade tartlets":"one-time fee, regardless of quantity"});
+detailEn:ownStickerWaived?"waived as your order includes 600 or more Artisanal Tartlets":"one-time fee, regardless of quantity"});
 }
 
 var freeBase=discountedTotal+addonTotal;
@@ -1164,9 +1164,9 @@ bodyEn:`2026 CHRISTMAS 🎄 Christmas Custom Gift Box — flavours and quantitie
 • Palmiers x 6
 • Snowball Cookies x 10
 • Almond Tuiles x 6
-• Danish Cookies x 6
+• Danish Butter Cookies x 6
 • Chocolate Black Tea & Orange Cookies x 9
-• Gingerbread Man and other cookies x 7
+• Festive Gingerbread Cookies and other cookies x 7
 • Dark Chocolate Crunch x 8
 • Christmas Meringues x 6
 
@@ -1184,7 +1184,7 @@ body:`🥧 手工撻及曲奇分盒／額外吉盒收費
 如客人需要額外吉盒，將按每個盒收費 $2。請於下單時加購相關項目，並在訂單備註清楚列明禮盒款式：
 • 額外五個1件盒
 • 額外一個6件盒`,
-bodyEn:`🥧 Splitting into smaller boxes / extra empty boxes for handmade tartlets and cookies
+bodyEn:`🥧 Splitting into smaller boxes / extra empty boxes for Artisanal Tartlets and NYC Cookies
 
 Apart from the gift box of 12 pieces, you may also choose individual flavours and have them split into smaller boxes according to the total quantity (boxes of 1 / 2 / 3 / 4 / 6 / 12 pieces).
 
@@ -1213,7 +1213,7 @@ body:`❄️ 禮盒包括 12 款不同口味的手工撻，味道如下：
 • 檸檬蛋白霜
 
 詳情可參閱官網：https://www.patisseriejane.com/categories/artisanal-tartlet`,
-bodyEn:`❄️ The gift box includes 12 different flavours of handmade tartlets, as follows:
+bodyEn:`❄️ The gift box includes 12 different flavours of Artisanal Tartlets, as follows:
 
 • Pistachio Raspberry
 • Orange Chocolate
@@ -1244,12 +1244,12 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 如需報價或訂購，歡迎 WhatsApp 客服 95388021。`,
 bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
 
-Handmade tartlet prices and sizes:
-• Standard Artisanal Tartlets (6.5cm): $32 per piece｜Gift box of 12: $380
-• Mini Artisanal Tartlets (4.5cm): $22 per piece｜Gift box of 12: $260
+Artisanal Tartlet prices and sizes:
+• Standard Artisanal Tartlet (6.5cm): $32 per piece｜Gift box of 12: $380
+• Mini Artisanal Tartlet (4.5cm): $22 per piece｜Gift box of 12: $260
 
 The 12 flavours in the gift box cannot be changed; if you would like specific flavours, please choose the individually wrapped single pieces.
-Enjoy 5% off for 60 or more handmade tartlets, and 10% off for 120 or more.
+Enjoy 5% off for 60 or more Artisanal Tartlets, and 10% off for 120 or more.
 
 For details, please visit our website: https://www.patisseriejane.com/categories/artisanal-tartlet
 For a quotation or to place an order, please feel free to WhatsApp our customer service team at 95388021.`},
@@ -1289,7 +1289,7 @@ body:`https://www.patisseriejane.com/categories/celebration-cake-collection
 • 香檳玫瑰蛋糕
 • 彩虹蛋糕（粉紅 / 粉藍）`,
 bodyEn:`https://www.patisseriejane.com/categories/celebration-cake-collection
-Here are all the cake flavours available at Pâtisserie Jane:
+Here are all the Celebration Cake flavours available at Pâtisserie Jane:
 
 Signature & Limited Editions
 • Dubai Chocolate Cake
@@ -1320,10 +1320,10 @@ Classic & Romantic Collection
 • Red Velvet Cake
 • Black Forest Cake
 • Champagne Rose Cake
-• Rainbow Piñata Cake (Pink / Blue)`},
+• Rainbow Piñata Cake for Her / Rainbow Piñata Cake for Him`},
 {id:"cookies",cat:"產品",title:"曲奇款式、味道與禮盒",
 kw:["曲奇","cookie","cookies","流心","軟心","紐約曲奇","曲奇禮盒","曲奇幾錢","曲奇味道"],
-body:`Pâtisserie Jane 紐約曲奇系列 (New York Cookies)
+body:`Pâtisserie Jane 紐約曲奇系列 (NYC Cookies)
 我們店內的曲奇每件均為獨立包裝，非常適合送禮或作為散水餅。款式及價錢如下：
 
 1. 特選流心系列（每件 HK$30.00）
@@ -1347,28 +1347,28 @@ body:`Pâtisserie Jane 紐約曲奇系列 (New York Cookies)
 經典紐約軟心曲奇禮盒：HK$150.00
 
 （批量折扣：滿 60 件 95 折，滿 120 件 9 折。）`,
-bodyEn:`Pâtisserie Jane New York Cookies Collection
+bodyEn:`Pâtisserie Jane NYC Cookies
 Each of our cookies is individually wrapped, making them perfect for gifting or as farewell treats. The flavours and prices are as follows:
 
-1. Deluxe Filled Collection (HK$30.00 per piece)
+1. Deluxe NYC Cookies (HK$30.00 per piece)
 • Red Velvet & Cream Cheese Filling Cookies
 • S'more & Marshmallow Filling Cookies
-• Sesame & Cranberry Filling Cookies
+• Sesame, Cranberry & Sesame Filling Cookies
 • Earl Grey, Pistachio & Mochi Cookies
 • Peanut Butter & Caramel Filling Cookies
 • Chocolate & Hazelnut Filling Cookies
 
-2. Classic Soft Collection (HK$25.00 per piece)
+2. Classic NYC Cookies (HK$25.00 per piece)
 • Chocolate & Pecan Cookies
 • Oreo & Blueberry Cookies
-• Marble Matcha Cranberry Cookies
+• Marble Matcha & Cranberry Cookies
 • Oatmeal & Fig Cookies
 • Houjicha, Almond & Raisins Cookies
 • Sea Salt Chocolate Cookies
 
-🎁 Cookie Gift Boxes
-Deluxe NYC Cookies Set: HK$180.00
-Classic NYC Cookies Set: HK$150.00
+🎁 NYC Cookies Sets
+Deluxe NYC Cookies Set (6PCS): HK$180.00
+Classic NYC Cookies Set (6PCS): HK$150.00
 
 (Bulk discount: 5% off for 60 or more pieces, 10% off for 120 or more pieces.)`},
 {id:"cupcake",cat:"產品",title:"Cupcake 杯子蛋糕款式",
@@ -1430,14 +1430,14 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 如需訂購，可直接於官網 www.patisseriejane.com 訂購；如有查詢，歡迎 WhatsApp 客服 95388021。`,
 bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
 
-Cake sizes and recommended servings:
+Celebration Cake sizes and recommended servings:
 • 4": serves 2-3
 • 5": serves 4-6
 • 6": serves 7-9
 • 7": serves 10-12
 • 8": serves 13-18
 
-Two-tier cakes:
+2 Tier Cakes:
 • 4"+7": serves 15-18
 • 5"+8": serves 24-30
 • 6"+10": serves 40-45
@@ -1467,7 +1467,7 @@ body:`感謝您選擇本店訂購蛋糕。為了確保出品品質，若您參�
 3. 若需大量手工裝飾、立體雕塑、曲面處理或加急，將另行報價。
 
 所有改動與費用會在確認訂單前與您確認並列於訂單明細；如製作開始後更改，可能需追加費用。如有任何疑問，歡迎於下單前向客服查詢，感謝您的配合與支持。`,
-bodyEn:`Thank you for choosing our cakes. To ensure the quality of our products, if you would like to modify one of the standard designs on our website, please note the following charges:
+bodyEn:`Thank you for choosing our Celebration Cakes. To ensure the quality of our products, if you would like to modify one of the standard designs on our website, please note the following charges:
 
 1. Colour change or minor design adjustment (basic changes): an additional $50 per change.
 2. Choosing the flavour of design A with the appearance of design B: the price is based on the chosen flavour, plus a $50 appearance adjustment fee.
@@ -1560,8 +1560,8 @@ https://www.patisseriejane.com/products/handwritten-fondant-plaque
 We provide a complimentary message card; please state your message in the order remarks.
 
 Packaging and accessories:
-• Cakes come with candles, a knife, a cooler bag and an ice pack (for both delivery and pickup).
-• Handmade tartlets and other desserts do not come with candles, a knife, a cooler bag or an ice pack. If you would like a cooler bag and ice pack, they can be purchased at our store for $30.`},
+• Celebration Cakes come with candles, a knife, a cooler bag and an ice pack (for both delivery and pickup).
+• Artisanal Tartlets and other desserts do not come with candles, a knife, a cooler bag or an ice pack. If you would like a cooler bag and ice pack, they can be purchased at our store for $30.`},
 {id:"order",cat:"訂購送貨",title:"下單指引",
 kw:["點下單","如何下單","點訂","訂購方法","落單","order","網站訂","結帳","checkout"],
 body:`閣下可直接於網站 www.patisseriejane.com 訂購，購物車頁面 (cart) 選擇送貨及付款方式後，點擊「前往結帳」在結帳頁面 (checkout) 可以選擇自取／送貨的日期、時間及地址，以及輸入訂單備註／手寫糖皮牌信息。😉
@@ -1585,9 +1585,9 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 If you wish to order desserts for the day after tomorrow, please complete your order and payment on our official website by 23:59 today. If the ordering process is not completed by this deadline, our studio may be unable to accept the order or guarantee availability. We appreciate your understanding.`,
 bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
 
-Rush orders for handmade tartlets: same-day / next-day rush orders are available. Please select the nearest date on our website and state the correct date in the order remarks. After placing your order, please provide your order number; the change is only confirmed once our customer service team replies that the details have been updated.
+Rush orders for Artisanal Tartlets: same-day / next-day rush orders are available. Please select the nearest date on our website and state the correct date in the order remarks. After placing your order, please provide your order number; the change is only confirmed once our customer service team replies that the details have been updated.
 
-Rush orders for cakes: same-day orders are limited to the flavours available in store that day. We generally recommend ordering 3-4 days in advance.
+Rush orders for Celebration Cakes: same-day orders are limited to the flavours available in store that day. We generally recommend ordering 3-4 days in advance.
 
 Rush orders for other desserts: please WhatsApp our customer service team (95388021) to discuss.
 
@@ -1630,7 +1630,7 @@ Severe weather arrangements:
 For any enquiries, please feel free to WhatsApp our customer service team at 95388021.`},
 {id:"boxsize",cat:"包裝保存",title:"盒子尺寸（手工撻盒／蛋糕盒）",
 kw:["盒尺寸","盒子尺寸","box size","幾大個盒","盒幾大","35x29","蛋糕盒","撻盒"],
-body:`手工撻盒 🥧 Box size of tartlets
+body:`手工撻盒 🥧 Artisanal Tartlet Box Size
 12件：35x29x7cm
 6件：20x29x7cm
 
@@ -1644,7 +1644,7 @@ body:`手工撻盒 🥧 Box size of tartlets
 5吋+8吋：25.5x25.5x35cm
 
 如需查詢其他盒子尺寸，歡迎 WhatsApp 客服 95388021，我們樂意為您確認。`,
-bodyEn:`Box size of tartlets 🥧
+bodyEn:`Artisanal Tartlet Box Size 🥧
 12 pieces: 35x29x7cm
 6 pieces: 20x29x7cm
 
@@ -1666,25 +1666,25 @@ body:`本店 Thank You 貼紙每張 $2。如需客製化貼紙，我們可代為
 
 Our "Thank You" stickers are $2 each. If you require custom stickers, we can print and apply them for you at $5 per sticker.
 
-If you provide your own stickers, we offer a sticker application service for a one-time fee of $50 (regardless of quantity). If you purchase and request application for 600 or more handmade tarts in a single order, the application service fee will be waived.`,
+If you provide your own stickers, we offer a sticker application service for a one-time fee of $50 (regardless of quantity). If you purchase and request application for 600 or more Artisanal Tartlets in a single order, the application service fee will be waived.`,
 bodyEn:`Our "Thank You" stickers are $2 each. If you require customised stickers, we can print and apply them for you at $5 per sticker.
 
-If you provide your own stickers, we also offer a sticker application service for a one-time fee of $50 (regardless of quantity). If you purchase and request application for 600 or more handmade tartlets in a single order, the application service fee will be waived.`},
+If you provide your own stickers, we also offer a sticker application service for a one-time fee of $50 (regardless of quantity). If you purchase and request application for 600 or more Artisanal Tartlets in a single order, the application service fee will be waived.`},
 {id:"storage",cat:"包裝保存",title:"保存方法（手工撻／蛋糕／曲奇／甜品塔）",
 kw:["保存","儲存","放幾耐","雪櫃","冷藏","室溫","解凍","過夜","storage","keep","甜品塔保存"],
 body:`🥧 Artisanal Tartlets 手工撻
 無需解凍即可食用。建議取貨後盡快放入雪櫃冷藏（0-4°C）。室溫可存放最長 2 小時，冷藏可保存最多 2 天。
 Ready to eat — no thawing required. Please refrigerate promptly after pickup (0–4°C). Keep at room temperature for up to 2 hours, or store in the refrigerator for up to 2 days.
 
-🎂 Cakes 蛋糕
+🎂 Celebration Cake 蛋糕
 建議即日食用。如未能即時食用，請盡快冷藏（0-4°C），可保存最多 2 天。
 Best consumed on the same day. If not eaten immediately, refrigerate promptly (0–4°C) and consume within 2 days.
 
-🍪 New York Cookies 紐約曲奇
-• Soft Cookies 軟心曲奇
+🍪 NYC Cookies 紐約曲奇
+• Classic NYC Cookies 經典軟心曲奇
 室溫可存放最長 5 日，冷藏可保存最多 7 日。
 Store at room temperature for up to 5 days, or refrigerate for up to 7 days.
-• Filled Cookies 流心曲奇
+• Deluxe NYC Cookies 特選流心曲奇
 室溫可存放最長 3 日，冷藏可保存最多 7 日。
 Store at room temperature for up to 3 days, or refrigerate for up to 7 days.
 
@@ -1694,13 +1694,13 @@ Keep at room temperature for up to 4 hours. For overnight storage, refrigerate (
 bodyEn:`🥧 Artisanal Tartlets
 Ready to eat — no thawing required. Please refrigerate promptly after pickup (0-4°C). Keep at room temperature for up to 2 hours, or store in the refrigerator for up to 2 days.
 
-🎂 Cakes
+🎂 Celebration Cake
 Best consumed on the same day. If not eaten immediately, please refrigerate promptly (0-4°C) and consume within 2 days.
 
-🍪 New York Cookies
-• Soft Cookies
+🍪 NYC Cookies
+• Classic NYC Cookies
 Store at room temperature for up to 5 days, or refrigerate for up to 7 days.
-• Filled Cookies
+• Deluxe NYC Cookies
 Store at room temperature for up to 3 days, or refrigerate for up to 7 days.
 
 🍩 Dessert Tower
@@ -2572,7 +2572,7 @@ var ENCY_NAME_EN_FALLBACK={
 "栗子紅茶蛋糕":"Chestnut & Black Tea Cake",
 "幻彩夢境雙層蛋糕":"Pastel Fantasy 2 Tier Cake",
 "彩虹雙層蛋糕 [粉藍]":"Rainbow Piñata 2 Tier Cake [Blue]",
-"雲石抹茶紅莓曲奇":"Marble Matcha Cranberry Cookies",
+"雲石抹茶紅莓曲奇":"Marble Matcha & Cranberry Cookies",
 "開心果杯子蛋糕":"Pistachio Cupcake",
 "雲霞蛋白餅棒棒糖 (20件)":"Rosy Clouds Meringue Lollipop (20PCS)",
 "保溫袋":"Cooler Bag",
@@ -2630,14 +2630,14 @@ var ENCY_FIELD_EN={
 "無上層口味選項；顏色8款可選":"No top-tier flavour options; 8 colours to choose from",
 "開心果紅莓、香橙朱古力、桂花杞子、芒果熱情果、黑森林、法式栗子、士多啤梨、烏龍柚子、茉莉花茶香堤、鐵觀音麻糬朱古力、提拉米蘇、檸檬蛋白霜":"Pistachio Raspberry, Orange Chocolate, Osmanthus & Goji Berry, Mango Passion Fruit, Black Forest, Mont Blanc, Strawberry, Oolong Yuzu, Jasmine Tea Grape, Ti Kuan Yin Mochi Chocolate, Tiramisu, Lemon & Meringue",
 "開心果紅莓、香橙朱古力、桂花杞子、芒果百香果、黑森林、法式栗子、士多啤梨、烏龍柚子、茉莉花茶香堤、鐵觀音麻糬朱古力、提拉米蘇、檸檬蛋白霜":"Pistachio Raspberry, Orange Chocolate, Osmanthus & Goji Berry, Mango Passion Fruit, Black Forest, Mont Blanc, Strawberry, Oolong Yuzu, Jasmine Tea Grape, Ti Kuan Yin Mochi Chocolate, Tiramisu, Lemon & Meringue",
-"Oreo 藍莓、焙茶杏仁提子乾、燕麥無花果、合桃朱古力、雲石抹茶紅莓、海鹽朱古力":"Oreo & Blueberry, Houjicha Almond & Raisins, Oatmeal & Fig, Chocolate & Pecan, Marble Matcha Cranberry, Sea Salt Chocolate",
-"榛子朱古力流心、花生焦糖流心、紅絲絨忌廉芝士流心、伯爵茶開心果麻糬夾心、芝麻紅莓流心、S'more 棉花糖流心":"Chocolate & Hazelnut Filling, Peanut Butter & Caramel Filling, Red Velvet & Cream Cheese Filling, Earl Grey Pistachio & Mochi, Sesame & Cranberry Filling, S'more & Marshmallow Filling",
+"Oreo 藍莓、焙茶杏仁提子乾、燕麥無花果、合桃朱古力、雲石抹茶紅莓、海鹽朱古力":"Oreo & Blueberry, Houjicha, Almond & Raisins, Oatmeal & Fig, Chocolate & Pecan, Marble Matcha & Cranberry, Sea Salt Chocolate",
+"榛子朱古力流心、花生焦糖流心、紅絲絨忌廉芝士流心、伯爵茶開心果麻糬夾心、芝麻紅莓流心、S'more 棉花糖流心":"Chocolate & Hazelnut Filling, Peanut Butter & Caramel Filling, Red Velvet & Cream Cheese Filling, Earl Grey, Pistachio & Mochi, Sesame, Cranberry & Sesame Filling, S'more & Marshmallow Filling",
 "每支由2件迷你冬甩組成，可自選顏色及味道":"Each stick is made up of 2 mini doughnuts; you may choose the colours and flavours",
 "口味可選：抹茶、特濃朱古力、檸檬罌粟籽、伯爵茶":"Flavours to choose from: Matcha, Dark Chocolate, Lemon Poppy Seed, Earl Grey",
 "三款：香橙61%朱古力布朗尼、士多啤梨白朱古力布朗尼、繽紛樂子布朗尼（榛子醬）":"Three flavours: Orange 61% Chocolate Brownie, Strawberry White Chocolate Brownie, Bueno Brownie (hazelnut spread)",
 "四款：特濃朱古力棉花糖、玫瑰士多啤梨、抹茶紅莓、榛子朱古力":"Four flavours: Dark Chocolate Marshmallow, Rose Strawberry, Matcha Cranberry, Hazelnut Chocolate",
-"12月19日至25日共七款：雪球曲奇、丹麥曲奇（紅絲絨及抹茶兩款風味）、開心果紅莓蝴蝶酥、杏仁瓦片、黑朱古力脆脆、朱古力紅茶香橙曲奇、聖誕造型牛油曲奇":"Seven items from 19 to 25 December: Snowball Cookies, Danish Cookies (Red Velvet and Matcha), Pistachio Raspberry Palmiers, Almond Tuiles, Dark Chocolate Crunch, Chocolate Black Tea & Orange Cookies, Christmas-shaped Butter Cookies",
-"客人可選蛋白餅、薑餅、雪球曲奇、朱古力紅茶香橙曲奇及薑餅曲奇；官網描述另列雪球曲奇、丹麥曲奇（紅絲絨及抹茶）、朱古力紅茶香橙曲奇、造型薑餅曲奇、黑朱古力脆脆、聖誕蛋白餅":"You may choose from Meringues, Gingerbread, Snowball Cookies, Chocolate Black Tea & Orange Cookies and Gingerbread Cookies; our website also lists Snowball Cookies, Danish Cookies (Red Velvet and Matcha), Chocolate Black Tea & Orange Cookies, Shaped Gingerbread Cookies, Dark Chocolate Crunch and Christmas Meringues",
+"12月19日至25日共七款：雪球曲奇、丹麥曲奇（紅絲絨及抹茶兩款風味）、開心果紅莓蝴蝶酥、杏仁瓦片、黑朱古力脆脆、朱古力紅茶香橙曲奇、聖誕造型牛油曲奇":"Seven items from 19 to 25 December: Snowball Cookies, Danish Butter Cookies (Red Velvet and Matcha), Pistachio Raspberry Palmiers, Almond Tuiles, Dark Chocolate Crunch, Chocolate Black Tea & Orange Cookies, Christmas-shaped Butter Cookies",
+"客人可選蛋白餅、薑餅、雪球曲奇、朱古力紅茶香橙曲奇及薑餅曲奇；官網描述另列雪球曲奇、丹麥曲奇（紅絲絨及抹茶）、朱古力紅茶香橙曲奇、造型薑餅曲奇、黑朱古力脆脆、聖誕蛋白餅":"You may choose from Meringues, Gingerbread, Snowball Cookies, Chocolate Black Tea & Orange Cookies and Gingerbread Cookies; our website also lists Snowball Cookies, Danish Butter Cookies (Red Velvet and Matcha), Chocolate Black Tea & Orange Cookies, Shaped Gingerbread Cookies, Dark Chocolate Crunch and Christmas Meringues",
 "白朱古力、黑朱古力及抹茶三款口味；雪人、聖誕樹等節日造型":"Three flavours: White Chocolate, Dark Chocolate and Matcha; festive shapes such as snowmen and Christmas trees",
 "抹茶朱古力外殼配白朱古力花朵裝飾，內藏小山園若竹抹茶粉和白朱古力":"Matcha chocolate shell decorated with white chocolate flowers, filled with Koyamaen Wakatake matcha powder and white chocolate",
 "牛奶朱古力外殼以咖啡粉裝飾，內藏即磨咖啡粉":"Milk chocolate shell decorated with coffee powder, filled with freshly ground coffee powder",
