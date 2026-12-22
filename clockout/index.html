@@ -89,6 +89,12 @@
   .toggle-btn{min-height:42px;padding:7px 14px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:800;cursor:pointer;white-space:nowrap;font-size:.88rem}
   .toggle-btn[aria-pressed="true"]{background:#ffc266;border-color:#ffc266;color:#2a1a00}
   .special-note{color:var(--hero-dim);font-size:.84rem;margin-top:8px}
+  .save-today{margin-top:12px;border-top:1px solid rgba(255,255,255,.16);padding-top:11px}
+  .save-today .btn{width:100%;min-height:48px;font-size:1rem}
+  .save-today .btn:disabled{opacity:.75;cursor:default;transform:none}
+  .save-status{margin-top:8px;font-size:.88rem;font-weight:800;color:#ffc266}
+  .save-status.saved{color:#7fe3b0}
+  .save-note{color:var(--hero-dim);font-size:.8rem;margin-top:4px}
   [hidden]{display:none !important}
 
   .segmented{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:10px}
@@ -220,7 +226,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.4 按時間計OT版</span></h1>
+    <h1>收工助手 <span class="version">v3.5 保存今日紀錄版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -278,6 +284,12 @@
       <p class="special-note" id="specialNote"></p>
     </div>
     <p class="hero-note" id="lateNote" style="margin-top:10px"></p>
+    <div class="save-today">
+      <button class="btn btn-amber" id="saveToday" type="button">保存今日紀錄</button>
+      <p class="save-status" id="saveTodayStatus" aria-live="polite">未保存</p>
+      <p class="save-note">入咗返工時間就可以先保存，未有走時間都得；收工入埋實際走時間，再撳「更新今日紀錄」。同日期已有紀錄會更新嗰筆，唔會重複。開頁會自動載入今日已保存嘅紀錄。</p>
+      <p class="save-note">注意：GitHub 版／呢版只存喺呢部機嘅瀏覽器，網站同 app、手機同電腦唔會互相同步；要跨裝置睇同一份紀錄，請用 Muse 同步版入。</p>
+    </div>
   </section>
 
   <!-- 2. 糧期 -->
@@ -743,6 +755,153 @@
       baseEnd:sp.baseEnd, isSpecial:sp.isSpecial, specialLabel:sp.label, lateAdds:state.lateAdds};
   }
 
+  /* ---------- 保存今日紀錄（存入本機 records，同日期更新唔重複） ---------- */
+  function savedRecordFor(date){
+    for(var i=0;i<state.records.length;i++){
+      if(state.records[i].date===date) return state.records[i];
+    }
+    return null;
+  }
+  function recordSpecialKey(r){
+    return r.specialKey || LABEL_TO_SPECIAL[r.specialLabel] || (r.specialLabel ? "custom" : "none");
+  }
+  function todayFormCalc(){
+    var c = current();
+    if(c.arrival===null) return {c:c, calc:null};
+    return {c:c, calc:calcRecord(c.arrival, c.actual, state.special, $("customSpecial").value, state.lateAdds)};
+  }
+  function todayMatchesSaved(calc, saved){
+    if(!calc || !saved) return false;
+    var savedKey = recordSpecialKey(saved);
+    var lateAddsNow = state.special==="none" ? true : state.lateAdds;
+    var lateAddsSaved = savedKey==="none" ? true : saved.lateAdds!==false;
+    function moneyEq(a,b){ return Math.abs(Number(a||0)-Number(b||0)) < 0.005; }
+    return calc.arrival===saved.arrival &&
+      (calc.actual===null ? (saved.actual===null||saved.actual===undefined) : calc.actual===saved.actual) &&
+      state.special===savedKey &&
+      calc.baseEnd===saved.baseEnd &&
+      lateAddsNow===lateAddsSaved &&
+      calc.otMins===(saved.otMins||0) &&
+      (calc.owedMins||0)===(saved.owedMins||0) &&
+      moneyEq(calc.gross, saved.gross) && moneyEq(calc.net, saved.net);
+  }
+  function renderSaveToday(){
+    var btn = $("saveToday"), status = $("saveTodayStatus");
+    if(!btn || !status) return;
+    var f = todayFormCalc();
+    var date = f.c.date;
+    var isToday = date===todayStr();
+    var dayWord = isToday ? "今日" : "呢日";
+    var saved = savedRecordFor(date);
+    btn.disabled = false;
+    status.className = "save-status";
+    if(!parseDateStr(date) || f.c.arrival===null){
+      btn.textContent = saved ? "更新"+dayWord+"紀錄" : "保存"+dayWord+"紀錄";
+      status.textContent = "未保存 — 入咗日期同返工時間先保存得。";
+      return;
+    }
+    if(!saved){
+      btn.textContent = "保存"+dayWord+"紀錄";
+      status.textContent = "未保存 — 撳「保存"+dayWord+"紀錄」先會存低，閂頁再開先搵得返。";
+      return;
+    }
+    if(todayMatchesSaved(f.calc, saved)){
+      btn.textContent = "已保存 ✓";
+      btn.disabled = true;
+      status.className = "save-status saved";
+      var savedAtText = "";
+      if(saved.savedAt){
+        var d = new Date(saved.savedAt);
+        if(!isNaN(d.getTime())) savedAtText = "（"+pad(d.getHours())+":"+pad(d.getMinutes())+" 保存）";
+      }
+      status.textContent = "已保存"+savedAtText+"到本機紀錄"+(isToday ? "，開頁會自動載入返今日呢筆。" : "。")+
+        (f.c.actual===null ? "未有走時間，收工入埋再更新。" : "");
+      return;
+    }
+    btn.textContent = "更新"+dayWord+"紀錄";
+    status.textContent = "未保存嘅修改 — "+dayWord+"已有紀錄，撳「更新"+dayWord+"紀錄」會更新嗰筆，唔會重複。";
+  }
+  function applySpecialUI(key){
+    state.special = key;
+    document.querySelectorAll("[data-special]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-special")===key ? "true" : "false");
+    });
+    $("specialOptions").hidden = key==="none";
+    $("customSpecialWrap").hidden = key!=="custom";
+  }
+  function applyLateAddsUI(){
+    var t = $("lateAddsToggle");
+    t.setAttribute("aria-pressed", state.lateAdds ? "true" : "false");
+    t.textContent = "遲到照加：" + (state.lateAdds ? "開" : "關");
+  }
+  function applyRecordToToday(r){
+    $("workDate").value = r.date;
+    $("arrival").value = fmtTime(r.arrival);
+    $("actualLeave").value = (r.actual===null||r.actual===undefined) ? "" : fmtTime(r.actual);
+    var key = recordSpecialKey(r);
+    applySpecialUI(key);
+    if(key==="custom") $("customSpecial").value = fmtTime(r.baseEnd);
+    state.lateAdds = r.lateAdds!==false;
+    applyLateAddsUI();
+    /* 每日紀錄表單都填返同一筆，免得喺嗰度入過又覆蓋 */
+    $("recDate").value = r.date;
+    $("recArrival").value = fmtTime(r.arrival);
+    $("recLeave").value = (r.actual===null||r.actual===undefined) ? "" : fmtTime(r.actual);
+    $("recSpecial").value = key;
+    if(key==="custom") $("recCustomTime").value = fmtTime(r.baseEnd);
+    $("recLateAdds").value = state.lateAdds ? "yes" : "no";
+  }
+  /* 開頁自動載入今日已保存紀錄，唔使再入過 */
+  function loadTodayRecord(){
+    var r = savedRecordFor(todayStr());
+    if(!r) return false;
+    applyRecordToToday(r);
+    return true;
+  }
+  function saveTodayRecord(){
+    var f = todayFormCalc();
+    var date = f.c.date;
+    var isToday = date===todayStr();
+    var dayWord = isToday ? "今日" : "呢日";
+    if(!parseDateStr(date)){
+      $("saveTodayStatus").textContent = "未保存 — 揀咗日期先啦。";
+      $("workDate").focus();
+      return;
+    }
+    if(f.c.arrival===null){
+      $("saveTodayStatus").textContent = "未保存 — 入咗返工時間先保存得。";
+      $("arrival").focus();
+      return;
+    }
+    var r = f.calc;
+    var existing = savedRecordFor(date);
+    var rec = {
+      date:date, arrival:r.arrival, due:r.due, actual:r.actual,
+      baseEnd:r.baseEnd, specialLabel:r.specialLabel, specialKey:r.specialKey, lateAdds:r.lateAdds,
+      otMins:r.otMins, gross:r.gross, mpfEmployee:r.mpfEmployee, mpfEmployer:r.mpfEmployer,
+      net:r.net, owedMins:r.owedMins, savedAt:Date.now()
+    };
+    if(existing && existing.remarks) rec.remarks = existing.remarks;
+    if(existing && existing.source) rec.source = existing.source;
+    if(existing){
+      state.records[state.records.indexOf(existing)] = rec;
+    } else {
+      state.records.push(rec);
+    }
+    if(state.editingDate===date) cancelEdit();
+    /* 同步每日紀錄表單（如果正顯示同一日） */
+    if($("recDate").value===date){
+      $("recArrival").value = fmtTime(r.arrival);
+      $("recLeave").value = r.actual===null ? "" : fmtTime(r.actual);
+      $("recSpecial").value = state.special;
+      $("recCustomTime").value = $("customSpecial").value;
+      $("recLateAdds").value = state.lateAdds ? "yes" : "no";
+    }
+    saveStore();
+    renderAll();
+    setRecordStatus((existing ? "已更新 " : "已保存 ") + date + "（"+dayWord+"）紀錄，存咗喺呢部機；閂頁再開會自動載入。", false);
+  }
+
   /* ---------- pay periods ---------- */
   function cutoffDates(){
     var normalDay = Math.min(31, Math.max(1, Math.round(num("normalCutoffDay",18))));
@@ -1170,6 +1329,7 @@
     renderMakeup(c);
     renderOT(c);
     renderRecords();
+    renderSaveToday();
     tick();
   }
 
@@ -1645,6 +1805,8 @@
     pendingImport = null;
     renderImportPreview();
     state.selectedPeriodEnd = periodForDate(lastDate).end;
+    var todayRec = savedRecordFor(todayStr());
+    if(todayRec && will.some(function(e){ return e.date===todayStr(); })) applyRecordToToday(todayRec);
     saveStore();
     renderAll();
     setRecordStatus("Excel 匯入完成：新增 "+added+" 日"+(overwritten?"、覆蓋 "+overwritten+" 日":"")+
@@ -1681,21 +1843,16 @@
 
   document.querySelectorAll("[data-special]").forEach(function(btn){
     btn.addEventListener("click", function(){
-      state.special = btn.getAttribute("data-special");
-      document.querySelectorAll("[data-special]").forEach(function(b){
-        b.setAttribute("aria-pressed", b===btn ? "true" : "false");
-      });
-      $("specialOptions").hidden = state.special==="none";
-      $("customSpecialWrap").hidden = state.special!=="custom";
+      applySpecialUI(btn.getAttribute("data-special"));
       renderAll();
     });
   });
   $("lateAddsToggle").addEventListener("click", function(){
     state.lateAdds = !state.lateAdds;
-    this.setAttribute("aria-pressed", state.lateAdds ? "true" : "false");
-    this.textContent = "遲到照加：" + (state.lateAdds ? "開" : "關");
+    applyLateAddsUI();
     renderAll();
   });
+  $("saveToday").addEventListener("click", saveTodayRecord);
 
   function setMode(mode){
     state.makeupMode = mode;
@@ -1770,7 +1927,7 @@
       date:date, arrival:r.arrival, due:r.due, actual:r.actual,
       baseEnd:r.baseEnd, specialLabel:r.specialLabel, specialKey:r.specialKey, lateAdds:r.lateAdds,
       otMins:r.otMins, gross:r.gross, mpfEmployee:r.mpfEmployee, mpfEmployer:r.mpfEmployer,
-      net:r.net, owedMins:r.owedMins
+      net:r.net, owedMins:r.owedMins, savedAt:Date.now()
     };
     var wasEditing = state.editingDate;
     if(wasEditing && wasEditing!==date){
@@ -1780,6 +1937,7 @@
     if(existing>=0) state.records[existing] = rec;
     else state.records.push(rec);
     cancelEdit();
+    if(date===$("workDate").value) applyRecordToToday(rec); /* 今日區跟返，狀態即刻變已保存 */
     saveStore();
     var period = periodForDate(date);
     setRecordStatus((wasEditing ? "已保存修改 " : (existing>=0 ? "已更新 " : "已加入 ")) + date +
@@ -1961,6 +2119,7 @@
   loadStore();
   $("workDate").value = todayStr();
   $("recDate").value = todayStr();
+  loadTodayRecord(); /* 今日已保存過就自動載入返，狀態顯示已保存 */
   state.selectedPeriodEnd = periodForDate(todayStr()).end;
   renderChecklist();
   renderAll();
