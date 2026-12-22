@@ -41,13 +41,21 @@ border-radius:999px;padding:5px;box-shadow:var(--shadow)}
 font-weight:700;font-size:15px;padding:8px 4px}
 .tab[aria-selected="true"]{background:var(--brand);color:#fff}
 @media (prefers-color-scheme:dark){.tab[aria-selected="true"]{color:#2a1420}}
+.langbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--surface);
+border:1px solid var(--line);border-radius:999px;padding:5px 6px 5px 16px;box-shadow:var(--shadow);margin-bottom:8px}
+.langbar .lang-lbl{font-weight:900;font-size:14px;color:var(--brand);white-space:nowrap}
+.lang-seg{display:flex;gap:4px;flex:1;min-width:230px}
+.lang-btn{flex:1;min-height:42px;border:0;border-radius:999px;background:transparent;color:var(--muted);
+font-weight:700;font-size:14.5px;padding:7px 6px;white-space:nowrap}
+.lang-btn[aria-pressed="true"]{background:var(--brand);color:#fff}
+@media (prefers-color-scheme:dark){.lang-btn[aria-pressed="true"]{color:#2a1420}}
 .intro{padding:10px 2px 4px;color:var(--muted);font-size:14px;line-height:1.6}
 .intro strong{color:var(--ink)}
 
 /* layout */
 .calc-grid{display:grid;grid-template-columns:1fr;gap:16px;margin-top:12px}
 @media(min-width:920px){.calc-grid{grid-template-columns:minmax(0,1.25fr) minmax(340px,.85fr);align-items:start}
-.summary-col{position:sticky;top:84px}}
+.summary-col{position:sticky;top:142px}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
 padding:18px;box-shadow:var(--shadow);margin-bottom:16px}
 .card h2{font-size:19px;display:flex;align-items:center;gap:9px}
@@ -121,8 +129,9 @@ font-weight:700;padding:10px 16px;font-size:14.5px}
 .sum-row.total.v{font-size:27px;font-weight:900;color:var(--brand);font-family:"Noto Serif TC",serif}
 textarea.reply{width:100%;min-height:290px;border:1px solid var(--line);border-radius:14px;
 background:var(--bg);padding:14px;font-size:14.5px;line-height:1.75;resize:vertical}
-.reply-actions{display:flex;gap:10px;margin-top:12px}
-.reply-actions.btn{flex:1}
+.reply-actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.reply-actions .btn{flex:1 1 28%}
+.reply-actions .btn.primary{flex:1 1 100%;min-height:52px;font-size:16px}
 .free-box{background:var(--brand-soft);border-radius:14px;padding:13px 15px;margin-top:14px}
 
 /* matcher + templates */
@@ -135,18 +144,19 @@ background:var(--surface);font-weight:700;font-size:13.5px;color:var(--muted)}
 @media (prefers-color-scheme:dark){.chip[aria-pressed="true"]{color:#2a1420}}
 .search{width:100%;min-height:50px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
 padding:12px 16px;font-size:16px;box-shadow:var(--shadow)}
-.tpl-grid{display:grid;grid-template-columns:1fr;gap:13px;margin-top:14px}
-@media(min-width:820px){.tpl-grid{grid-template-columns:1fr 1fr}}
+.tpl-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:13px;margin-top:14px}
+@media(min-width:820px){.tpl-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tpl{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
 padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column}
-.tpl.cat{font-size:11.5px;font-weight:900;letter-spacing:.06em;color:var(--gold)}
+.tpl .cat{font-size:11.5px;font-weight:900;letter-spacing:.06em;color:var(--gold)}
 .tpl h3{font-size:16.5px;margin:4px 0 8px;line-height:1.4}
-.tpl.body{white-space:pre-wrap;font-size:13.5px;line-height:1.7;color:var(--muted);
+.tpl{min-width:0}
+.tpl .body{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:13.5px;line-height:1.7;color:var(--muted);
 display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;flex:1}
-.tpl.open.body{-webkit-line-clamp:unset;color:var(--ink)}
-.tpl.matched{font-size:12px;color:var(--sage);font-weight:700;margin-bottom:8px;line-height:1.5}
-.tpl-actions{display:flex;gap:9px;margin-top:13px}
-.tpl-actions.btn{flex:1;min-height:44px}
+.tpl.open .body{-webkit-line-clamp:unset;color:var(--ink)}
+.tpl .matched{font-size:12px;color:var(--sage);font-weight:700;margin-bottom:8px;line-height:1.5}
+.tpl-actions{display:flex;gap:8px;margin-top:13px;flex-wrap:wrap}
+.tpl-actions .btn{flex:1 1 42%;min-height:44px;padding:9px 8px}
 .rank{display:inline-flex;align-items:center;justify-content:center;min-width:26px;height:26px;
 padding:0 7px;border-radius:999px;background:var(--brand);color:#fff;font-size:12.5px;font-weight:900;margin-right:8px}
 @media (prefers-color-scheme:dark){.rank{color:#2a1420}}
@@ -156,9 +166,9 @@ padding:0 7px;border-radius:999px;background:var(--brand);color:#fff;font-size:1
 
 
 /* 產品百科 */
-.ency-tools{position:sticky;top:74px;z-index:20;background:var(--bg);padding:6px 0 2px}
+.ency-tools{position:sticky;top:132px;z-index:20;background:var(--bg);padding:6px 0 2px}
 .ency-count{color:var(--muted);font-size:13px;font-weight:700;margin:2px 2px 10px}
-.ency-grid{display:grid;grid-template-columns:1fr;gap:13px}
+.ency-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:13px}
 @media(min-width:820px){.ency-grid{grid-template-columns:1fr 1fr}}
 @media(min-width:1120px){.ency-grid{grid-template-columns:1fr 1fr 1fr}}
 .pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
@@ -177,7 +187,7 @@ padding:16px;box-shadow:var(--shadow);display:flex;flex-direction:column;content
 .pcard-actions .btn{flex:1 1 104px}
 
 /* 由產品清單加入 */
-#catalogCard{scroll-margin-top:84px}
+#catalogCard{scroll-margin-top:142px}
 .catalog-count{color:var(--muted);font-size:13px;font-weight:700;margin:2px 2px 8px}
 .cat-results{display:grid;gap:8px;max-height:360px;overflow-y:auto;padding:2px}
 .cat-result{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:1px solid var(--line);
@@ -212,9 +222,9 @@ padding:8px 10px;text-align:left;line-height:1.4}
 .cat-line .desc{color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:2px}
 .cat-line .amt{font-weight:900;color:var(--brand);white-space:nowrap}
 @media(max-width:560px){.cat-line{flex-wrap:wrap}.cat-line .info{flex:1 1 100%}.cat-line .amt{margin-left:auto}}
-.pcard-actions .btn{flex:1;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
-@media(max-width:640px){.tabs .tabs-inner{grid-template-columns:repeat(3,1fr)}.ency-tools{top:112px}}
-@media(max-width:380px){.ency-tools{top:112px}}
+.pcard-actions .btn{flex:1 1 30%;min-height:44px;text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+@media(max-width:640px){.tabs .tabs-inner{grid-template-columns:repeat(3,1fr)}.ency-tools{top:196px}}
+@media(max-width:380px){.ency-tools{top:196px}}
 
 /* SHOPLINE 拆欄 */
 @media(max-width:640px){.tabs-inner{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
@@ -385,6 +395,14 @@ footer a{color:var(--brand)}
 <div class="wrap">
 
 <nav class="tabs" aria-label="功能分頁">
+<div class="langbar" role="group" aria-label="回覆語言">
+<span class="lang-lbl">回覆語言</span>
+<div class="lang-seg">
+<button type="button" class="lang-btn" data-lang="zh" aria-pressed="true">中文</button>
+<button type="button" class="lang-btn" data-lang="en" aria-pressed="false">English</button>
+<button type="button" class="lang-btn" data-lang="both" aria-pressed="false">中英雙語</button>
+</div>
+</div>
 <div class="tabs-inner" role="tablist">
 <button class="tab" role="tab" aria-selected="true" data-tab="calc">計價</button>
 <button class="tab" role="tab" aria-selected="false" data-tab="match">貼問題搵回覆</button>
@@ -396,7 +414,7 @@ footer a{color:var(--brand)}
 
 <!-- ============ 計價 ============ -->
 <section class="section active" id="sec-calc">
-<p class="intro">由產品清單揀產品，或者手動入數量／單價，再入送貨地址同加購，即時計好<strong>原價、折後金額、運費、免運同總額</strong>，右邊（手機在下方）自動寫好可以直接俾客人嘅回覆，一撳複製。</p>
+<p class="intro">由產品清單揀產品，或者手動入數量／單價，再入送貨地址同加購，即時計好<strong>原價、折後金額、運費、免運同總額</strong>，右邊（手機在下方）自動寫好可以直接俾客人嘅回覆；用最頂「回覆語言」揀中文／English／中英雙語，一撳複製。</p>
 <div class="calc-grid">
 <div>
 <div class="card">
@@ -484,10 +502,12 @@ footer a{color:var(--brand)}
 </div>
 <div class="card">
 <h2>俾客人嘅回覆</h2>
-<p class="sub">可以先改字，改完再複製。入新數量會自動重新產生。</p>
+<p class="sub">跟最頂「回覆語言」顯示，可以先改字，改完再複製。入新數量會自動重新產生；亦可逐個撳「複製中文」或「複製英文」。</p>
 <textarea class="reply" id="replyText" aria-label="俾客人嘅回覆"></textarea>
 <div class="reply-actions">
-<button class="btn primary" id="copyReply" type="button">複製回覆</button>
+<button class="btn primary" id="copyReply" type="button">複製中文回覆</button>
+<button class="btn" id="copyReplyZh" type="button">複製中文</button>
+<button class="btn" id="copyReplyEn" type="button">複製英文</button>
 <button class="btn" id="regenReply" type="button">重新產生</button>
 </div>
 </div>
@@ -497,7 +517,7 @@ footer a{color:var(--brand)}
 
 <!-- ============ 貼問題搵回覆 ============ -->
 <section class="section" id="sec-match">
-<p class="intro">貼客人嘅問題入嚟（例如 <strong>wintertart2026</strong>、<strong>CAKEFLAVOR</strong>、<strong>package</strong>，或者成句問題），即刻按關鍵字搵出最啱嘅回覆範本，撳「複製」就覆得。</p>
+<p class="intro">貼客人嘅問題入嚟（例如 <strong>wintertart2026</strong>、<strong>CAKEFLAVOR</strong>、<strong>package</strong>，或者成句問題），即刻按關鍵字搵出最啱嘅回覆範本，跟最頂「回覆語言」顯示，每個範本都可以逐個複製中文或英文。</p>
 <div class="card">
 <label for="question" style="font-weight:700;font-size:14px;display:block;margin-bottom:8px">客人問題</label>
 <textarea class="question" id="question" placeholder="例如：請問 120 件手工撻送去九龍同港島兩個地址，運費點計？可以指定時間嗎？"></textarea>
@@ -509,7 +529,7 @@ footer a{color:var(--brand)}
 
 <!-- ============ 範本庫 ============ -->
 <section class="section" id="sec-tpl">
-<p class="intro">全部客服回覆範本齊晒。可以<strong>搜尋</strong>關鍵字，或者按<strong>分類</strong>撳入去，展開睇全文再複製。</p>
+<p class="intro">全部客服回覆範本齊晒。可以<strong>搜尋</strong>關鍵字，或者按<strong>分類</strong>撳入去，展開睇全文再複製；跟最頂「回覆語言」顯示中文／English／中英雙語，每個範本亦可逐個複製中文或英文。</p>
 <input class="search" id="tplSearch" type="search" placeholder="搜尋範本：例如 退款、盒尺寸、貼紙、保存、急單…" aria-label="搜尋範本">
 <div class="chips" id="catChips" aria-label="範本分類"></div>
 <div class="tpl-grid" id="tplGrid"></div>
@@ -557,7 +577,7 @@ footer a{color:var(--brand)}
 
 <!-- ============ 產品百科 ============ -->
 <section class="section" id="sec-ency">
-<p class="intro">官網全部 <strong>122 項產品</strong>齊晒：搜尋產品名（中英文都得）或者撳分類，即刻睇到<strong>規格價錢、建議人數、口味同保存方法</strong>，一撳「複製回覆」就貼俾客人。價錢同資料 2026-12-22 逐頁核對官網，雙層蛋糕組合價會因口味選擇而變，以官網結算為準。</p>
+<p class="intro">官網全部 <strong>122 項產品</strong>齊晒：搜尋產品名（中英文都得）或者撳分類，即刻睇到<strong>規格價錢、建議人數、口味同保存方法</strong>，跟最頂「回覆語言」顯示，一撳複製中文、英文或雙語回覆就貼俾客人。價錢同資料 2026-12-22 逐頁核對官網，雙層蛋糕組合價會因口味選擇而變，以官網結算為準。</p>
 <div class="ency-tools">
 <input class="search" id="encySearch" type="search" placeholder="搜尋產品：例如 伯爵茶、士多啤梨撻、cupcake、保存…" aria-label="搜尋產品">
 <div class="chips" id="encyCats" aria-label="產品分類"></div>
@@ -597,27 +617,27 @@ Pâtisserie Jane · 官網 <a href="https://www.patisseriejane.com" target="_bla
 <script>
 /* ================= 資料 ================= */
 var REGIONS = [
-{id:"kowloon", name:"九龍", fee:150},
-{id:"hkisland", name:"香港島", fee:200},
-{id:"nte", name:"新界東", fee:170},
-{id:"ntw", name:"新界西", fee:200},
-{id:"islands", name:"離島", fee:250},
-{id:"pickup", name:"門市自取", fee:0}
+{id:"kowloon", name:"九龍", en:"Kowloon", fee:150},
+{id:"hkisland", name:"香港島", en:"Hong Kong Island", fee:200},
+{id:"nte", name:"新界東", en:"New Territories East", fee:170},
+{id:"ntw", name:"新界西", en:"New Territories West", fee:200},
+{id:"islands", name:"離島", en:"Outlying Islands", fee:250},
+{id:"pickup", name:"門市自取", en:"Store Pickup", fee:0}
 ];
 var PRODUCTS = [
-{id:"tartStd", name:"標準手工撻（6.5cm）", unit:"件", desc:"單件 HK$32 · 12件禮盒 HK$380（先拆禮盒計）", kind:"tart", boxPrice:380, singlePrice:32},
-{id:"tartMini", name:"迷你手工撻（4.5cm）", unit:"件", desc:"單件 HK$22 · 12件禮盒 HK$260（先拆禮盒計）", kind:"tart", boxPrice:260, singlePrice:22},
-{id:"cookiePremium", name:"特選流心曲奇", unit:"件", desc:"每件 HK$30，獨立包裝", kind:"cookie", singlePrice:30},
-{id:"cookieClassic", name:"經典軟心曲奇", unit:"件", desc:"每件 HK$25，獨立包裝", kind:"cookie", singlePrice:25},
-{id:"cookiePremiumBox", name:"特選紐約流心曲奇禮盒", unit:"盒", desc:"每盒 HK$180", kind:"cookieBox", singlePrice:180, piecesPerBox:6},
-{id:"cookieClassicBox", name:"經典紐約軟心曲奇禮盒", unit:"盒", desc:"每盒 HK$150", kind:"cookieBox", singlePrice:150, piecesPerBox:6}
+{id:"tartStd", name:"標準手工撻（6.5cm）", en:"Standard Artisanal Tartlets (6.5cm)", unit:"件", unitEn:"pcs", desc:"單件 HK$32 · 12件禮盒 HK$380（先拆禮盒計）", kind:"tart", boxPrice:380, singlePrice:32},
+{id:"tartMini", name:"迷你手工撻（4.5cm）", en:"Mini Artisanal Tartlets (4.5cm)", unit:"件", unitEn:"pcs", desc:"單件 HK$22 · 12件禮盒 HK$260（先拆禮盒計）", kind:"tart", boxPrice:260, singlePrice:22},
+{id:"cookiePremium", name:"特選流心曲奇", en:"Deluxe Filled Cookies", unit:"件", unitEn:"pcs", desc:"每件 HK$30，獨立包裝", kind:"cookie", singlePrice:30},
+{id:"cookieClassic", name:"經典軟心曲奇", en:"Classic Soft Cookies", unit:"件", unitEn:"pcs", desc:"每件 HK$25，獨立包裝", kind:"cookie", singlePrice:25},
+{id:"cookiePremiumBox", name:"特選紐約流心曲奇禮盒", en:"Deluxe NYC Cookies Set (6PCS)", unit:"盒", unitEn:"box(es)", desc:"每盒 HK$180", kind:"cookieBox", singlePrice:180, piecesPerBox:6},
+{id:"cookieClassicBox", name:"經典紐約軟心曲奇禮盒", en:"Classic NYC Cookies Set (6PCS)", unit:"盒", unitEn:"box(es)", desc:"每盒 HK$150", kind:"cookieBox", singlePrice:150, piecesPerBox:6}
 ];
 var ADDONS = [
-{id:"extraBox", name:"額外吉盒", unit:"個", price:2, desc:"每個 HK$2（下單備註禮盒款式）"},
-{id:"thankYou", name:"Thank You 貼紙", unit:"張", price:2, desc:"每張 HK$2"},
-{id:"customSticker", name:"客製化貼紙（代印代貼）", unit:"張", price:5, desc:"每張 HK$5"},
-{id:"plaque", name:"手寫糖皮牌", unit:"塊", price:20, desc:"每塊 HK$20（中文10字／英文25字母）"},
-{id:"cooler", name:"保溫袋及冰包", unit:"個", price:30, desc:"每個 HK$30（蛋糕已附送，手工撻及其他甜品不附送）"}
+{id:"extraBox", name:"額外吉盒", en:"Extra Empty Box", unit:"個", unitEn:"pc(s)", price:2, desc:"每個 HK$2（下單備註禮盒款式）"},
+{id:"thankYou", name:"Thank You 貼紙", en:"Thank You Sticker", unit:"張", unitEn:"pc(s)", price:2, desc:"每張 HK$2"},
+{id:"customSticker", name:"客製化貼紙（代印代貼）", en:"Customised Sticker (printed & applied by us)", unit:"張", unitEn:"pc(s)", price:5, desc:"每張 HK$5"},
+{id:"plaque", name:"手寫糖皮牌", en:"Handwritten Fondant Plaque", unit:"塊", unitEn:"pc(s)", price:20, desc:"每塊 HK$20（中文10字／英文25字母）"},
+{id:"cooler", name:"保溫袋及冰包", en:"Cooler Bag & Ice Pack", unit:"個", unitEn:"pc(s)", price:30, desc:"每個 HK$30（蛋糕已附送，手工撻及其他甜品不附送）"}
 ];
 
 var state = {
@@ -626,6 +646,25 @@ qty:{}, addonQty:{}, catalog:[], manual:[], addresses:[]
 PRODUCTS.forEach(function(p){state.qty[p.id]=0;});
 ADDONS.forEach(function(a){state.addonQty[a.id]=0;});
 state.addresses=[{region:"kowloon",label:"",specified:false,time:""}];
+
+/* ================= 回覆語言（中文 / English / 中英雙語） ================= */
+var replyLang="zh";
+try{
+var savedLang=window.localStorage.getItem("pj-reply-lang");
+if(savedLang==="zh"||savedLang==="en"||savedLang==="both") replyLang=savedLang;
+}catch(e){}
+function pickLang(zh,en,lang){
+lang=lang||replyLang;
+if(lang==="en") return en;
+if(lang==="both") return zh+"\n\n---\n\n"+en;
+return zh;
+}
+function langCopyLabel(){
+return replyLang==="en"?"複製英文回覆":replyLang==="both"?"複製中英雙語回覆":"複製中文回覆";
+}
+function unitEnOf(u){
+return {"件":"pcs","盒":"box(es)","個":"pc(s)","張":"pc(s)","塊":"pc(s)","次":"time(s)","樽":"bottle(s)","份":"portion(s)"}[u]||u;
+}
 
 function $(id){return document.getElementById(id);}
 function money(n){
@@ -688,7 +727,7 @@ var lines=[], eligibleOriginal=0, eligiblePieces=0, tartPieces=0;
 PRODUCTS.forEach(function(p){
 var q=state.qty[p.id]||0, line=productLine(p,q);
 if(q>0){
-lines.push({name:p.name, qty:q, unit:p.unit, amount:line.amount, detail:line.detail});
+lines.push({name:p.name, nameEn:p.en||p.name, qty:q, unit:p.unit, unitEn:p.unitEn||unitEnOf(p.unit), amount:line.amount, detail:line.detail});
 eligibleOriginal+=line.amount;
 if(p.kind==="tart"){eligiblePieces+=q; tartPieces+=q;}
 else if(p.kind==="cookie"){eligiblePieces+=q;}
@@ -700,7 +739,7 @@ state.manual.forEach(function(m){
 var q=Math.max(0,Math.floor(Number(m.qty)||0)), price=Math.max(0,Number(m.price)||0);
 if(q>0 && price>0){
 var amt=q*price; manualTotal+=amt;
-manualLines.push({name:(m.name||"").trim()||"自訂產品", qty:q, unit:"件", amount:amt,
+manualLines.push({name:(m.name||"").trim()||"自訂產品", nameEn:(m.nameEn||"").trim()||(m.name||"").trim()||"Custom item", qty:q, unit:"件", unitEn:"pcs", amount:amt,
 detail:q+" 件 × "+money(price)});
 }
 });
@@ -715,33 +754,35 @@ eligiblePieces+=q*(item.pieces||0);
 if(item.isTart) tartPieces+=q*(item.pieces||0);
 }
 var specPart=(item.spec && item.spec!=="單一規格")?"（"+item.spec+"）":"";
-catalogLines.push({name:item.name+specPart, qty:q, unit:item.unit||"件", amount:amt,
+var specPartEn=(item.spec && item.spec!=="單一規格")?" ("+translateSpec(item.spec)+")":"";
+catalogLines.push({name:item.name+specPart, nameEn:(item.nameEn||item.name)+specPartEn, qty:q, unit:item.unit||"件", unitEn:unitEnOf(item.unit||"件"), amount:amt,
 detail:q+" "+(item.unit||"件")+" × "+money(price)});
 }
 });
 var originalTotal=eligibleOriginal+manualTotal+(catalogTotal-catalogEligibleTotal);
 
-var mode=$("discountMode").value, rate=1, discountLabel="";
+var mode=$("discountMode").value, rate=1, discountLabel="", discountLabelEn="";
 if(mode==="auto"){
-if(eligiblePieces>=120){rate=0.9; discountLabel="批量折扣（滿120件9折）";}
-else if(eligiblePieces>=60){rate=0.95; discountLabel="批量折扣（滿60件95折）";}
+if(eligiblePieces>=120){rate=0.9; discountLabel="批量折扣（滿120件9折）"; discountLabelEn="Bulk discount (10% off for 120+ pieces)";}
+else if(eligiblePieces>=60){rate=0.95; discountLabel="批量折扣（滿60件95折）"; discountLabelEn="Bulk discount (5% off for 60+ pieces)";}
 } else if(mode==="custom"){
 var parsedRate=parseCustomDiscount($("customDiscount").value);
 if(parsedRate){
 rate=parsedRate;
 discountLabel="自訂折扣（"+discountName(rate)+"，減"+fmtNum((1-rate)*100)+"%）";
+discountLabelEn="Custom discount ("+fmtNum((1-rate)*100)+"% off)";
 }
 }
 var discountBase = (mode==="custom" && $("customScope").value==="all")? originalTotal: eligibleOriginal;
 var discountAmount = rate<1? discountBase*(1-rate): 0;
-if(discountAmount<=0){discountLabel="";}
+if(discountAmount<=0){discountLabel=""; discountLabelEn="";}
 var discountedTotal = originalTotal - discountAmount;
 
 var addonLines=[], addonTotal=0;
 ADDONS.forEach(function(a){
 var q=state.addonQty[a.id]||0;
 if(q>0){var amt=q*a.price; addonTotal+=amt;
-addonLines.push({name:a.name, qty:q, unit:a.unit, amount:amt, detail:q+" "+a.unit+" × "+money(a.price)});}
+addonLines.push({name:a.name, nameEn:a.en||a.name, qty:q, unit:a.unit, unitEn:a.unitEn||unitEnOf(a.unit), amount:amt, detail:q+" "+a.unit+" × "+money(a.price)});}
 });
 var ownStickerOn=$("ownSticker").checked;
 var ownStickerFee=0, ownStickerWaived=false;
@@ -749,8 +790,9 @@ if(ownStickerOn){
 if(tartPieces>=600){ownStickerWaived=true;}
 else ownStickerFee=50;
 addonTotal+=ownStickerFee;
-addonLines.push({name:"自備貼紙代貼（一次性）", qty:1, unit:"次", amount:ownStickerFee,
-detail:ownStickerWaived?"手工撻滿600件，免代貼費":"一次性收費，不限張數"});
+addonLines.push({name:"自備貼紙代貼（一次性）", nameEn:"Sticker application for your own stickers (one-time)", qty:1, unit:"次", unitEn:"time(s)", amount:ownStickerFee,
+detail:ownStickerWaived?"手工撻滿600件，免代貼費":"一次性收費，不限張數",
+detailEn:ownStickerWaived?"waived as your order includes 600 or more handmade tartlets":"one-time fee, regardless of quantity"});
 }
 
 var freeBase=discountedTotal+addonTotal;
@@ -778,7 +820,7 @@ var toNext=Math.max(0,nextThreshold-freeBase);
 var hasItems=lines.length>0||catalogLines.length>0||manualLines.length>0;
 
 return {lines:lines, catalogLines:catalogLines, catalogTotal:catalogTotal, manualLines:manualLines, eligiblePieces:eligiblePieces, tartPieces:tartPieces,
-originalTotal:originalTotal, discountAmount:discountAmount, discountLabel:discountLabel,
+originalTotal:originalTotal, discountAmount:discountAmount, discountLabel:discountLabel, discountLabelEn:discountLabelEn,
 discountedTotal:discountedTotal, addonLines:addonLines, addonTotal:addonTotal,
 freeBase:freeBase, freeSlots:freeSlots, waivedCount:waivedCount, addrs:addrs,
 deliveryCount:deliveryAddrs.length, shippingTotal:shippingTotal,
@@ -842,6 +884,66 @@ L.push("感謝您的支持 💕");
 return L.join("\n");
 }
 
+
+function buildReplyEn(c){
+if(!c.hasItems){
+return "(Enter the product quantities on the left / above first, and the customer reply will be written here automatically.)";
+}
+var L=[];
+L.push("Hello, thank you for enquiring with Pâtisserie Jane ☺️");
+L.push("Here is the quotation for you:");
+L.push("");
+c.lines.concat(c.catalogLines).concat(c.manualLines).forEach(function(l){
+L.push("• "+(l.nameEn||l.name)+" x "+l.qty+" "+(l.unitEn||unitEnOf(l.unit))+": "+money(l.amount));
+});
+L.push("");
+L.push("Original price: "+money(c.originalTotal));
+if(c.discountAmount>0) L.push((c.discountLabelEn||"Discount")+": -"+money(c.discountAmount));
+L.push("Discounted amount: "+money(c.discountedTotal));
+if(c.addonLines.length){
+L.push("");
+L.push("Add-on items:");
+c.addonLines.forEach(function(l){
+L.push("• "+(l.nameEn||l.name)+(l.unit!=="次"?" x "+l.qty+" "+(l.unitEn||unitEnOf(l.unit)):"")+": "+(l.amount===0?"Free":money(l.amount))+(l.amount===0&&l.detailEn?" ("+l.detailEn+")":""));
+});
+L.push("Add-on subtotal: "+money(c.addonTotal));
+}
+L.push("");
+var hasPickup=false;
+c.addrs.forEach(function(a){
+var where=(a.region.en||a.region.name)+(a.label?" ("+a.label+")":"");
+if(a.region.id==="pickup"){hasPickup=true; L.push("Store pickup: Free");}
+else if(a.waived) L.push("Delivery fee ("+where+"): Free (free-delivery offer for orders of "+money(1500)+" or above applied)");
+else L.push("Delivery fee ("+where+"): "+money(a.fee));
+if(a.specified) L.push("Designated-time service fee"+(a.time?" ("+a.time+")":"")+": "+money(50));
+});
+L.push("");
+L.push("Total: "+money(c.grandTotal));
+L.push("");
+if(c.deliveryCount>0){
+var cond="Free-delivery terms: free delivery to 1 location for orders of "+money(1500)+" or above, to 2 locations for orders of "+money(3000)+" or above, and so on.";
+if(c.waivedCount>0 && c.waivedCount>=c.deliveryCount) cond+=" Free delivery has been applied to all locations in this order.";
+else if(c.waivedCount>0) cond+=" Free delivery has been applied to "+c.waivedCount+" location(s) in this order; if the order total reaches "+money(c.nextThreshold)+", delivery to 1 more location will also be free ("+money(c.toNext)+" to go).";
+else cond+=" You are currently "+money(c.toNext)+" away from free delivery.";
+L.push(cond);
+L.push("Delivery time slots are 9:30am-12:00pm, 12:00pm-2:30pm, 2:30pm-5:00pm or 5:00pm-7:30pm. Our driver will call you around 5-10 minutes before arrival; if no suitable parking is available, we will arrange roadside pickup. All deliveries come with cold-pack service.");
+}
+if(hasPickup){
+L.push("Pickup address: Room 604, Shing Yip Industrial Building, 19-21 Shing Yip Street, Kwun Tong, Kowloon (Kwun Tong MTR Station Exit B). Pickup hours are Monday to Sunday, 09:00-19:00; please provide your order number when you collect your order.");
+}
+L.push("");
+if(c.deliveryCount>1){
+L.push("As our website cannot accept more than one delivery address, please WhatsApp our customer service team (95388021) and we will be happy to place the order for you. We will add all items together to secure the best discount for you, then split the order by address in our system.");
+} else {
+L.push("To place an order, you may order directly on our official website www.patisseriejane.com. For any enquiries, please feel free to WhatsApp our customer service team at 95388021.");
+}
+L.push("Thank you for your support 💕");
+return L.join("\n");
+}
+function buildReplyLang(c,lang){
+return pickLang(buildReply(c), buildReplyEn(c), lang||replyLang);
+}
+
 function renderSummary(){
 var c=calculate();
 var cdHint=$("customDiscountHint");
@@ -888,7 +990,7 @@ $("ownStickerHint").textContent = c.tartPieces>=600
 ? "手工撻已滿 600 件，代貼費全免"
 : "不限張數；單次手工撻滿 600 件免代貼費（目前 "+c.tartPieces+" 件）";
 
-$("replyText").value=buildReply(c);
+$("replyText").value=buildReplyLang(c);
 $("barTotal").textContent=money(c.grandTotal);
 $("copyReply").disabled=!c.hasItems;
 $("barCopy").disabled=!c.hasItems;
@@ -967,6 +1069,7 @@ return '<div class="dyn-row"><div class="dyn-head"><strong>產品 '+(i+1)+'</str
 +'<button type="button" class="remove-btn" data-remove-manual="'+i+'">移除</button></div>'
 +'<div class="manual-grid">'
 +'<div class="field"><label>產品名</label><input type="text" aria-label="產品名" data-manual="name" data-i="'+i+'" value="'+esc(m.name)+'" placeholder="例如：伯爵茶柚子蛋糕 6吋"></div>'
++'<div class="field"><label>產品名（英文，可選）</label><input type="text" aria-label="產品名（英文）" data-manual="nameEn" data-i="'+i+'" value="'+esc(m.nameEn||"")+'" placeholder="e.g. Earl Grey Yuzu Cake 6\""></div>'
 +'<div class="field"><label>單價 HK$</label><input type="number" aria-label="單價 HK$" min="0" step="1" inputmode="decimal" data-manual="price" data-i="'+i+'" value="'+esc(m.price)+'" placeholder="0"></div>'
 +'<div class="field"><label>數量</label><input type="number" aria-label="數量" min="0" step="1" inputmode="numeric" data-manual="qty" data-i="'+i+'" value="'+esc(m.qty)+'" placeholder="0"></div>'
 +'</div></div>';
@@ -1034,7 +1137,16 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 
 如顧客因泊車或其他問題需要同事下樓交收，請於自取前一小時通知客服，如本店人手不足，客人可能仍需要自行上門市取貨。
 
-如有任何查詢，歡迎 WhatsApp 客服 95388021。`},
+如有任何查詢，歡迎 WhatsApp 客服 95388021。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
+
+For store pickup, please provide your order number when you collect your order.
+Pickup address: Room 604, Shing Yip Industrial Building, 19-21 Shing Yip Street, Kwun Tong, Kowloon (Kwun Tong MTR Station Exit B)
+Pickup hours: Monday to Sunday, 09:00-19:00
+
+If you need our staff to bring your order downstairs due to parking or other reasons, please notify our customer service team one hour before pickup. If we are short-staffed, you may still need to collect your order from the store in person.
+
+For any enquiries, please feel free to WhatsApp our customer service team at 95388021.`},
 {id:"christmas",cat:"產品",title:"2026 聖誕自選禮盒（圓筒禮盒）",
 kw:["聖誕","圓筒","christmas","自選禮盒","蝴蝶酥","雪球","杏仁片","丹麥曲奇","薑餅人","蛋白餅","2026聖誕"],
 body:`2026 CHRISTMAS 🎄 聖誕自選禮盒款式及件數（圓筒禮盒） ☺️💕
@@ -1047,7 +1159,18 @@ body:`2026 CHRISTMAS 🎄 聖誕自選禮盒款式及件數（圓筒禮盒） �
 • 黑朱古力脆脆 x 8
 • 聖誕蛋白餅 x 6
 
-如需訂購，可直接於官網 www.patisseriejane.com 訂購；如有查詢，歡迎 WhatsApp 客服 95388021。`},
+如需訂購，可直接於官網 www.patisseriejane.com 訂購；如有查詢，歡迎 WhatsApp 客服 95388021。`,
+bodyEn:`2026 CHRISTMAS 🎄 Christmas Custom Gift Box — flavours and quantities (cylinder gift box) ☺️💕
+• Palmiers x 6
+• Snowball Cookies x 10
+• Almond Tuiles x 6
+• Danish Cookies x 6
+• Chocolate Black Tea & Orange Cookies x 9
+• Gingerbread Man and other cookies x 7
+• Dark Chocolate Crunch x 8
+• Christmas Meringues x 6
+
+To place an order, you may order directly on our official website www.patisseriejane.com. For any enquiries, please feel free to WhatsApp our customer service team at 95388021.`},
 {id:"package",cat:"包裝保存",title:"分盒／額外吉盒（package）",
 kw:["package","分盒","吉盒","額外盒","包裝","散水餅","獨立包裝","1件盒","2件盒","3件盒","4件盒","6件盒","盒裝"],
 body:`🥧 手工撻及曲奇分盒／額外吉盒收費
@@ -1060,7 +1183,18 @@ body:`🥧 手工撻及曲奇分盒／額外吉盒收費
 
 如客人需要額外吉盒，將按每個盒收費 $2。請於下單時加購相關項目，並在訂單備註清楚列明禮盒款式：
 • 額外五個1件盒
-• 額外一個6件盒`},
+• 額外一個6件盒`,
+bodyEn:`🥧 Splitting into smaller boxes / extra empty boxes for handmade tartlets and cookies
+
+Apart from the gift box of 12 pieces, you may also choose individual flavours and have them split into smaller boxes according to the total quantity (boxes of 1 / 2 / 3 / 4 / 6 / 12 pieces).
+
+If you have a specific box-splitting request, there is no extra charge. Please state it clearly in the order remarks, for example:
+• All packed in boxes of 3 pieces
+• One dozen packed in boxes of 1 piece
+
+If you need extra empty boxes, they are charged at $2 per box. Please add the relevant item when placing your order and state the box style clearly in the order remarks:
+• Five extra 1-piece boxes
+• One extra 6-piece box`},
 {id:"wintertart",cat:"產品",title:"冬季手工撻禮盒（wintertart2026）",
 kw:["wintertart2026","wintertart","冬季","禮盒口味","12款","手工撻口味","撻有咩味","有咩口味"],
 body:`❄️ 禮盒包括 12 款不同口味的手工撻，味道如下：
@@ -1078,7 +1212,23 @@ body:`❄️ 禮盒包括 12 款不同口味的手工撻，味道如下：
 • 提拉米蘇
 • 檸檬蛋白霜
 
-詳情可參閱官網：https://www.patisseriejane.com/categories/artisanal-tartlet`},
+詳情可參閱官網：https://www.patisseriejane.com/categories/artisanal-tartlet`,
+bodyEn:`❄️ The gift box includes 12 different flavours of handmade tartlets, as follows:
+
+• Pistachio Raspberry
+• Orange Chocolate
+• Osmanthus & Goji Berry
+• Mango Passion Fruit
+• Black Forest
+• Mont Blanc
+• Strawberry
+• Oolong Yuzu
+• Jasmine Tea Grape
+• Ti Kuan Yin Mochi Chocolate
+• Tiramisu
+• Lemon & Meringue
+
+For details, please visit our website: https://www.patisseriejane.com/categories/artisanal-tartlet`},
 {id:"tartprice",cat:"產品",title:"手工撻價格與規格",
 kw:["手工撻幾錢","撻幾錢","撻價錢","標準撻","迷你撻","6.5cm","4.5cm","撻尺寸","tartlet","tart price","幾錢一件"],
 body:`您好，感謝您查詢 Pâtisserie Jane ☺️
@@ -1091,7 +1241,18 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 手工撻滿 60 件享 95 折，滿 120 件享 9 折。
 
 詳情可參閱官網：https://www.patisseriejane.com/categories/artisanal-tartlet
-如需報價或訂購，歡迎 WhatsApp 客服 95388021。`},
+如需報價或訂購，歡迎 WhatsApp 客服 95388021。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
+
+Handmade tartlet prices and sizes:
+• Standard Artisanal Tartlets (6.5cm): $32 per piece｜Gift box of 12: $380
+• Mini Artisanal Tartlets (4.5cm): $22 per piece｜Gift box of 12: $260
+
+The 12 flavours in the gift box cannot be changed; if you would like specific flavours, please choose the individually wrapped single pieces.
+Enjoy 5% off for 60 or more handmade tartlets, and 10% off for 120 or more.
+
+For details, please visit our website: https://www.patisseriejane.com/categories/artisanal-tartlet
+For a quotation or to place an order, please feel free to WhatsApp our customer service team at 95388021.`},
 {id:"cakeflavor",cat:"產品",title:"蛋糕口味清單（CAKEFLAVOR）",
 kw:["蛋糕口味","cakeflavor","cake flavor","蛋糕款式","有咩蛋糕","蛋糕有咩味","celebration cake","生日蛋糕款"],
 body:`https://www.patisseriejane.com/categories/celebration-cake-collection
@@ -1126,7 +1287,40 @@ body:`https://www.patisseriejane.com/categories/celebration-cake-collection
 • 紅絲絨蛋糕
 • 黑森林蛋糕
 • 香檳玫瑰蛋糕
-• 彩虹蛋糕（粉紅 / 粉藍）`},
+• 彩虹蛋糕（粉紅 / 粉藍）`,
+bodyEn:`https://www.patisseriejane.com/categories/celebration-cake-collection
+Here are all the cake flavours available at Pâtisserie Jane:
+
+Signature & Limited Editions
+• Dubai Chocolate Cake
+• Corn Basque Cheesecake
+• Black Sesame Soy Milk Cake
+
+Tea Collection
+• Earl Grey Yuzu Cake
+• Houjicha, Purple Yam & Mochi Cake
+• Shine Muscat Oolong Cake
+• Carabao Jasmine Tea Cake
+• Chestnut & Black Tea Cake
+
+Flavours & Creative Collection
+• Ovaltine Pistachio Cake
+• Taro & Brown Sugar Mochi Cake
+• OREO, Salted Caramel & Cream Cheese Cake
+• Hazelnut Chocolate Cake
+• Apple Caramel Cake
+• Passion Fruit White Chocolate Cake
+• Blueberry Lemon Cake
+
+Classic & Romantic Collection
+• Mille-feuille
+• Tiramisu Cake
+• German Cheesecake
+• Strawberry Cake
+• Red Velvet Cake
+• Black Forest Cake
+• Champagne Rose Cake
+• Rainbow Piñata Cake (Pink / Blue)`},
 {id:"cookies",cat:"產品",title:"曲奇款式、味道與禮盒",
 kw:["曲奇","cookie","cookies","流心","軟心","紐約曲奇","曲奇禮盒","曲奇幾錢","曲奇味道"],
 body:`Pâtisserie Jane 紐約曲奇系列 (New York Cookies)
@@ -1152,7 +1346,31 @@ body:`Pâtisserie Jane 紐約曲奇系列 (New York Cookies)
 特選紐約流心曲奇禮盒：HK$180.00
 經典紐約軟心曲奇禮盒：HK$150.00
 
-（批量折扣：滿 60 件 95 折，滿 120 件 9 折。）`},
+（批量折扣：滿 60 件 95 折，滿 120 件 9 折。）`,
+bodyEn:`Pâtisserie Jane New York Cookies Collection
+Each of our cookies is individually wrapped, making them perfect for gifting or as farewell treats. The flavours and prices are as follows:
+
+1. Deluxe Filled Collection (HK$30.00 per piece)
+• Red Velvet & Cream Cheese Filling Cookies
+• S'more & Marshmallow Filling Cookies
+• Sesame & Cranberry Filling Cookies
+• Earl Grey, Pistachio & Mochi Cookies
+• Peanut Butter & Caramel Filling Cookies
+• Chocolate & Hazelnut Filling Cookies
+
+2. Classic Soft Collection (HK$25.00 per piece)
+• Chocolate & Pecan Cookies
+• Oreo & Blueberry Cookies
+• Marble Matcha Cranberry Cookies
+• Oatmeal & Fig Cookies
+• Houjicha, Almond & Raisins Cookies
+• Sea Salt Chocolate Cookies
+
+🎁 Cookie Gift Boxes
+Deluxe NYC Cookies Set: HK$180.00
+Classic NYC Cookies Set: HK$150.00
+
+(Bulk discount: 5% off for 60 or more pieces, 10% off for 120 or more pieces.)`},
 {id:"cupcake",cat:"產品",title:"Cupcake 杯子蛋糕款式",
 kw:["cupcake","杯子蛋糕","cup cake","最少訂幾多","最低訂購"],
 body:`Pâtisserie Jane 精心烘焙多款杯子蛋糕，以鬆軟蛋糕為基底，搭配香滑奶油忌廉。
@@ -1173,7 +1391,26 @@ https://www.patisseriejane.com/categories/cupcake
 • 繽紛樂杯子蛋糕
 • 士多啤梨蛋糕杯子蛋糕
 
-杯子蛋糕室溫保存最多4小時，冷藏（0-4°C）保存最多2天（食用前請提前30分鐘取出解凍）。`},
+杯子蛋糕室溫保存最多4小時，冷藏（0-4°C）保存最多2天（食用前請提前30分鐘取出解凍）。`,
+bodyEn:`Pâtisserie Jane lovingly bakes a variety of cupcakes, with a soft, fluffy cake base topped with smooth buttercream.
+https://www.patisseriejane.com/categories/cupcake
+
+Due to ingredient limitations, each flavour requires a minimum order of six pieces.
+
+• Vanilla Funfetti Cupcake
+• Red Velvet Cupcake
+• Earl Grey Tea Cupcake
+• Pistachio Cupcake
+• Blueberry Cheesecake Cupcake
+• Double Chocolate Cupcake
+• Oreo Cupcake
+• S'more Cupcake
+• Ferrero Rocher Cupcake
+• Maltesers Cupcake
+• Bueno Cupcake
+• Strawberry Shortcake Cupcake
+
+Cupcakes can be kept at room temperature for up to 4 hours, or refrigerated (0-4°C) for up to 2 days (please take them out 30 minutes before serving to let them come to temperature).`},
 {id:"cakesize",cat:"產品",title:"蛋糕尺寸與建議人數",
 kw:["蛋糕尺寸","幾吋","幾多人食","人數","雙層","4吋","5吋","6吋","7吋","8吋","幾大個蛋糕","size"],
 body:`您好，感謝您查詢 Pâtisserie Jane ☺️
@@ -1190,7 +1427,22 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 • 5+8吋：24-30人
 • 6+10吋：40-45人
 
-如需訂購，可直接於官網 www.patisseriejane.com 訂購；如有查詢，歡迎 WhatsApp 客服 95388021。`},
+如需訂購，可直接於官網 www.patisseriejane.com 訂購；如有查詢，歡迎 WhatsApp 客服 95388021。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
+
+Cake sizes and recommended servings:
+• 4": serves 2-3
+• 5": serves 4-6
+• 6": serves 7-9
+• 7": serves 10-12
+• 8": serves 13-18
+
+Two-tier cakes:
+• 4"+7": serves 15-18
+• 5"+8": serves 24-30
+• 6"+10": serves 40-45
+
+To place an order, you may order directly on our official website www.patisseriejane.com. For any enquiries, please feel free to WhatsApp our customer service team at 95388021.`},
 {id:"topcakes",cat:"產品",title:"最受歡迎頭三位蛋糕",
 kw:["最受歡迎","推介","推薦","邊款好食","top","熱門","人氣","頭三位","best seller","bestseller"],
 body:`我們最受歡迎的頭三位蛋糕💕💕：
@@ -1199,6 +1451,10 @@ body:`我們最受歡迎的頭三位蛋糕💕💕：
 3. OREO海鹽焦糖忌廉芝士蛋糕
 
 Our top three cakes💕💕：
+1. Ovaltine Pistachio Cake
+2. Earl Grey Yuzu Cake
+3. OREO, Salted Caramel & Cream Cheese Cake`,
+bodyEn:`Our top three cakes 💕💕:
 1. Ovaltine Pistachio Cake
 2. Earl Grey Yuzu Cake
 3. OREO, Salted Caramel & Cream Cheese Cake`},
@@ -1210,7 +1466,14 @@ body:`感謝您選擇本店訂購蛋糕。為了確保出品品質，若您參�
 2. 選 A 款口味但採用 B 款外觀：以所選口味為基本價錢，外觀調整加收 $50。
 3. 若需大量手工裝飾、立體雕塑、曲面處理或加急，將另行報價。
 
-所有改動與費用會在確認訂單前與您確認並列於訂單明細；如製作開始後更改，可能需追加費用。如有任何疑問，歡迎於下單前向客服查詢，感謝您的配合與支持。`},
+所有改動與費用會在確認訂單前與您確認並列於訂單明細；如製作開始後更改，可能需追加費用。如有任何疑問，歡迎於下單前向客服查詢，感謝您的配合與支持。`,
+bodyEn:`Thank you for choosing our cakes. To ensure the quality of our products, if you would like to modify one of the standard designs on our website, please note the following charges:
+
+1. Colour change or minor design adjustment (basic changes): an additional $50 per change.
+2. Choosing the flavour of design A with the appearance of design B: the price is based on the chosen flavour, plus a $50 appearance adjustment fee.
+3. Extensive handcrafted decoration, three-dimensional sculpting, curved-surface work or rush orders will be quoted separately.
+
+All changes and charges will be confirmed with you before the order is finalised and listed in the order details. Changes made after production has begun may incur additional charges. If you have any questions, please feel free to ask our customer service team before placing your order. Thank you for your understanding and support.`},
 {id:"shipping",cat:"訂購送貨",title:"運費、免運、指定時間與多地址",
 kw:["運費","免運","送貨費","delivery fee","shipping","指定時間","精確時間","多地址","幾個地址","兩個地址","送去","九龍運費","港島運費","新界運費","離島","滿1500","滿1,500"],
 body:`您好，感謝您查詢 Pâtisserie Jane ☺️
@@ -1230,7 +1493,25 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 
 多地址配送：由於網站無法輸入多於一個地址，請 WhatsApp 客服（95388021）協助下單。客服會一次過加購所有商品為您取得最大折扣，再根據不同地址於後台拆分訂單。
 
-司機會於到達前約 5-10 分鐘致電；如無合適停車位，將安排路邊取貨。送貨備有保冷服務。`},
+司機會於到達前約 5-10 分鐘致電；如無合適停車位，將安排路邊取貨。送貨備有保冷服務。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
+
+Delivery fees:
+• Kowloon: $150
+• Hong Kong Island: $200
+• New Territories East: $170
+• New Territories West: $200
+• Outlying Islands: $250
+• Store pickup: Free
+
+Free-delivery terms: free delivery to 1 location for orders of $1,500 or above, to 2 locations for orders of $3,000 or above, and so on. For multiple addresses, the higher delivery fees will be waived first.
+
+Delivery time slots: 9:30am-12:00pm, 12:00pm-2:30pm, 2:30pm-5:00pm, 5:00pm-7:30pm.
+If you require a designated exact time (e.g. 3:30pm), a designated-time service fee of $50 per address applies. Even if your order reaches $1,500 for free delivery, the $50 fee still applies.
+
+Multiple delivery addresses: as our website cannot accept more than one address, please WhatsApp our customer service team (95388021) and we will be happy to place the order for you. We will add all items together to secure the best discount for you, then split the order by address in our system.
+
+Our driver will call you around 5-10 minutes before arrival. If no suitable parking is available, we will arrange roadside pickup. All deliveries come with cold-pack service.`},
 {id:"deliverytime",cat:"訂購送貨",title:"送貨時段與注意事項",
 kw:["送貨時段","幾點送","送貨時間","司機","保冷","路邊取貨","幾時到","delivery time"],
 body:`您好，感謝您查詢 Pâtisserie Jane ☺️
@@ -1243,7 +1524,18 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 
 如需指定精確時間（如 3:30pm），需加收 $50 指定時間服務費（即使滿 $1,500 免運，仍需加收 $50）。
 
-司機會於到達前約 5-10 分鐘致電；如無法提供合適停車位地點，將安排路邊取貨。送貨備有保冷服務。`},
+司機會於到達前約 5-10 分鐘致電；如無法提供合適停車位地點，將安排路邊取貨。送貨備有保冷服務。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
+
+Delivery time slots:
+• 9:30am - 12:00pm
+• 12:00pm - 2:30pm
+• 2:30pm - 5:00pm
+• 5:00pm - 7:30pm
+
+If you require a designated exact time (e.g. 3:30pm), a designated-time service fee of $50 applies (even if your order reaches $1,500 for free delivery, the $50 fee still applies).
+
+Our driver will call you around 5-10 minutes before arrival. If no suitable parking is available, we will arrange roadside pickup. All deliveries come with cold-pack service.`},
 {id:"payment",cat:"訂購送貨",title:"付款方式與配件（糖皮牌／心意卡／保溫袋）",
 kw:["付款","payment","payme","fps","轉數快","信用卡","apple pay","alipay","支付寶","wechat","糖皮牌","心意卡","蠟燭","保溫袋","冰包","刀"],
 body:`您好，感謝您查詢 Pâtisserie Jane ☺️
@@ -1257,12 +1549,27 @@ https://www.patisseriejane.com/products/handwritten-fondant-plaque
 
 包裝與配件：
 • 蛋糕附送蠟燭、刀、保溫袋及冰包（送貨與自取皆有）。
-• 手工撻及其他甜品不附送蠟燭、刀、保溫袋及冰包；如需加購保溫袋及冰包，可在門市直接以 $30 購買。`},
+• 手工撻及其他甜品不附送蠟燭、刀、保溫袋及冰包；如需加購保溫袋及冰包，可在門市直接以 $30 購買。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
+
+Payment methods: Credit card (Visa / MasterCard / JCB / UnionPay), PayMe, FPS, Apple Pay, Google Pay, Alipay, WeChat Pay, AMEX (via Apple Pay).
+
+Our Handwritten Fondant Plaque is available as an add-on at the special price of $20. Please add it when purchasing your dessert and state your message in the order remarks (up to 10 Chinese characters / 25 English letters):
+https://www.patisseriejane.com/products/handwritten-fondant-plaque
+
+We provide a complimentary message card; please state your message in the order remarks.
+
+Packaging and accessories:
+• Cakes come with candles, a knife, a cooler bag and an ice pack (for both delivery and pickup).
+• Handmade tartlets and other desserts do not come with candles, a knife, a cooler bag or an ice pack. If you would like a cooler bag and ice pack, they can be purchased at our store for $30.`},
 {id:"order",cat:"訂購送貨",title:"下單指引",
 kw:["點下單","如何下單","點訂","訂購方法","落單","order","網站訂","結帳","checkout"],
 body:`閣下可直接於網站 www.patisseriejane.com 訂購，購物車頁面 (cart) 選擇送貨及付款方式後，點擊「前往結帳」在結帳頁面 (checkout) 可以選擇自取／送貨的日期、時間及地址，以及輸入訂單備註／手寫糖皮牌信息。😉
 
-如需多地址配送，由於網站無法輸入多於一個地址，請 WhatsApp 客服（95388021）協助下單。客服會一次過加購所有商品為您取得最大折扣，再根據不同地址於後台拆分訂單。`},
+如需多地址配送，由於網站無法輸入多於一個地址，請 WhatsApp 客服（95388021）協助下單。客服會一次過加購所有商品為您取得最大折扣，再根據不同地址於後台拆分訂單。`,
+bodyEn:`You may order directly on our website www.patisseriejane.com. On the cart page, choose your delivery and payment methods, then click "Proceed to Checkout". On the checkout page, you can select the pickup/delivery date, time and address, and enter your order remarks / Handwritten Fondant Plaque message. 😉
+
+For multiple delivery addresses, as our website cannot accept more than one address, please WhatsApp our customer service team (95388021) and we will be happy to place the order for you. We will add all items together to secure the best discount for you, then split the order by address in our system.`},
 {id:"urgent",cat:"訂購送貨",title:"急單安排",
 kw:["急單","即日","今日要","聽日要","明日","趕住","urgent","same day","現貨","後天","預訂後天","23:59"],
 body:`您好，感謝您查詢 Pâtisserie Jane ☺️
@@ -1275,6 +1582,15 @@ body:`您好，感謝您查詢 Pâtisserie Jane ☺️
 
 如需預訂後天的甜品，請務必於今日 23:59 前於本店官網完成訂購程序。若未能在上述時間前完成訂購，本工作室可能無法接單或保證供應，敬請見諒。
 
+If you wish to order desserts for the day after tomorrow, please complete your order and payment on our official website by 23:59 today. If the ordering process is not completed by this deadline, our studio may be unable to accept the order or guarantee availability. We appreciate your understanding.`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane ☺️
+
+Rush orders for handmade tartlets: same-day / next-day rush orders are available. Please select the nearest date on our website and state the correct date in the order remarks. After placing your order, please provide your order number; the change is only confirmed once our customer service team replies that the details have been updated.
+
+Rush orders for cakes: same-day orders are limited to the flavours available in store that day. We generally recommend ordering 3-4 days in advance.
+
+Rush orders for other desserts: please WhatsApp our customer service team (95388021) to discuss.
+
 If you wish to order desserts for the day after tomorrow, please complete your order and payment on our official website by 23:59 today. If the ordering process is not completed by this deadline, our studio may be unable to accept the order or guarantee availability. We appreciate your understanding.`},
 {id:"refund",cat:"售後政策",title:"退款與取消訂單",
 kw:["退款","取消","退錢","refund","cancel","積分","改期","唔要喇"],
@@ -1284,7 +1600,14 @@ body:`您好，感謝您查詢 Pâtisserie Jane。
 
 已付金額可改為本店積分，有效期為原本送貨日起計 6 個月，可用於更改日期或選購同等價值商品。
 
-感謝您的理解與支持。`},
+感謝您的理解與支持。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane.
+
+We do not offer refunds. For other arrangements, please feel free to WhatsApp our customer service team (95388021) to discuss.
+
+The amount paid can be converted into store credit, valid for 6 months from the original delivery date, which can be used to change the date or to purchase items of the same value.
+
+Thank you for your understanding and support.`},
 {id:"weather",cat:"售後政策",title:"惡劣天氣安排",
 kw:["惡劣天氣","打風","風球","八號","8號","三號","3號","黑雨","紅雨","黃雨","暴雨","typhoon","weather"],
 body:`您好，感謝您查詢 Pâtisserie Jane。
@@ -1295,7 +1618,16 @@ body:`您好，感謝您查詢 Pâtisserie Jane。
 - 如於 16:00 前除下：訊號除下後 2 小時安排自取／送貨。
 - 如 16:00 仍懸掛：當日送貨／自取取消，顧客可於 2 天內取貨或改期。
 
-如有任何查詢，歡迎 WhatsApp 客服 95388021。`},
+如有任何查詢，歡迎 WhatsApp 客服 95388021。`,
+bodyEn:`Hello, thank you for enquiring with Pâtisserie Jane.
+
+Severe weather arrangements:
+• Typhoon Signal No. 3 / Amber or Red Rainstorm Warning: delivery and pickup as usual.
+• Typhoon Signal No. 8 / Black Rainstorm Warning:
+- If lowered before 16:00: pickup/delivery will be arranged 2 hours after the signal is lowered.
+- If still in force at 16:00: delivery/pickup for that day will be cancelled; you may collect your order within 2 days or reschedule.
+
+For any enquiries, please feel free to WhatsApp our customer service team at 95388021.`},
 {id:"boxsize",cat:"包裝保存",title:"盒子尺寸（手工撻盒／蛋糕盒）",
 kw:["盒尺寸","盒子尺寸","box size","幾大個盒","盒幾大","35x29","蛋糕盒","撻盒"],
 body:`手工撻盒 🥧 Box size of tartlets
@@ -1311,7 +1643,21 @@ body:`手工撻盒 🥧 Box size of tartlets
 4吋+6吋：21x21x35cm
 5吋+8吋：25.5x25.5x35cm
 
-如需查詢其他盒子尺寸，歡迎 WhatsApp 客服 95388021，我們樂意為您確認。`},
+如需查詢其他盒子尺寸，歡迎 WhatsApp 客服 95388021，我們樂意為您確認。`,
+bodyEn:`Box size of tartlets 🥧
+12 pieces: 35x29x7cm
+6 pieces: 20x29x7cm
+
+Cake Box Size 🎂
+4": 15.5x15.5x22cm
+5": 18x18x22cm
+6": 21x21x22cm
+7": 25.5x25.5x27cm
+8": 25.5x25.5x27cm
+4"+6": 21x21x35cm
+5"+8": 25.5x25.5x35cm
+
+If you would like to enquire about other box sizes, please feel free to WhatsApp our customer service team at 95388021 and we will be happy to confirm for you.`},
 {id:"stickers",cat:"包裝保存",title:"貼紙收費（Thank You／客製化／自備代貼）",
 kw:["貼紙","sticker","thank you貼紙","客製化貼紙","自備貼紙","代貼","代印"],
 body:`本店 Thank You 貼紙每張 $2。如需客製化貼紙，我們可代為印製及黏貼，價格為每張 $5。
@@ -1320,7 +1666,10 @@ body:`本店 Thank You 貼紙每張 $2。如需客製化貼紙，我們可代為
 
 Our "Thank You" stickers are $2 each. If you require custom stickers, we can print and apply them for you at $5 per sticker.
 
-If you provide your own stickers, we offer a sticker application service for a one-time fee of $50 (regardless of quantity). If you purchase and request application for 600 or more handmade tarts in a single order, the application service fee will be waived.`},
+If you provide your own stickers, we offer a sticker application service for a one-time fee of $50 (regardless of quantity). If you purchase and request application for 600 or more handmade tarts in a single order, the application service fee will be waived.`,
+bodyEn:`Our "Thank You" stickers are $2 each. If you require customised stickers, we can print and apply them for you at $5 per sticker.
+
+If you provide your own stickers, we also offer a sticker application service for a one-time fee of $50 (regardless of quantity). If you purchase and request application for 600 or more handmade tartlets in a single order, the application service fee will be waived.`},
 {id:"storage",cat:"包裝保存",title:"保存方法（手工撻／蛋糕／曲奇／甜品塔）",
 kw:["保存","儲存","放幾耐","雪櫃","冷藏","室溫","解凍","過夜","storage","keep","甜品塔保存"],
 body:`🥧 Artisanal Tartlets 手工撻
@@ -1341,27 +1690,50 @@ Store at room temperature for up to 3 days, or refrigerate for up to 7 days.
 
 🍩 Dessert Tower 甜品塔
 室溫可存放最長 4 小時；如需隔夜保存，請冷藏（0-4°C），可保存最多 2 天（食用前請提前 30 分鐘解凍）。
-Keep at room temperature for up to 4 hours. For overnight storage, refrigerate (0–4°C) for up to 2 days. Remove from the refrigerator 30 minutes before serving.`}
+Keep at room temperature for up to 4 hours. For overnight storage, refrigerate (0–4°C) for up to 2 days. Remove from the refrigerator 30 minutes before serving.`,
+bodyEn:`🥧 Artisanal Tartlets
+Ready to eat — no thawing required. Please refrigerate promptly after pickup (0-4°C). Keep at room temperature for up to 2 hours, or store in the refrigerator for up to 2 days.
+
+🎂 Cakes
+Best consumed on the same day. If not eaten immediately, please refrigerate promptly (0-4°C) and consume within 2 days.
+
+🍪 New York Cookies
+• Soft Cookies
+Store at room temperature for up to 5 days, or refrigerate for up to 7 days.
+• Filled Cookies
+Store at room temperature for up to 3 days, or refrigerate for up to 7 days.
+
+🍩 Dessert Tower
+Keep at room temperature for up to 4 hours. For overnight storage, refrigerate (0-4°C) for up to 2 days. Please remove it from the refrigerator 30 minutes before serving.`}
 ];
 
 var CATS=["全部","產品","訂購送貨","包裝保存","售後政策"];
 var activeCat="全部";
 
+function tplBodyLang(t,lang){
+return pickLang(t.body, t.bodyEn||t.body, lang||replyLang);
+}
 function tplCard(t, extra){
 extra=extra||{};
 return '<article class="tpl'+(extra.open?" open":"")+'" data-tpl="'+t.id+'">'
 +'<div class="cat">'+(extra.rank?'<span class="rank">第 '+extra.rank+' 啱</span>':"")+esc(t.cat)+'</div>'
 +'<h3>'+esc(t.title)+'</h3>'
 +(extra.matched?'<div class="matched">配對到：'+esc(extra.matched.join("、"))+'</div>':"")
-+'<div class="body">'+esc(t.body)+'</div>'
-+'<div class="tpl-actions"><button type="button" class="btn" data-toggle="'+t.id+'">'+(extra.open?"收起":"展開全文")+'</button>'
-+'<button type="button" class="btn primary" data-copy="'+t.id+'">複製回覆</button></div></article>';
++'<div class="body">'+esc(tplBodyLang(t))+'</div>'
++'<div class="tpl-actions"><button type="button" class="btn primary" data-copy="'+t.id+'">'+langCopyLabel()+'</button>'
++'<button type="button" class="btn" data-copy-zh="'+t.id+'">複製中文</button>'
++'<button type="button" class="btn" data-copy-en="'+t.id+'">複製英文</button>'
++'<button type="button" class="btn" data-toggle="'+t.id+'">'+(extra.open?"收起":"展開全文")+'</button></div></article>';
 }
 function bindTplButtons(root){
-root.querySelectorAll("[data-copy]").forEach(function(btn){
+[["data-copy",null],["data-copy-zh","zh"],["data-copy-en","en"]].forEach(function(pair){
+root.querySelectorAll("["+pair[0]+"]").forEach(function(btn){
 btn.addEventListener("click",function(){
-var t=TEMPLATES.filter(function(x){return x.id===btn.getAttribute("data-copy");})[0];
-if(t) copyText(t.body,"已複製「"+t.title+"」");
+var t=TEMPLATES.filter(function(x){return x.id===btn.getAttribute(pair[0]);})[0];
+if(!t) return;
+var lang=pair[1]||replyLang;
+copyText(tplBodyLang(t,lang),"已複製「"+t.title+"」"+(lang==="en"?"英文版":lang==="both"?"中英雙語版":"中文版"));
+});
 });
 });
 root.querySelectorAll("[data-toggle]").forEach(function(btn){
@@ -1376,7 +1748,7 @@ var q=($("tplSearch").value||"").trim().toLowerCase();
 var list=TEMPLATES.filter(function(t){
 if(activeCat!=="全部" && t.cat!==activeCat) return false;
 if(!q) return true;
-var hay=(t.title+" "+t.cat+" "+t.kw.join(" ")+" "+t.body).toLowerCase();
+var hay=(t.title+" "+t.cat+" "+t.kw.join(" ")+" "+t.body+" "+(t.bodyEn||"")).toLowerCase();
 return q.split(/\s+/).every(function(w){return hay.indexOf(w)>-1;});
 });
 $("tplGrid").innerHTML=list.map(function(t){return tplCard(t);}).join("");
@@ -2194,22 +2566,175 @@ if(p.u) L.push("官網連結："+p.u);
 L.push("如需訂購，歡迎話我知想要邊款同邊日取貨，我再幫您跟進。");
 return L.join("\n");
 }
+
+/* ---- 產品百科英文翻譯（產品名用官網英文名，規格/口味/保存逐項對應） ---- */
+var ENCY_NAME_EN_FALLBACK={
+"栗子紅茶蛋糕":"Chestnut & Black Tea Cake",
+"幻彩夢境雙層蛋糕":"Pastel Fantasy 2 Tier Cake",
+"彩虹雙層蛋糕 [粉藍]":"Rainbow Piñata 2 Tier Cake [Blue]",
+"雲石抹茶紅莓曲奇":"Marble Matcha Cranberry Cookies",
+"開心果杯子蛋糕":"Pistachio Cupcake",
+"雲霞蛋白餅棒棒糖 (20件)":"Rosy Clouds Meringue Lollipop (20PCS)",
+"保溫袋":"Cooler Bag",
+"散水餅禮盒":"Farewell Gift Box"
+};
+function encyNameEn(p){
+if(p.e) return p.e;
+if(ENCY_NAME_EN_FALLBACK[p.n]) return ENCY_NAME_EN_FALLBACK[p.n];
+return p.n;
+}
+function translateSpec(label){
+var t=String(label||"").trim();
+var m=t.match(/^(.+?)（([\d\-]+)人）$/);
+if(m) return translateSpec(m[1])+" (serves "+m[2]+")";
+var exact={
+"單件（迷你）":"Single piece (mini)","單件（標準）":"Single piece (standard)","單件":"Single piece",
+"12件禮盒":"12-pc gift box","6件禮盒":"6-pc gift box","6件裝":"Set of 6",
+"6件裝（優惠價）":"Set of 6 (special price)","另一規格":"Another option",
+"240毫升":"240 ml","圓筒禮盒":"Cylinder gift box","獨立包裝":"Individually wrapped",
+"優惠價":"Special price","加購優惠價":"Add-on special price",
+"每個額外吉盒":"Per extra empty box","官網未列明":"Not listed on the website",
+"單一規格":"Standard option","規格":"Option"
+};
+if(exact[t]) return exact[t];
+if(/^指定時間送/.test(t)) return "Designated-time delivery add-on (e.g. 3:30 PM)";
+m=t.match(/^迷你(\d+)件$/); if(m) return "Mini, "+m[1]+" pcs";
+m=t.match(/^標準(\d+)件$/); if(m) return "Standard, "+m[1]+" pcs";
+m=t.match(/^(\d+)件（優惠價）$/); if(m) return m[1]+" pcs (special price)";
+m=t.match(/^(\d+)件$/); if(m) return m[1]+" pcs";
+m=t.match(/^(\d+)件裝$/); if(m) return "Set of "+m[1];
+m=t.match(/^(.+?)直徑$/); if(m) return m[1]+" diameter";
+return t.replace(/件/g," pcs").replace(/毫升/g," ml").replace(/直徑/g," diameter");
+}
+var ENCY_STORAGE_EN={
+"室溫保存：最多1小時；冷藏（0-4°C）保存：最多2天":"Keep at room temperature for up to 1 hour; refrigerate (0-4°C) for up to 2 days",
+"室溫保存：最多2小時 / 冷藏（0-4°C）保存：最多2天":"Keep at room temperature for up to 2 hours / refrigerate (0-4°C) for up to 2 days",
+"室溫保存：最多2小時；冷藏（0-4°C）保存：最多2天":"Keep at room temperature for up to 2 hours; refrigerate (0-4°C) for up to 2 days",
+"室溫保存：最多4小時；冷藏（0-4°C）保存：最多2天（食用前請提前30分鐘取出解凍）":"Keep at room temperature for up to 4 hours; refrigerate (0-4°C) for up to 2 days (please take it out 30 minutes before serving to let it come to temperature)",
+"室溫保存：最多2星期":"Keep at room temperature for up to 2 weeks",
+"室溫保存：最多2星期；獨立包裝":"Keep at room temperature for up to 2 weeks; individually wrapped",
+"室溫保存：最多5天":"Keep at room temperature for up to 5 days",
+"室溫保存：最多3天":"Keep at room temperature for up to 3 days",
+"室溫保存：最多1個月":"Keep at room temperature for up to 1 month",
+"冷藏（0-4°C）保存：最多3個月":"Refrigerate (0-4°C) for up to 3 months",
+"冷藏（0-4°C）保存：最多5天":"Refrigerate (0-4°C) for up to 5 days"
+};
+var ENCY_FIELD_EN={
+"士多啤梨":"Strawberry","提拉米蘇":"Tiramisu","桂花杞子":"Osmanthus & Goji Berry",
+"檸檬蛋白霜":"Lemon & Meringue","法式栗子":"Mont Blanc","烏龍柚子":"Oolong Yuzu",
+"芒果百香果":"Mango Passion Fruit","茉莉花茶香提":"Jasmine Tea Grape",
+"鐵觀音麻糬朱古力":"Ti Kuan Yin Mochi Chocolate","開心果紅莓":"Pistachio Raspberry",
+"香橙朱古力":"Orange Chocolate","黑森林":"Black Forest",
+"伯爵茶蛋糕配芝士內餡，面頭唧上香緹忌廉":"Earl Grey cake with a cheese filling, topped with piped Chantilly cream",
+"顏色10款可選；口味4-5款可選（具體款式見官網產品頁）":"10 colours to choose from; 4-5 flavours to choose from (please see the product page on our website for details)",
+"無上層口味選項；顏色8款可選":"No top-tier flavour options; 8 colours to choose from",
+"開心果紅莓、香橙朱古力、桂花杞子、芒果熱情果、黑森林、法式栗子、士多啤梨、烏龍柚子、茉莉花茶香堤、鐵觀音麻糬朱古力、提拉米蘇、檸檬蛋白霜":"Pistachio Raspberry, Orange Chocolate, Osmanthus & Goji Berry, Mango Passion Fruit, Black Forest, Mont Blanc, Strawberry, Oolong Yuzu, Jasmine Tea Grape, Ti Kuan Yin Mochi Chocolate, Tiramisu, Lemon & Meringue",
+"開心果紅莓、香橙朱古力、桂花杞子、芒果百香果、黑森林、法式栗子、士多啤梨、烏龍柚子、茉莉花茶香堤、鐵觀音麻糬朱古力、提拉米蘇、檸檬蛋白霜":"Pistachio Raspberry, Orange Chocolate, Osmanthus & Goji Berry, Mango Passion Fruit, Black Forest, Mont Blanc, Strawberry, Oolong Yuzu, Jasmine Tea Grape, Ti Kuan Yin Mochi Chocolate, Tiramisu, Lemon & Meringue",
+"Oreo 藍莓、焙茶杏仁提子乾、燕麥無花果、合桃朱古力、雲石抹茶紅莓、海鹽朱古力":"Oreo & Blueberry, Houjicha Almond & Raisins, Oatmeal & Fig, Chocolate & Pecan, Marble Matcha Cranberry, Sea Salt Chocolate",
+"榛子朱古力流心、花生焦糖流心、紅絲絨忌廉芝士流心、伯爵茶開心果麻糬夾心、芝麻紅莓流心、S'more 棉花糖流心":"Chocolate & Hazelnut Filling, Peanut Butter & Caramel Filling, Red Velvet & Cream Cheese Filling, Earl Grey Pistachio & Mochi, Sesame & Cranberry Filling, S'more & Marshmallow Filling",
+"每支由2件迷你冬甩組成，可自選顏色及味道":"Each stick is made up of 2 mini doughnuts; you may choose the colours and flavours",
+"口味可選：抹茶、特濃朱古力、檸檬罌粟籽、伯爵茶":"Flavours to choose from: Matcha, Dark Chocolate, Lemon Poppy Seed, Earl Grey",
+"三款：香橙61%朱古力布朗尼、士多啤梨白朱古力布朗尼、繽紛樂子布朗尼（榛子醬）":"Three flavours: Orange 61% Chocolate Brownie, Strawberry White Chocolate Brownie, Bueno Brownie (hazelnut spread)",
+"四款：特濃朱古力棉花糖、玫瑰士多啤梨、抹茶紅莓、榛子朱古力":"Four flavours: Dark Chocolate Marshmallow, Rose Strawberry, Matcha Cranberry, Hazelnut Chocolate",
+"12月19日至25日共七款：雪球曲奇、丹麥曲奇（紅絲絨及抹茶兩款風味）、開心果紅莓蝴蝶酥、杏仁瓦片、黑朱古力脆脆、朱古力紅茶香橙曲奇、聖誕造型牛油曲奇":"Seven items from 19 to 25 December: Snowball Cookies, Danish Cookies (Red Velvet and Matcha), Pistachio Raspberry Palmiers, Almond Tuiles, Dark Chocolate Crunch, Chocolate Black Tea & Orange Cookies, Christmas-shaped Butter Cookies",
+"客人可選蛋白餅、薑餅、雪球曲奇、朱古力紅茶香橙曲奇及薑餅曲奇；官網描述另列雪球曲奇、丹麥曲奇（紅絲絨及抹茶）、朱古力紅茶香橙曲奇、造型薑餅曲奇、黑朱古力脆脆、聖誕蛋白餅":"You may choose from Meringues, Gingerbread, Snowball Cookies, Chocolate Black Tea & Orange Cookies and Gingerbread Cookies; our website also lists Snowball Cookies, Danish Cookies (Red Velvet and Matcha), Chocolate Black Tea & Orange Cookies, Shaped Gingerbread Cookies, Dark Chocolate Crunch and Christmas Meringues",
+"白朱古力、黑朱古力及抹茶三款口味；雪人、聖誕樹等節日造型":"Three flavours: White Chocolate, Dark Chocolate and Matcha; festive shapes such as snowmen and Christmas trees",
+"抹茶朱古力外殼配白朱古力花朵裝飾，內藏小山園若竹抹茶粉和白朱古力":"Matcha chocolate shell decorated with white chocolate flowers, filled with Koyamaen Wakatake matcha powder and white chocolate",
+"牛奶朱古力外殼以咖啡粉裝飾，內藏即磨咖啡粉":"Milk chocolate shell decorated with coffee powder, filled with freshly ground coffee powder",
+"牛奶朱古力外殼以烘烤過的榛子裝飾，內藏榛子朱古力軟心":"Milk chocolate shell decorated with roasted hazelnuts, filled with a hazelnut chocolate centre",
+"牛奶朱古力外殼以棉花糖裝飾，內藏Valrhona可可粉":"Milk chocolate shell decorated with marshmallow, filled with Valrhona cocoa powder",
+"白朱古力外殼配玫瑰花瓣裝飾，內藏玫瑰白朱古力":"White chocolate shell decorated with rose petals, filled with rose white chocolate",
+"焦糖朱古力外殼，內藏白朱古力和香濃花生醬軟心方塊":"Caramel chocolate shell, filled with white chocolate and rich peanut butter centre cubes",
+"伯爵茶與新鮮蘋果":"Earl Grey tea and fresh apple",
+"新鮮士多啤梨與玫瑰":"Fresh strawberry and rose",
+"分盒盒型：1 / 2 / 3 / 4 / 6 / 12件盒":"Box sizes for splitting: boxes of 1 / 2 / 3 / 4 / 6 / 12 pieces",
+"4.5cm直徑":"4.5cm diameter","6.5cm直徑":"6.5cm diameter",
+"尺寸：6cm直徑；獨立包裝；將240毫升熱牛奶倒入":"Size: 6cm diameter; individually wrapped; pour in 240 ml of hot milk",
+"容量：240毫升":"Capacity: 240 ml",
+"7\"直徑，建議6-10人":"7\" diameter, serves 6-10",
+"6.5cm直徑 x 12件":"6.5cm diameter x 12 pcs",
+"4.5cm直徑 x 12件":"4.5cm diameter x 12 pcs",
+"冬甩尺寸：4cm直徑":"Doughnut size: 4cm diameter",
+"6件裝；尺寸官網未列明":"Set of 6; size not listed on our website",
+"尺寸：6.5cm直徑 x 6件":"Size: 6.5cm diameter x 6 pcs",
+"尺寸：8cm直徑 x 10cm高":"Size: 8cm diameter x 10cm high",
+"尺寸：6cm直徑；獨立包裝":"Size: 6cm diameter; individually wrapped",
+"中文：最多8個字；英文：最多25個字母（不計算空格）；請於結帳時備註訊息":"Chinese: up to 8 characters; English: up to 25 letters (spaces not counted); please leave your message in the order remarks at checkout",
+"禮盒款式需於訂單備註列明，例如額外五個1件盒／額外一個6件盒":"Please specify the box style in the order remarks, e.g. five extra 1-piece boxes / one extra 6-piece box",
+"12月1日開始出貨，請選擇12月1日後取貨":"Available for dispatch from 1 December; please choose a pickup date after 1 December",
+"最後取貨日期為2026年4月24日":"Last pickup date: 24 April 2026",
+"口味差價：多數款上層揀阿華田開心果平HK$30（以4\"+7\"為基準）；組合價會因口味選擇而變，以官網結算為準":"Flavour price difference: for most designs, choosing Ovaltine Pistachio for the top tier is HK$30 less (based on the 4\"+7\" size); the combined price varies with your flavour choices, and the final price at checkout on our website shall prevail",
+"加購優惠價 HK$20":"Add-on special price HK$20",
+"20件":"20 pcs"
+};
+function translateEncyField(text){
+var t=String(text||"").trim();
+if(!t) return "";
+if(ENCY_STORAGE_EN[t]) return ENCY_STORAGE_EN[t];
+if(ENCY_FIELD_EN[t]) return ENCY_FIELD_EN[t];
+if(t.indexOf("上層可選10款")===0){
+var base="Top tier — 10 flavours to choose from: Taro & Brown Sugar Mochi, Chestnut & Black Tea, OREO Salted Caramel & Cream Cheese, Champagne Rose, Earl Grey Yuzu, Houjicha Purple Yam & Mochi, Hazelnut Chocolate, Passion Fruit White Chocolate, Ovaltine Pistachio, Black Forest. Bottom tier — 12 flavours to choose from: the 10 top-tier flavours plus Strawberry and Shine Muscat Oolong (fruit flavours can only go in the bottom tier, as they are too heavy for the top tier).";
+if(t.indexOf("幻彩款上層另有藍莓檸檬")>-1) base+=" Exception: for the Pastel Fantasy design, Blueberry Lemon is also available for the top tier.";
+else if(t.indexOf("彩虹款上層另有經典彩虹（含糖果）；下層揀士多啤梨／香提烏龍／呂宋芒貴HK$30")>-1) base+=" Exception: for the Rainbow design, Classic Rainbow (with candies) is also available for the top tier; choosing Strawberry / Shine Muscat Oolong / Carabao Mango for the bottom tier costs HK$30 more.";
+else if(t.indexOf("彩虹款上層另有經典彩虹（含糖果）")>-1) base+=" Exception: for the Rainbow design, Classic Rainbow (with candies) is also available for the top tier.";
+else if(t.indexOf("長壽款上層另有藍莓檸檬、士多啤梨、紅絲絨，下層另有藍莓檸檬、呂宋芒等")>-1) base+=" Exception: for the Longevity design, Blueberry Lemon, Strawberry and Red Velvet are also available for the top tier, and Blueberry Lemon, Carabao Mango and more for the bottom tier.";
+else if(t.indexOf("長壽款上層另有藍莓檸檬、士多啤梨，下層另有藍莓檸檬、呂宋芒等")>-1) base+=" Exception: for the Longevity design, Blueberry Lemon and Strawberry are also available for the top tier, and Blueberry Lemon, Carabao Mango and more for the bottom tier.";
+return base;
+}
+return translateSpec(t);
+}
+function encyReplyEn(p){
+var L=["Hello, here are the details of our "+encyNameEn(p)+":"];
+var priced=p.v.filter(function(v){return v[1]!=null;});
+if(priced.length){priced.forEach(function(v){L.push("・"+translateSpec(v[0])+": "+money(v[1]));});}
+else L.push("・Price: not listed on our website; I will confirm it for you and get back to you shortly");
+if(p.z) L.push("Size / specifications: "+translateEncyField(p.z));
+if(p.f) L.push("Flavours / options: "+translateEncyField(p.f));
+if(p.s) L.push("Storage: "+translateEncyField(p.s));
+if(p.m) L.push("Minimum order: "+translateEncyField(p.m));
+if(p.l) L.push("Pre-order / pickup: "+translateEncyField(p.l));
+if(p.t) L.push(translateEncyField(p.t));
+if(p.u) L.push("Website link: "+p.u);
+L.push("If you would like to order, please let me know which item you would like and your preferred pickup date, and I will be happy to follow up for you.");
+return L.join("\n");
+}
+function encyReplyLang(p,lang){
+return pickLang(encyReply(p), encyReplyEn(p), lang||replyLang);
+}
+
 function encyCard(p){
+var showZh=replyLang!=="en", showEn=replyLang!=="zh";
 var rows=p.v.map(function(v){
-return '<tr><td>'+esc(v[0]==="官網未列明"?"規格":v[0])+'</td><td class="pr">'+(v[1]!=null?money(v[1]):"官網未列明")+'</td></tr>';
+var zhLabel=v[0]==="官網未列明"?"規格":v[0];
+var label=showZh&&showEn? zhLabel+" / "+translateSpec(zhLabel)
+: showEn? translateSpec(zhLabel): zhLabel;
+var price=v[1]!=null?money(v[1]):(showEn&&!showZh?"Not listed on website":"官網未列明");
+return '<tr><td>'+esc(label)+'</td><td class="pr">'+esc(price)+'</td></tr>';
 }).join("");
 var extra="";
-if(p.z) extra+='<div class="prow2"><b>規格：</b>'+esc(p.z)+'</div>';
-if(p.f) extra+='<div class="prow2"><b>口味／選項：</b>'+esc(p.f)+'</div>';
-if(p.s) extra+='<div class="prow2"><b>保存：</b>'+esc(p.s)+'</div>';
-if(p.m) extra+='<div class="prow2"><b>最少訂購：</b>'+esc(p.m)+'</div>';
-if(p.l) extra+='<div class="prow2"><b>預訂／取貨：</b>'+esc(p.l)+'</div>';
-if(p.t) extra+='<div class="prow2">'+esc(p.t)+'</div>';
+function extraRow(zhLabel,enLabel,val){
+if(!val) return;
+if(showZh) extra+='<div class="prow2"><b>'+zhLabel+'</b>'+esc(val)+'</div>';
+if(showEn) extra+='<div class="prow2"><b>'+enLabel+'</b>'+esc(translateEncyField(val))+'</div>';
+}
+extraRow("規格：","Size / specifications: ",p.z);
+extraRow("口味／選項：","Flavours / options: ",p.f);
+extraRow("保存：","Storage: ",p.s);
+extraRow("最少訂購：","Minimum order: ",p.m);
+extraRow("預訂／取貨：","Pre-order / pickup: ",p.l);
+if(p.t){
+if(showZh) extra+='<div class="prow2">'+esc(p.t)+'</div>';
+if(showEn) extra+='<div class="prow2">'+esc(translateEncyField(p.t))+'</div>';
+}
 var link=p.u?'<a class="btn" href="'+esc(p.u)+'" target="_blank" rel="noopener">官網產品頁</a>':"";
-return '<article class="pcard"><div class="cat">'+esc(p.g.join(" · "))+'</div><h3>'+esc(p.n)+'</h3>'
-+(p.e?'<div class="en">'+esc(p.e)+'</div>':"")
+var title=showEn&&!showZh? encyNameEn(p): p.n;
+var subtitle=showZh&&showEn? encyNameEn(p): (showEn? p.n: (p.e||""));
+return '<article class="pcard"><div class="cat">'+esc(p.g.join(" · "))+'</div><h3>'+esc(title)+'</h3>'
++(subtitle&&subtitle!==title?'<div class="en">'+esc(subtitle)+'</div>':"")
 +'<table class="ptable">'+rows+'</table>'+extra+'<div class="spacer"></div>'
-+'<div class="pcard-actions"><button type="button" class="btn primary" data-ency-copy="'+p.id+'">複製回覆</button>'
++'<div class="pcard-actions"><button type="button" class="btn primary" data-ency-copy="'+p.id+'">'+langCopyLabel()+'</button>'
++'<button type="button" class="btn" data-ency-copy-zh="'+p.id+'">複製中文</button>'
++'<button type="button" class="btn" data-ency-copy-en="'+p.id+'">複製英文</button>'
 +'<button type="button" class="btn" data-ency-add="'+p.id+'">加入計價</button>'+link+'</div></article>';
 }
 function renderEncyc(){
@@ -2243,10 +2768,15 @@ var ap=ENCYC[Number(addBtn.getAttribute("data-ency-add"))];
 if(ap) addFromEncyc(ap);
 return;
 }
+var btnZh=e.target.closest?e.target.closest("[data-ency-copy-zh]"):null;
+var btnEn=e.target.closest?e.target.closest("[data-ency-copy-en]"):null;
 var btn=e.target.closest?e.target.closest("[data-ency-copy]"):null;
-if(!btn) return;
-var p=ENCYC[Number(btn.getAttribute("data-ency-copy"))];
-if(p) copyText(encyReply(p),"已複製「"+p.n+"」回覆，可以貼俾客人");
+var useBtn=btnZh||btnEn||btn;
+if(!useBtn) return;
+var p=ENCYC[Number(useBtn.getAttribute(btnZh?"data-ency-copy-zh":btnEn?"data-ency-copy-en":"data-ency-copy"))];
+if(!p) return;
+var lang=btnZh?"zh":btnEn?"en":replyLang;
+copyText(encyReplyLang(p,lang),"已複製「"+p.n+"」"+(lang==="en"?"英文":lang==="both"?"中英雙語":"中文")+"回覆，可以貼俾客人");
 });
 $("encySearch").addEventListener("input",renderEncyc);
 
@@ -2403,7 +2933,7 @@ state.catalog.forEach(function(item){
 if(item.pid===p.id && item.spec===variant[0] && item.price===price) existing=item;
 });
 if(existing) existing.qty+=qty;
-else state.catalog.push({pid:p.id,name:p.n,spec:variant[0],price:price,qty:qty,
+else state.catalog.push({pid:p.id,name:p.n,nameEn:encyNameEn(p),spec:variant[0],price:price,qty:qty,
 unit:catalogUnit(p,variant[0]),pieces:pieces,eligible:pieces>0,
 isTart:p.g.indexOf("手工撻")>-1});
 buildCatalogLines();
@@ -2490,6 +3020,26 @@ $("slNextBar").hidden = name!=="shopline";
 document.body.classList.toggle("sl-mode", name==="shopline");
 }
 
+/* ================= 語言切換 ================= */
+function applyLang(lang,announce){
+if(lang!=="zh"&&lang!=="en"&&lang!=="both") lang="zh";
+replyLang=lang;
+try{window.localStorage.setItem("pj-reply-lang",lang);}catch(e){}
+document.querySelectorAll("[data-lang]").forEach(function(btn){
+btn.setAttribute("aria-pressed", btn.getAttribute("data-lang")===lang?"true":"false");
+});
+$("copyReply").textContent=langCopyLabel();
+$("barCopy").textContent=langCopyLabel();
+renderSummary();
+renderTemplates();
+renderEncyc();
+if(($("question").value||"").trim()) matchQuestion();
+if(announce) toast(lang==="en"?"回覆語言已轉做 English":lang==="both"?"回覆語言已轉做中英雙語":"回覆語言已轉做中文");
+}
+document.querySelectorAll("[data-lang]").forEach(function(btn){
+btn.addEventListener("click",function(){applyLang(btn.getAttribute("data-lang"),true);});
+});
+
 /* ================= 初始化 ================= */
 document.querySelectorAll(".tab").forEach(function(t){
 t.addEventListener("click",function(){switchTab(t.getAttribute("data-tab"));});
@@ -2505,6 +3055,7 @@ buildCatalogCats();
 renderCatalogResults();
 buildCatalogLines();
 renderSummary();
+applyLang(replyLang,false);
 slUpdateProgress();
 
 $("discountMode").addEventListener("change",function(){
@@ -2517,7 +3068,7 @@ $("customDiscount").addEventListener("input",renderSummary);
 $("customScope").addEventListener("change",renderSummary);
 $("ownSticker").addEventListener("change",renderSummary);
 $("addManual").addEventListener("click",function(){
-state.manual.push({name:"",price:"",qty:1}); buildManualRows();
+state.manual.push({name:"",nameEn:"",price:"",qty:1}); buildManualRows();
 var inputs=document.querySelectorAll('[data-manual="name"]');
 if(inputs.length) inputs[inputs.length-1].focus();
 });
@@ -2537,6 +3088,12 @@ toast("已清空，可以重新計過");
 });
 $("copyReply").addEventListener("click",function(){copyText($("replyText").value);});
 $("barCopy").addEventListener("click",function(){copyText($("replyText").value);});
+function copyCalcLang(lang){
+var text=(lang===replyLang)? $("replyText").value: buildReplyLang(calculate(),lang);
+copyText(text,"已複製"+(lang==="en"?"英文":"中文")+"回覆，可以貼俾客人");
+}
+$("copyReplyZh").addEventListener("click",function(){copyCalcLang("zh");});
+$("copyReplyEn").addEventListener("click",function(){copyCalcLang("en");});
 $("regenReply").addEventListener("click",function(){renderSummary();toast("已重新產生回覆");});
 
 $("quickKeywords").innerHTML=QUICK.map(function(k){
