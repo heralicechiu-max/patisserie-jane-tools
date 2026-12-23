@@ -324,7 +324,7 @@
          只影響單卡、複製文字同列印版（send 俾人嘅版本）；匯出 Excel／CSV
          永遠保持原訂單號碼全號。選擇會記住，下次開返跟返上次揀嘅版本。 */
       var ORDER_NO_MODES = [
-        { value: "full", label: "全號" },
+        { value: "full", label: "全號+星號" },
         { value: "tail4", label: "只尾4位" },
         { value: "tail4stars", label: "尾4位+星號" }
       ];
@@ -336,7 +336,7 @@
       })();
       function orderNoModeLabel(mode) {
         var found = ORDER_NO_MODES.filter(function (m) { return m.value === (mode || orderNoMode); })[0];
-        return found ? found.label : "全號";
+        return found ? found.label : "全號+星號";
       }
       var shipmentDate = todayIso();
       var shipmentDateSource = "";
@@ -1167,7 +1167,7 @@
         $("orderno-mode").innerHTML =
           '<div class="mode-row" role="group" aria-label="單號輸出版本">' +
           '<span class="mode-label">單號輸出版本</span>' + chips + "</div>" +
-          '<p class="mode-note">複製文字、列印版同單卡跟呢個版本；匯出 Excel／CSV 保持原訂單號碼全號唔改（原表欄位要求）。</p>';
+          '<p class="mode-note">複製文字、列印版同單卡跟呢個版本；「全號+星號」同「尾4位+星號」遇到尾4位撞號都會加 */**/*** 提醒分辨，冇撞號唔加星。匯出 Excel／CSV 保持原訂單號碼全號唔改、唔加星（原表欄位要求）。</p>';
       }
       function renderDuplicateAlert(allClassified) {
         var sortedOrders = allClassified.map(function (x) { return x.order; });
@@ -2279,7 +2279,7 @@
         var previewDupWarning = duplicateWarningText(sortedPreview);
         var previewRows = sortedPreview.slice(0, 6).map(function (o) {
           return "<tr><td>" + TYPE_LABEL[o.orderType] + "</td><td>" + esc(o.timeLabel || "—") + "</td><td>" +
-            esc(displayOrderNo(o, previewDupStars) || "—") + '</td><td class="addr">' + esc(o.address || "—") + '</td><td class="addr">' +
+            (o.orderNo ? orderNoHtml(o, previewDupStars) : "—") + '</td><td class="addr">' + esc(o.address || "—") + '</td><td class="addr">' +
             esc(o.goodsDisplay || "—") + "</td><td>" + amountLabel(o.amount) + "</td></tr>";
         }).join("");
         wrap.innerHTML = '<div class="card panel">' +
@@ -2808,6 +2808,7 @@
         var lines = [REPORT_TITLE[report] + "（到貨日期 " + shipmentDate + "）共 " + rows.length + " 張"];
         if (orderNoMode === "tail4") lines.push("單號只顯示尾4位。");
         else if (orderNoMode === "tail4stars") lines.push("單號顯示尾4位，撞號嘅單以 *、** 分辨。");
+        else lines.push("單號顯示全號，尾4位撞號嘅單喺全號後以 *、** 分辨。");
         var dupWarning = duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
         if (dupWarning) lines.push(dupWarning);
         rows.forEach(function (x, i) {
@@ -2847,7 +2848,7 @@
             return '<tr' + (x.cls === "foot" ? ' class="foot"' : "") + "><td><strong>" + (i + 1) + "</strong></td>" +
               "<td><strong>" + CLS_STYLE[x.cls].label + "</strong></td>" +
               "<td>" + TYPE_LABEL[o.orderType] + "<br>" + esc(fmtTimeLabel(o)) + "</td>" +
-              "<td>" + (o.orderNo ? "<strong>#" + esc(displayOrderNo(o, dupStars)) + "</strong> " : "") + esc(o.address || "門市自取") +
+              "<td>" + (o.orderNo ? "<strong>#" + orderNoHtml(o, dupStars) + "</strong> " : "") + esc(o.address || "門市自取") +
               (o.goodsDisplay ? "<div><strong>貨品：" + esc(o.goodsDisplay) + "</strong></div>" : "") +
               (o.recipient || o.phone ? '<div style="color:#555">' + esc([o.recipient, o.phone].filter(Boolean).join("・")) + "</div>" : "") + "</td>" +
               "<td>" + amountLabel(o.amount) + "</td>" +
