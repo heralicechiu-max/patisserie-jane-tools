@@ -129,6 +129,13 @@
       .tab[aria-selected="true"] { background: var(--text); color: var(--bg); }
       .spacer { flex: 1; }
       .report-note { margin: .6rem 0 0; font-size: .9rem; color: var(--dim); }
+      .dup-alert {
+        margin-top: 1rem; border-radius: var(--radius); background: var(--review-bg);
+        outline: 2px solid var(--review); padding: .85rem 1rem; font-size: .98rem; line-height: 1.6;
+      }
+      .dup-alert .dup-title { margin: 0; font-weight: 800; color: var(--review); font-size: 1.05rem; }
+      .dup-alert p { margin: .3rem 0 0; overflow-wrap: anywhere; }
+      .dup-stars { color: var(--danger); font-weight: 800; }
       .empty { margin-top: 1.5rem; text-align: center; padding: 1.5rem 1rem; }
       .empty .big { font-size: 1.15rem; font-weight: 700; margin: 0; }
       .empty p { margin: .35rem 0 0; color: var(--dim); font-size: .95rem; }
@@ -213,6 +220,7 @@
         <div id="edit-panel"></div>
 
         <section aria-label="報表">
+          <div id="dup-alert"></div>
           <div class="tabs" role="tablist" aria-label="報表切換" id="report-tabs"></div>
           <p class="report-note" id="report-note"></p>
           <div id="report-body"></div>
@@ -977,6 +985,79 @@
           if (report === "foot") return x.cls === "foot";
           return x.cls === "vehicle" || x.cls === "review";
         });
+      }
+
+      /* ================= 訂單號碼尾四位重複 =================
+         同一批單入面有兩張或以上尾四位數字相同，顯示時喺訂單號碼後加星號
+         分辨：按全部單報表排序，第一張 *、第二張 **、第三張 *** 如此類推；
+         車隊／步兵報表沿用同一星數，同一張單唔會轉星。星號只喺畫面、
+         複製文字同列印顯示，訂單號碼本身同匯出 Excel／CSV 保持原值唔改。
+         冇重複就唔顯示任何星或者提醒。 */
+      function orderNoTail4(orderNo) {
+        var digits = String(orderNo == null ? "" : orderNo)
+          .replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); })
+          .replace(/\D/g, "");
+        return digits.length >= 4 ? digits.slice(-4) : "";
+      }
+      /* sortedOrders 要係全部單報表排序次序，星數先至喺唔同報表一致 */
+      function duplicateTailGroups(sortedOrders) {
+        var byTail = {}, tailOrder = [];
+        sortedOrders.forEach(function (o) {
+          var tail = orderNoTail4(o.orderNo);
+          if (!tail) return;
+          if (!byTail[tail]) { byTail[tail] = []; tailOrder.push(tail); }
+          byTail[tail].push(o);
+        });
+        return tailOrder
+          .filter(function (tail) { return byTail[tail].length > 1; })
+          .map(function (tail) { return { tail: tail, orders: byTail[tail] }; });
+      }
+      function duplicateStarsById(sortedOrders) {
+        var stars = {};
+        duplicateTailGroups(sortedOrders).forEach(function (group) {
+          group.orders.forEach(function (o, i) {
+            stars[o.id] = new Array(i + 2).join("*");
+          });
+        });
+        return stars;
+      }
+      function currentDuplicateStars() {
+        return duplicateStarsById(classifiedOrders().map(function (x) { return x.order; }));
+      }
+      function currentDuplicateWarning() {
+        return duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
+      }
+      function displayOrderNo(o, starsById) {
+        if (!o.orderNo) return "";
+        return o.orderNo + ((starsById && starsById[o.id]) || "");
+      }
+      function duplicateGroupLines(groups, starsById) {
+        return groups.map(function (group) {
+          return "尾四位「" + group.tail + "」共 " + group.orders.length + " 張：" +
+            group.orders.map(function (o) { return "#" + displayOrderNo(o, starsById); }).join("、");
+        });
+      }
+      function duplicateWarningText(sortedOrders) {
+        var groups = duplicateTailGroups(sortedOrders);
+        if (!groups.length) return "";
+        var starsById = duplicateStarsById(sortedOrders);
+        return "注意：有訂單號碼尾四位重複，唔好撈亂——" +
+          duplicateGroupLines(groups, starsById).join("；") +
+          "。單卡、複製文字同列印已喺號碼後加星號分辨（第一張 *、第二張 **，如此類推），" +
+          "匯出 Excel 嘅訂單號碼保持原樣。";
+      }
+      function renderDuplicateAlert(allClassified) {
+        var sortedOrders = allClassified.map(function (x) { return x.order; });
+        var groups = duplicateTailGroups(sortedOrders);
+        if (!groups.length) { $("dup-alert").innerHTML = ""; return; }
+        var starsById = duplicateStarsById(sortedOrders);
+        $("dup-alert").innerHTML = '<div class="dup-alert" role="alert">' +
+          '<p class="dup-title">注意：有訂單號碼尾四位重複，唔好撈亂</p>' +
+          duplicateGroupLines(groups, starsById).map(function (line) {
+            return "<p>" + esc(line) + "</p>";
+          }).join("") +
+          "<p>單卡、複製文字同列印已喺號碼後加星號分辨（第一張 *、第二張 **、第三張 ***，如此類推），" +
+          "同一張單喺全部單／車隊單／步兵單星數一致；匯出 Excel 嘅訂單號碼保持原樣，唔會加星。</p></div>";
       }
       function fmtTimeLabel(o) {
         if (o.timeLabel) return o.timeLabel;
@@ -1761,6 +1842,8 @@
 
       function renderReport() {
         var all = classifiedOrders();
+        renderDuplicateAlert(all);
+        var dupStars = duplicateStarsById(all.map(function (x) { return x.order; }));
         var counts = { all: all.length, vehicle: 0, foot: 0 };
         all.forEach(function (x) {
           if (x.cls === "foot") counts.foot++;
@@ -1808,11 +1891,11 @@
           return;
         }
         $("report-body").innerHTML = '<ol class="orders">' + rows.map(function (x, i) {
-          return orderRowHtml(x, i + 1);
+          return orderRowHtml(x, i + 1, dupStars);
         }).join("") + "</ol>";
       }
 
-      function orderRowHtml(x, index) {
+      function orderRowHtml(x, index, dupStars) {
         var o = x.order, style = CLS_STYLE[x.cls], est = x.est;
         var statusBadge = o.status === "dispatched"
           ? '<span class="badge badge-status">已派</span>'
@@ -1837,7 +1920,7 @@
               '<button type="button" class="btn" data-action="status" data-id="' + o.id + '" data-status="pending">還原待派</button>'
             : '<button type="button" class="btn" data-action="status" data-id="' + o.id + '" data-status="pending">還原待派</button>';
         var overrideHtml = o.orderType === "pickup" ? "" :
-          '<label>分類 <select data-action="override" data-id="' + o.id + '" aria-label="訂單 ' + esc(o.orderNo || o.id) + ' 分類">' +
+          '<label>分類 <select data-action="override" data-id="' + o.id + '" aria-label="訂單 ' + esc(displayOrderNo(o, dupStars) || o.id) + ' 分類">' +
           '<option value="auto"' + (!o.override ? " selected" : "") + ">跟條件自動分</option>" +
           '<option value="foot"' + (o.override === "foot" ? " selected" : "") + ">人手改步兵</option>" +
           '<option value="vehicle"' + (o.override === "vehicle" ? " selected" : "") + ">人手改車隊</option></select></label>";
@@ -1855,7 +1938,9 @@
             : "") +
           '<span class="badge badge-type">' + TYPE_LABEL[o.orderType] + "</span>" +
           '<span class="order-time">' + esc(fmtTimeLabel(o)) + "</span>" +
-          (o.orderNo ? "<span>#" + esc(o.orderNo) + "</span>" : "") +
+          (o.orderNo ? "<span>#" + esc(o.orderNo) +
+            (dupStars && dupStars[o.id] ? '<span class="dup-stars">' + dupStars[o.id] + "</span>" : "") +
+            "</span>" : "") +
           '<span class="order-amount">' + amountLabel(o.amount) + "</span>" + statusBadge + "</div>" +
           '<p class="order-addr">' + esc(o.address || (o.orderType === "pickup" ? "門市自取" : "（未有地址）")) + "</p>" +
           (o.goodsDisplay
@@ -2052,11 +2137,14 @@
             esc(importState.shipmentDateSource || "今日") + " " + esc(importState.shipmentDate) +
             "。請喺上面揀返正確到貨日期，匯出檔名會跟呢日（_a／_d／_w），唔好用出單日命名。</p>";
         }
-        var previewRows = sortOrders(preview.map(function (o, i) {
+        var sortedPreview = sortOrders(preview.map(function (o, i) {
           var copy = {}; for (var k in o) copy[k] = o[k]; copy.id = i; return copy;
-        })).slice(0, 6).map(function (o) {
+        }));
+        var previewDupStars = duplicateStarsById(sortedPreview);
+        var previewDupWarning = duplicateWarningText(sortedPreview);
+        var previewRows = sortedPreview.slice(0, 6).map(function (o) {
           return "<tr><td>" + TYPE_LABEL[o.orderType] + "</td><td>" + esc(o.timeLabel || "—") + "</td><td>" +
-            esc(o.orderNo || "—") + '</td><td class="addr">' + esc(o.address || "—") + '</td><td class="addr">' +
+            esc(displayOrderNo(o, previewDupStars) || "—") + '</td><td class="addr">' + esc(o.address || "—") + '</td><td class="addr">' +
             esc(o.goodsDisplay || "—") + "</td><td>" + amountLabel(o.amount) + "</td></tr>";
         }).join("");
         wrap.innerHTML = '<div class="card panel">' +
@@ -2082,6 +2170,10 @@
             : " 貨品已逐張檢查：步行範圍外 " + goodsVehicleCount + " 張因貨品（蛋糕加其他貨品／7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔）派車隊" +
               (goodsReviewCount ? "、" + goodsReviewCount + " 張貨品認唔到／蛋糕冇寫尺寸，標待確認暫列車隊" : "") + "。") + "</p>" +
           dateNote +
+          (previewDupWarning
+            ? '<div class="dup-alert" role="alert"><p class="dup-title">注意：有訂單號碼尾四位重複，唔好撈亂</p><p>' +
+              esc(previewDupWarning.replace(/^注意：有訂單號碼尾四位重複，唔好撈亂——/, "")) + "</p></div>"
+            : "") +
           (preview.length
             ?  '<div class="preview-wrap"><table class="preview"><thead><tr><th>類型</th><th>時間</th><th>訂單編號</th><th>地址</th><th>貨品（已合併）</th><th>金額</th></tr></thead><tbody>' +
               previewRows + "</tbody></table>" +
@@ -2227,6 +2319,7 @@
         var goodsReview = orders.filter(function (o) {
           return o.orderType !== "pickup" && analyzeGoods(o).status === "review" && !directWalkPriority(o);
         }).length;
+        var dupWarning = duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
         noticeText("已匯入 " + orders.length + " 張訂單並完成分類：步兵單 " + counts.foot + " 張、車隊單 " +
           (counts.vehicle + counts.review) + " 張（待確認 " + counts.review + " 張）、門市自取 " + counts.pickup +
           " 張。" + (directPriority ? "其中 " + directPriority + " 張步行" + settings.directWalkCap + "分鐘內，優先步兵（不論貨品、數量、價錢），單卡已標明步行時間。" : "") +
@@ -2238,7 +2331,8 @@
           "，匯出檔名：全部單 " + shipmentDate + "_a.xlsx、車隊單 " + shipmentDate +
           "_d.xlsx、步兵單 " + shipmentDate + "_w.xlsx。" + multiDateNotice +
           "待確認嘅單可以撳「編輯」改返貨品（例如補返蛋糕尺寸，4\" 即係4寸）、人手揀最近港鐵站同步行分鐘，或者直接改分類。" +
-          "匯出 Excel 會跟返原表欄位同項目，欄寬自動調整好。");
+          "匯出 Excel 會跟返原表欄位同項目，欄寬自動調整好。" +
+          (dupWarning ? dupWarning : ""));
       }
 
       /* ================= 新增／編輯訂單、條件設定 ================= */
@@ -2568,12 +2662,15 @@
       }
       function reportText() {
         var rows = reportRows();
+        var dupStars = currentDuplicateStars();
         var lines = [REPORT_TITLE[report] + "（到貨日期 " + shipmentDate + "）共 " + rows.length + " 張"];
+        var dupWarning = duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
+        if (dupWarning) lines.push(dupWarning);
         rows.forEach(function (x, i) {
           var o = x.order, est = x.est;
           lines.push(
             (i + 1) + ". [" + CLS_STYLE[x.cls].label + "] " + TYPE_LABEL[o.orderType] + " " + fmtTimeLabel(o) +
-            (o.orderNo ? " #" + o.orderNo : "") + " " + (o.address || "門市自取") + " " + amountLabel(o.amount) +
+            (o.orderNo ? " #" + displayOrderNo(o, dupStars) : "") + " " + (o.address || "門市自取") + " " + amountLabel(o.amount) +
             (x.directWalk ? "（步行直達約 " + x.directWalk.minutes + " 分鐘）"
               : est && o.orderType !== "pickup" ? "（總預計約 " + est.total + " 分鐘）" : "") +
             (o.goodsDisplay ? "\n 貨品：" + o.goodsDisplay : "") +
@@ -2587,6 +2684,8 @@
       }
       function showPrint() {
         var rows = reportRows();
+        var dupStars = currentDuplicateStars();
+        var dupWarning = duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
         var prevTitle = document.title;
         document.title = exportFileName(report).replace(/\.xlsx$/, "");
         $("print-view").innerHTML =
@@ -2596,13 +2695,14 @@
           '<div class="print-main"><h1>' + REPORT_TITLE[report] + "（共 " + rows.length + ' 張）</h1>' +
           '<p class="print-sub">' + esc(batchName) + "・到貨日期：" + esc(shipmentDate) +
           "・起點：觀塘成業街成業工業大廈・排序：指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後</p>" +
+          (dupWarning ? '<p class="print-sub"><strong>' + esc(dupWarning) + "</strong></p>" : "") +
           "<table><thead><tr><th>#</th><th>分類</th><th>類型／時間</th><th>訂單／地址</th><th>金額</th><th>路線／預計</th></tr></thead><tbody>" +
           rows.map(function (x, i) {
             var o = x.order, est = x.est;
             return '<tr' + (x.cls === "foot" ? ' class="foot"' : "") + "><td><strong>" + (i + 1) + "</strong></td>" +
               "<td><strong>" + CLS_STYLE[x.cls].label + "</strong></td>" +
               "<td>" + TYPE_LABEL[o.orderType] + "<br>" + esc(fmtTimeLabel(o)) + "</td>" +
-              "<td>" + (o.orderNo ? "<strong>#" + esc(o.orderNo) + "</strong> " : "") + esc(o.address || "門市自取") +
+              "<td>" + (o.orderNo ? "<strong>#" + esc(displayOrderNo(o, dupStars)) + "</strong> " : "") + esc(o.address || "門市自取") +
               (o.goodsDisplay ? "<div><strong>貨品：" + esc(o.goodsDisplay) + "</strong></div>" : "") +
               (o.recipient || o.phone ? '<div style="color:#555">' + esc([o.recipient, o.phone].filter(Boolean).join("・")) + "</div>" : "") + "</td>" +
               "<td>" + amountLabel(o.amount) + "</td>" +
@@ -2647,7 +2747,7 @@
           data.status = "pending";
           orders.push(data);
           renderAll();
-          noticeText("訂單已新增並完成分類。");
+          noticeText("訂單已新增並完成分類。" + currentDuplicateWarning());
         });
       });
       $("toggle-settings").addEventListener("click", function () {
@@ -2672,7 +2772,8 @@
         else if (action === "status" && order) { order.status = el.getAttribute("data-status"); renderAll(); }
         else if (action === "edit" && order) {
           editingId = id;
-          $("edit-panel").innerHTML = orderFormHtml("編輯訂單 " + (order.orderNo || ""), order, "edit-form");
+          $("edit-panel").innerHTML = orderFormHtml(
+            "編輯訂單 " + displayOrderNo(order, currentDuplicateStars()), order, "edit-form");
           bindOrderForm("edit-form", "edit-panel", function (data) {
             var before = {};
             for (var bk in order) before[bk] = order[bk];
@@ -2682,7 +2783,7 @@
             else syncEditedRawRow(order, before, data);
             editingId = null;
             renderAll();
-            noticeText("訂單已更新並重新分類。");
+            noticeText("訂單已更新並重新分類。" + currentDuplicateWarning());
           });
           $("edit-panel").scrollIntoView({ behavior: "smooth", block: "start" });
         }
@@ -2692,7 +2793,7 @@
           orders = orders.filter(function (o) { return o.id !== id; });
           deleteConfirmId = null;
           renderAll();
-          noticeText("訂單已刪除。");
+          noticeText("訂單已刪除。" + currentDuplicateWarning());
         }
         else if (action === "clear") { confirmClear = true; renderStats(); }
         else if (action === "clear-cancel") { confirmClear = false; renderStats(); }
