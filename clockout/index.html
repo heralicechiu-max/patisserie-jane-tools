@@ -285,6 +285,23 @@
   .bridge{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-top:8px;font-size:.9rem}
   .bridge .big{font-weight:900;color:var(--teal)}
   .off-badge{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--good-bg);color:var(--good);font-size:.75rem;font-weight:900;white-space:nowrap}
+  /* 年假／病假 */
+  .leave-balances{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 4px}
+  .leave-balances>*{min-width:0}
+  .leave-balance{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:10px}
+  .leave-balance .name{color:var(--muted);font-size:.78rem;font-weight:800;overflow-wrap:anywhere}
+  .leave-balance .num{font-size:1.35rem;font-weight:900;font-variant-numeric:tabular-nums;line-height:1.2}
+  .leave-balance .num.neg{color:var(--bad)}
+  .leave-balance .detail{color:var(--muted);font-size:.76rem;overflow-wrap:anywhere}
+  .leave-types{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;max-width:100%;margin-top:4px}
+  .leave-types::-webkit-scrollbar{display:none}
+  .leave-type-btn{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;font-size:.88rem}
+  .leave-type-btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+  .leave-record{border:1px solid var(--line);border-radius:11px;padding:8px 10px;margin-top:7px;background:var(--surface)}
+  .leave-record .meta{color:var(--muted);font-size:.84rem;font-variant-numeric:tabular-nums;margin-top:1px;overflow-wrap:anywhere}
+  .rules-list{margin:6px 0 0;padding-left:1.25em;font-size:.88rem}
+  .rules-list li{margin:4px 0;overflow-wrap:anywhere}
+  @media (max-width:520px){.leave-balances{grid-template-columns:minmax(0,1fr)}}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .progress > div{transition:none}
@@ -294,7 +311,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.7 簡潔版</span></h1>
+    <h1>收工助手 <span class="version">v3.8 假期版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -375,6 +392,82 @@
     <div id="holidayList"></div>
   </section>
 
+  <!-- 年假／病假 -->
+  <section class="card" id="leaveCard" aria-labelledby="h-leave">
+    <h2 id="h-leave">年假／病假（AL／SL）</h2>
+    <p class="sub" id="leavePeriodText">Working period：2026 年 7 月 1 日 – 2026 年 12 月 31 日（7 月由合約員工改為長工）。餘額存喺呢部機；下面新增假期會即刻扣餘額。</p>
+    <div class="leave-balances" id="leaveBalances" aria-live="polite"></div>
+    <div id="leaveBalanceWarn"></div>
+    <h3 style="margin:14px 0 2px;font-size:.95rem;font-weight:900">加假期紀錄</h3>
+    <label class="field" id="leaveTypeLabel">假期類型</label>
+    <div class="leave-types" role="group" aria-labelledby="leaveTypeLabel">
+      <button class="leave-type-btn" type="button" data-leave-type="al" aria-pressed="true">年假 AL</button>
+      <button class="leave-type-btn" type="button" data-leave-type="cat1" aria-pressed="false">病假 Cat. I</button>
+      <button class="leave-type-btn" type="button" data-leave-type="cat2" aria-pressed="false">病假 Cat. II</button>
+      <button class="leave-type-btn" type="button" data-leave-type="unpaid" aria-pressed="false">無薪假</button>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <label class="field" for="leaveDate">假期日期（開始日）</label>
+        <input type="date" id="leaveDate">
+      </div>
+      <div>
+        <label class="field" for="leaveDays">日數（0.5 日一級）</label>
+        <input type="number" id="leaveDays" value="1" min="0.5" step="0.5" inputmode="decimal">
+      </div>
+    </div>
+    <div style="margin-top:10px">
+      <label class="field" for="leaveNote">備註（可留空）</label>
+      <input type="text" id="leaveNote" placeholder="例如：已申請／醫生紙">
+    </div>
+    <div class="preview" id="leavePreview" aria-live="polite"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="addLeave" type="button">加入假期紀錄</button>
+      <button class="btn" id="cancelLeaveEdit" type="button" hidden>取消修改</button>
+    </div>
+    <div class="status" id="leaveStatus" aria-live="polite"></div>
+    <div id="leaveList"></div>
+    <div id="leaveMoney"></div>
+    <details>
+      <summary>改假期餘額／Working period</summary>
+      <p class="sub" style="margin-top:6px">下面係公司系統本身嘅數字；喺呢度新增嘅假期紀錄會再另外扣，唔好將 app 紀錄重複入落「已申請／已用」。</p>
+      <div class="settings-grid">
+        <div><label class="field" for="workingPeriodStart">Working period 開始</label><input type="date" id="workingPeriodStart" value="2026-07-01"></div>
+        <div><label class="field" for="workingPeriodEnd">Working period 結束</label><input type="date" id="workingPeriodEnd" value="2026-12-31"></div>
+        <div><label class="field" for="alEntitled">AL 可享日數</label><input type="number" id="alEntitled" value="16" min="0" step="0.5" inputmode="decimal"></div>
+        <div><label class="field" for="alAdjustment">AL Adjustment（+/- 日）</label><input type="number" id="alAdjustment" value="5" step="0.5" inputmode="decimal"></div>
+        <div><label class="field" for="alApplied">AL 公司系統已申請</label><input type="number" id="alApplied" value="18.5" min="0" step="0.5" inputmode="decimal"></div>
+        <div><label class="field" for="cat1Entitled">Cat. I 可享／累積上限</label><input type="number" id="cat1Entitled" value="36" min="0" step="0.5" inputmode="decimal"></div>
+        <div><label class="field" for="cat1Used">Cat. I 公司系統已用</label><input type="number" id="cat1Used" value="4" min="0" step="0.5" inputmode="decimal"></div>
+        <div><label class="field" for="cat2Entitled">Cat. II 可享／累積上限</label><input type="number" id="cat2Entitled" value="120" min="0" step="0.5" inputmode="decimal"></div>
+        <div><label class="field" for="cat2Used">Cat. II 公司系統已用</label><input type="number" id="cat2Used" value="0" min="0" step="0.5" inputmode="decimal"></div>
+      </div>
+    </details>
+    <details>
+      <summary>假期規則提示（撳開睇）</summary>
+      <ul class="rules-list">
+        <li><strong>Cat. I 病假：</strong>不連續、每次不多於 3 天，扣 Cat. I；全薪。試用期後每完成一個月工作累積 1 天，最多累積 36 天。</li>
+        <li><strong>Cat. II 病假：</strong>連續 4 天或以上，扣 Cat. II；病假薪金為正常日薪 80%。受僱首 12 個月每完成一個月累積 2 天，滿一年後每月 4 天，最多累積 120 天。</li>
+        <li><strong>公司不設事假：</strong>有事告假先申請年假；年假用完，先扣累積 OT 時數；OT 都唔夠，先至扣薪／當無薪假。</li>
+        <li>Cat. I 用完而病假又唔符合 Cat. II：先用年假，再扣累積 OT，唔夠先扣薪。</li>
+      </ul>
+    </details>
+    <details>
+      <summary>颱風／暴雨安排（撳開睇）</summary>
+      <ul class="rules-list">
+        <li>三號或以下風球、黃色／紅色暴雨警告：照常上班。</li>
+        <li>八號或以上風球／黑雨／「極端情況」於上午 7:00 前取消：照常上班。</li>
+        <li>上午 7:00 或之後至 9:00 前取消：2 小時內回到公司。</li>
+        <li>上午 9:00 或之後至中午 12:00 前取消：上午唔使返工。</li>
+        <li>中午 12:00 或之後至下午 2:00 前取消：2 小時內回到公司，下午照常上班。</li>
+        <li>下午 2:00 或之後取消：當日唔使返工。</li>
+        <li>辦公時間內發出八號或以上：安全情況下盡快回家；唔好留喺公司，留低工作唔計 OT。黑雨／「極端情況」辦公時間內發出就留喺公司或去安全地方。</li>
+        <li>已批准假期唔可以因打風／黑雨取消。</li>
+        <li>訊號於上午 9:00 前取消而當日冇上班：作請假 1 天；於下午 2:00 前取消而冇上班：作請假 0.5 天。</li>
+      </ul>
+    </details>
+  </section>
+
   <!-- 2. 糧期 -->
   <section class="card" aria-labelledby="h-pay">
     <div class="pay-head">
@@ -431,8 +524,16 @@
           <input type="date" id="doublePayDate" value="2026-12-31">
         </div>
         <div>
-          <label class="field" for="doublePayAmount">雙糧金額（HK$）</label>
+          <label class="field" for="doublePayAmount">雙糧全額（足一年，HK$）</label>
           <input type="number" id="doublePayAmount" value="24000" min="0" step="100" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="doubleProMonths">雙糧按比例月數</label>
+          <input type="number" id="doubleProMonths" value="6" min="0" max="12" step="0.5" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="doubleProTotal">雙糧全年總月數</label>
+          <input type="number" id="doubleProTotal" value="12" min="1" step="1" inputmode="decimal">
         </div>
         <div>
           <label class="field" for="doubleMpfMode">雙糧強積金計法</label>
@@ -761,6 +862,9 @@
       {text:"鎖門（成層最後一個走）", done:false, custom:false}
     ],
     holidayYear: null,
+    leaveRecords: [],
+    leaveType: "al",
+    editingLeaveId: null,
     firedReminders: {}
   };
 
@@ -768,13 +872,16 @@
   var SETTING_IDS = ["hourly","salary","mpfRate","minMakeup","makeupStep","tomorrowArrival",
     "normalCutoffDay","paydayDay","specialCutoff1","specialCutoff2","specialCutoff3",
     "specialPayday1Cutoff","specialPayday1Date","specialPayday2Cutoff","specialPayday2Date",
-    "doublePayDate","doublePayAmount","doubleMpfMode"];
+    "doublePayDate","doublePayAmount","doubleMpfMode","doubleProMonths","doubleProTotal",
+    "workingPeriodStart","workingPeriodEnd","alEntitled","alAdjustment","alApplied",
+    "cat1Entitled","cat1Used","cat2Entitled","cat2Used"];
   function saveStore(){
     try{
       var settings = {};
       SETTING_IDS.forEach(function(id){ settings[id] = $(id).value; });
       localStorage.setItem(STORE_KEY, JSON.stringify({
         records: state.records,
+        leaveRecords: state.leaveRecords,
         checklist: state.checklist,
         checklistDate: todayStr(),
         settings: settings
@@ -792,6 +899,12 @@
         });
       }
       if(Array.isArray(data.records)) state.records = data.records.filter(function(r){ return r && parseDateStr(r.date); });
+      if(Array.isArray(data.leaveRecords)) state.leaveRecords = data.leaveRecords.filter(function(r){
+        return r && parseDateStr(r.date) && ["al","cat1","cat2","unpaid"].indexOf(r.type)!==-1 && Number(r.days)>0;
+      }).map(function(r){
+        return {id:String(r.id||(r.date+"-"+r.type+"-"+r.days)), date:r.date, type:r.type,
+          days:Math.round(Number(r.days)*2)/2, note:String(r.note||"")};
+      });
       if(Array.isArray(data.checklist) && data.checklist.length){
         var sameDay = data.checklistDate === todayStr();
         state.checklist = data.checklist.map(function(i){
@@ -1159,7 +1272,7 @@
     var box = $("makeupResult");
     if(c.isOff){
       box.innerHTML = '<div class="good-note">今日放假（'+escapeHtml(c.offName||weekdayZh(c.date))+'），唔使補鐘。</div>';
-      $("makeupAssumption").innerHTML = "<strong>補鐘計法：</strong>星期六、日同公眾假期係放假，唔會計欠鐘。";
+      $("makeupAssumption").innerHTML = "<strong>補鐘計法：</strong>星期六、日同公眾假期係放假，唔會計欠鐘。遲到補鐘要喺當日或當月截數日（通常 18 號）前補返，或用嗰個月累積 OT 抵銷，唔夠會扣薪。";
       return;
     }
     var minMakeup = Math.max(0, num("minMakeup",15));
@@ -1209,7 +1322,8 @@
       "要補分鐘 = 欠鐘向上取整到 "+step+" 分鐘（最少 "+minMakeup+" 分鐘）。"+
       "例（普通日、聽日準時返）：欠 10 分鐘 → 補 "+ex10+" 分鐘 → 留到 "+fmtTime(OFFICIAL_END+ex10)+"；"+
       "欠 16 分鐘 → 補 "+ex16+" 分鐘 → 留到 "+fmtTime(OFFICIAL_END+ex16)+"（留到 "+fmtTime(OFFICIAL_END+minMakeup)+" 先開始計補鐘）。"+
-      "如果公司計法唔同，撳下面「改補鐘計法」改返。";
+      "如果公司計法唔同，撳下面「改補鐘計法」改返。"+
+      "<br><strong>公司規則：</strong>遲到要喺當日或當月截數日（通常每月 18 號）前補返，或者用嗰個月累積 OT 時數抵銷；OT 唔夠抵，缺勤時間會扣薪。";
   }
 
   function otTableHTML(){
@@ -1270,7 +1384,8 @@
     var tot = totalsOf(recs);
     var salary = Math.max(0, num("salary",24000));
     var totalMpf = mpfEmployeeOn(salary + tot.gross);
-    var estTakeHome = salary + tot.gross - totalMpf;
+    var unpaidPeriod = unpaidInPeriod(period);
+    var estTakeHome = salary + tot.gross - totalMpf - unpaidPeriod.amount;
     var toCutoff = daysBetween(today, period.end);
     var cutoffText;
     if(toCutoff > 0) cutoffText = "仲有 <strong>"+toCutoff+" 日</strong>截數";
@@ -1283,6 +1398,8 @@
       '<div class="pay-meta">'+cutoffText+' · 預計 '+fmtDateZh(period.payday,true)+' 出糧'+(specialPaydayFor(period.end)?'（特別出糧日）':'')+' '+paydayText+'</div>'+
       '<div class="result">'+
       '<div class="kv"><span class="k">呢期'+OT_LABEL+'</span><span class="v">'+fmtDur(tot.otMins)+' · 估算實收 '+fmtMoney(tot.net)+'</span></div>'+
+      (unpaidPeriod.amount>0 ? '<div class="kv"><span class="k">無薪假扣薪（'+fmtDays(unpaidPeriod.days)+'）</span><span class="v">− '+fmtMoney(unpaidPeriod.amount)+'</span></div>' : '')+
+      (tot.otMins>40*60 ? '<div class="note"><strong>OT 超過每月 40 小時上限：</strong>呢期已計 '+fmtDur(tot.otMins)+'，超出部分如未經公司事先批准，可能冇 OT 津貼。</div>' : '')+
       '<div class="kv total"><span class="k">預計出糧約（假設 OT 申請獲批）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
       moneyDetails("pay",
       '<div class="kv"><span class="k">呢期紀錄</span><span class="v">'+tot.days+' 日</span></div>'+
@@ -1292,14 +1409,19 @@
       '<div class="kv"><span class="k">OT 估算實收（未申請）</span><span class="v">'+fmtMoney(tot.net)+'</span></div>'+
       (tot.owed>0 ? '<div class="kv"><span class="k">呢期總欠鐘</span><span class="v">'+fmtDur(tot.owed)+'</span></div>' : '')+
       '<div class="kv"><span class="k">月薪</span><span class="v">'+fmtMoney(salary)+'</span></div>'+
-      '<div class="kv total"><span class="k">預計出糧約（月薪＋OT 毛額估算−強積金 '+fmtMoney(totalMpf)+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
+      (unpaidPeriod.amount>0 ? '<div class="kv"><span class="k">無薪假扣薪（日薪＝月薪÷該月日數）</span><span class="v">− '+fmtMoney(unpaidPeriod.amount)+'</span></div>' : '')+
+      '<div class="kv"><span class="k">OT 每月上限</span><span class="v">40 小時（公司事先批准除外）</span></div>'+
+      '<div class="kv total"><span class="k">預計出糧約（月薪＋OT 毛額估算−強積金 '+fmtMoney(totalMpf)+(unpaidPeriod.amount>0?'−無薪假扣薪':'')+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
       '<div class="ot-note"><strong>OT 係按時間自動計（未申請）：</strong>公司要申請咗先計正式 OT，呢度嘅 OT 時數同金額只係按你實際返工／走時間估算，唔跟公司表 O.T. Hours 欄。未申請／未獲批嗰陣，公司正式 OT 可能係 0，預計出糧要扣返上面 OT 估算實收先啱。</div>'+
       '<p class="sub" style="margin:6px 0 0">平時每月 '+Math.round(num("normalCutoffDay",18))+' 號截數、截數後下個月 '+Math.round(num("paydayDay",7))+' 號出糧；截數日之後嘅紀錄自動入下一期。日期唔啱撳下面「改糧期日期設定」。</p>')+
       '</div>';
 
     /* double pay */
     var dDate = $("doublePayDate").value;
-    var dAmount = Math.max(0, num("doublePayAmount",24000));
+    var dFullAmount = Math.max(0, num("doublePayAmount",24000));
+    var dProMonths = Math.max(0, num("doubleProMonths",6));
+    var dProTotal = Math.max(1, num("doubleProTotal",12));
+    var dAmount = dFullAmount * dProMonths / dProTotal;
     var mode = $("doubleMpfMode").value;
     var rate = Math.max(0, num("mpfRate",5))/100;
     var dMpf, dNote;
@@ -1317,10 +1439,12 @@
       var toDouble = daysBetween(today, dDate);
       var doubleWhen = toDouble>0 ? "仲有 "+toDouble+" 日" : (toDouble===0 ? "今日" : "已過 "+(-toDouble)+" 日");
       $("doublePayBox").innerHTML =
-        '<div class="double-box"><div class="big">年終雙糧 · '+fmtDateZh(dDate,true)+'（'+doubleWhen+'）· 實收約 '+fmtMoney(dAmount-dMpf)+'</div>'+
+        '<div class="double-box"><div class="big">年終雙糧（按 '+dProMonths+'/'+dProTotal+' 比例估算）· '+fmtDateZh(dDate,true)+'（'+doubleWhen+'）· 實收約 '+fmtMoney(dAmount-dMpf)+'</div>'+
+        '<p class="sub" style="margin:2px 0 0">7 月轉長工，唔係足一年雙糧；呢個係按比例估算，要同公司確認實際計法。</p>'+
         moneyDetails("double",
         '<div class="kv"><span class="k">月薪</span><span class="v">'+fmtMoney(salary)+'</span></div>'+
-        '<div class="kv"><span class="k">雙糧</span><span class="v">+ '+fmtMoney(dAmount)+'</span></div>'+
+        '<div class="kv"><span class="k">雙糧全額（足一年）</span><span class="v">'+fmtMoney(dFullAmount)+'</span></div>'+
+        '<div class="kv"><span class="k">按比例雙糧（'+dProMonths+'/'+dProTotal+'，估算）</span><span class="v">+ '+fmtMoney(dAmount)+'</span></div>'+
         '<div class="kv"><span class="k">嗰個月合共（未扣強積金）</span><span class="v">'+fmtMoney(salary+dAmount)+'</span></div>'+
         '<div class="kv"><span class="k">雙糧部分扣僱員強積金</span><span class="v">− '+fmtMoney(dMpf)+'</span></div>'+
         '<div class="kv total"><span class="k">雙糧實收約</span><span class="v">'+fmtMoney(dAmount-dMpf)+'</span></div>'+
@@ -1572,7 +1696,46 @@
       state.holidayYear = next ? parseInt(next.date.slice(0,4),10) : new Date().getFullYear();
       if(state.holidayYear!==2026 && state.holidayYear!==2027) state.holidayYear = 2027;
     }
-    document.querySelectorAll("[data-holiday-year]").forEach(function(b){
+    document.querySelectorAll("[data-leave-type]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.leaveType = b.getAttribute("data-leave-type");
+      renderLeave();
+    });
+  });
+  ["leaveDate","leaveDays"].forEach(function(id){
+    $(id).addEventListener("input", renderLeavePreview);
+    $(id).addEventListener("change", renderLeavePreview);
+  });
+  $("cancelLeaveEdit").addEventListener("click", function(){
+    cancelLeaveEdit();
+    $("leaveStatus").textContent = "已取消修改。";
+    renderLeave();
+  });
+  $("addLeave").addEventListener("click", function(){
+    var date = $("leaveDate").value;
+    var days = Math.round(num("leaveDays",0)*2)/2;
+    if(!parseDateStr(date)){ $("leaveStatus").textContent = "揀咗假期日期先啦。"; $("leaveDate").focus(); return; }
+    if(!(days>0)){ $("leaveStatus").textContent = "日數要大過 0，以 0.5 日一級。"; $("leaveDays").focus(); return; }
+    var rec = {id: state.editingLeaveId || ("leave-"+Date.now()+"-"+Math.random().toString(36).slice(2,7)),
+      date:date, type:state.leaveType, days:days, note:$("leaveNote").value.trim()};
+    var wasEditing = !!state.editingLeaveId;
+    if(wasEditing){
+      var idx = state.leaveRecords.findIndex(function(x){ return x.id===state.editingLeaveId; });
+      if(idx>=0) state.leaveRecords[idx] = rec; else state.leaveRecords.push(rec);
+    } else {
+      state.leaveRecords.push(rec);
+    }
+    cancelLeaveEdit();
+    $("leaveNote").value = "";
+    saveStore();
+    var bal = leaveBalances();
+    $("leaveStatus").textContent = (wasEditing?"已保存修改 ":"已加入 ")+date+" "+LEAVE_TYPES[rec.type]+" "+fmtDays(days)+
+      (rec.type==="unpaid" ? "，預計扣薪 "+fmtMoney(unpaidDeductionFor(rec))+"。" : "，剩餘 "+fmtDays(bal[rec.type])+"。")+
+      "紀錄存咗喺呢部機。";
+    renderAll();
+  });
+
+  document.querySelectorAll("[data-holiday-year]").forEach(function(b){
       b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-holiday-year"),10)===state.holidayYear ? "true" : "false");
     });
     var rows = Object.keys(HOLIDAYS).sort().filter(function(d){
@@ -1585,6 +1748,163 @@
     $("holidayList").innerHTML = rows || '<p class="sub">呢年冇入假期。</p>';
   }
 
+
+  /* ---------- 年假／病假 ---------- */
+  var LEAVE_TYPES = {al:"年假 AL", cat1:"病假 Cat. I", cat2:"病假 Cat. II", unpaid:"無薪假"};
+  function fmtDays(n){
+    var v = Math.round(Number(n||0)*10)/10;
+    return (v%1===0 ? String(v) : v.toFixed(1))+" 日";
+  }
+  function leaveUsedInApp(type, exceptId){
+    return state.leaveRecords.reduce(function(sum,r){
+      return sum + ((r.type===type && r.id!==exceptId) ? Number(r.days||0) : 0);
+    },0);
+  }
+  function leaveBalances(){
+    return {
+      al: num("alEntitled",16)+num("alAdjustment",5)-num("alApplied",18.5)-leaveUsedInApp("al"),
+      cat1: num("cat1Entitled",36)-num("cat1Used",4)-leaveUsedInApp("cat1"),
+      cat2: num("cat2Entitled",120)-num("cat2Used",0)-leaveUsedInApp("cat2")
+    };
+  }
+  function daysInMonthOf(dateStr){
+    var d = parseDateStr(dateStr);
+    if(!d) return 30;
+    return new Date(d.getFullYear(), d.getMonth()+1, 0).getDate();
+  }
+  function deductionRates(dateStr){
+    var salary = Math.max(0, num("salary",24000));
+    var dim = daysInMonthOf(dateStr);
+    return {salary:salary, daysInMonth:dim, daily:salary/dim, hourly:salary/dim/7.75};
+  }
+  function unpaidDeductionFor(rec){
+    return deductionRates(rec.date).daily * Number(rec.days||0);
+  }
+  function unpaidInPeriod(period){
+    var recs = state.leaveRecords.filter(function(r){
+      return r.type==="unpaid" && r.date>=period.start && r.date<=period.end;
+    });
+    return {recs:recs, days:recs.reduce(function(s,r){return s+Number(r.days||0);},0),
+      amount:recs.reduce(function(s,r){return s+unpaidDeductionFor(r);},0)};
+  }
+  function leaveTypeHint(type, days){
+    if(type==="cat1" && days>3) return "留意：連續多於 3 天病假一般扣 Cat. II，唔係 Cat. I。";
+    if(type==="cat2" && days<4) return "留意：病假少於連續 4 天一般扣 Cat. I；Cat. II 係連續 4 天或以上先扣。";
+    if(type==="cat1") return "Cat. I：不連續不多於 3 天，全薪。";
+    if(type==="cat2") return "Cat. II：連續 4 天或以上，病假薪金為正常日薪 80%。";
+    if(type==="unpaid") return "無薪假會按日薪自動扣薪，明細收起喺下面「睇計錢明細」。";
+    return "公司不設事假：先用 AL；AL 用完先扣累積 OT，再唔夠先扣薪。";
+  }
+  function renderLeavePreview(){
+    var date = $("leaveDate").value || todayStr();
+    var days = Math.max(0, Math.round(num("leaveDays",1)*2)/2);
+    var bal = leaveBalances();
+    var text = LEAVE_TYPES[state.leaveType]+" · "+fmtDateZh(date,true)+" · "+fmtDays(days)+"。"+leaveTypeHint(state.leaveType,days);
+    if(state.leaveType!=="unpaid"){
+      var after = bal[state.leaveType] - days + (state.editingLeaveId ? leaveUsedInApp(state.leaveType) - leaveUsedInApp(state.leaveType,state.editingLeaveId) : 0);
+      /* 編輯緊同一筆時，上面 after 已加返舊日數，顯示加入後餘額 */
+      text += " 加入後餘額約 "+fmtDays(after)+"。";
+      if(after<0) text += " 餘額唔夠，超出部分要跟公司規則用其他假／扣 OT／扣薪。";
+    } else if(days>0){
+      var rates = deductionRates(date);
+      text += " 預計扣薪 "+fmtMoney(rates.daily*days)+"（日薪 "+fmtMoney(rates.daily)+" × "+days+" 日）。";
+    }
+    $("leavePreview").textContent = text;
+  }
+  function renderLeave(){
+    var start = $("workingPeriodStart").value, end = $("workingPeriodEnd").value;
+    if(parseDateStr(start) && parseDateStr(end)){
+      $("leavePeriodText").textContent = "Working period："+fmtDateZh(start,true)+" – "+fmtDateZh(end,true)+
+        "（7 月由合約員工改為長工）。餘額存喺呢部機；下面新增假期會即刻扣餘額。";
+    }
+    var bal = leaveBalances();
+    function balCard(name, value, detail){
+      return '<div class="leave-balance"><div class="name">'+name+' 剩餘</div>'+
+        '<div class="num'+(value<0?' neg':'')+'">'+fmtDays(value)+'</div>'+
+        '<div class="detail">'+detail+'</div></div>';
+    }
+    $("leaveBalances").innerHTML =
+      balCard("年假 AL", bal.al, "可享 "+fmtDays(num("alEntitled",16))+" + Adjustment "+fmtDays(num("alAdjustment",5))+
+        " − 公司已申請 "+fmtDays(num("alApplied",18.5))+" − app 紀錄 "+fmtDays(leaveUsedInApp("al")))+
+      balCard("病假 Cat. I", bal.cat1, "上限 "+fmtDays(num("cat1Entitled",36))+" − 公司已用 "+fmtDays(num("cat1Used",4))+
+        " − app 紀錄 "+fmtDays(leaveUsedInApp("cat1"))+"；全薪")+
+      balCard("病假 Cat. II", bal.cat2, "上限 "+fmtDays(num("cat2Entitled",120))+" − 公司已用 "+fmtDays(num("cat2Used",0))+
+        " − app 紀錄 "+fmtDays(leaveUsedInApp("cat2"))+"；80% 薪");
+    var warns = [];
+    if(bal.al<0) warns.push("AL 已超額 "+fmtDays(-bal.al)+"，超出部分要扣累積 OT 或扣薪。");
+    if(bal.cat1<0) warns.push("Cat. I 已超額 "+fmtDays(-bal.cat1)+"，要睇吓係咪符合 Cat. II，唔係就用 AL／扣 OT／扣薪。");
+    if(bal.cat2<0) warns.push("Cat. II 已超額 "+fmtDays(-bal.cat2)+"。");
+    $("leaveBalanceWarn").innerHTML = warns.length
+      ? '<div class="note"><strong>餘額提示：</strong>'+warns.map(escapeHtml).join(" ")+'</div>' : "";
+    document.querySelectorAll("[data-leave-type]").forEach(function(b){
+      b.setAttribute("aria-pressed", b.getAttribute("data-leave-type")===state.leaveType ? "true" : "false");
+    });
+    renderLeavePreview();
+    var list = $("leaveList");
+    if(!state.leaveRecords.length){
+      list.innerHTML = '<div class="empty">未有 app 假期紀錄。公司系統已申請／已用嘅日數已入咗上面餘額，唔使重複加。</div>';
+    } else {
+      list.innerHTML = "";
+      state.leaveRecords.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).forEach(function(r){
+        var div = document.createElement("div");
+        div.className = "leave-record";
+        var extra = r.type==="unpaid" ? " · 預計扣薪 "+fmtMoney(unpaidDeductionFor(r)) : "";
+        div.innerHTML =
+          '<div class="record-head"><span class="date">'+r.date+' '+weekdayZh(r.date)+'</span>'+
+          '<span class="record-btns"><button type="button" class="mini-btn edit-leave-btn">編輯</button>'+
+          '<button type="button" class="mini-btn danger del-leave-btn">刪除</button></span></div>'+
+          '<div class="meta">'+LEAVE_TYPES[r.type]+' · '+fmtDays(r.days)+extra+
+          (r.note ? '<br>備註：'+escapeHtml(r.note) : '')+'</div>';
+        div.querySelector(".del-leave-btn").addEventListener("click", function(){
+          state.leaveRecords = state.leaveRecords.filter(function(x){ return x.id!==r.id; });
+          if(state.editingLeaveId===r.id) cancelLeaveEdit();
+          saveStore();
+          $("leaveStatus").textContent = "已刪除 "+r.date+" "+LEAVE_TYPES[r.type]+" 紀錄，餘額已加返。";
+          renderAll();
+        });
+        div.querySelector(".edit-leave-btn").addEventListener("click", function(){ startLeaveEdit(r); });
+        list.appendChild(div);
+      });
+    }
+    var unpaid = state.leaveRecords.filter(function(r){ return r.type==="unpaid"; })
+      .sort(function(a,b){ return a.date.localeCompare(b.date); });
+    var todayRates = deductionRates(todayStr());
+    var rows = unpaid.map(function(r){
+      var rates = deductionRates(r.date);
+      return '<div class="kv"><span class="k">'+r.date+' 無薪假 '+fmtDays(r.days)+
+        '（月薪 '+fmtMoney(rates.salary)+' ÷ '+rates.daysInMonth+' 日 × '+r.days+'）</span>'+
+        '<span class="v">− '+fmtMoney(unpaidDeductionFor(r))+'</span></div>';
+    }).join("");
+    var totalUnpaid = unpaid.reduce(function(s,r){ return s+unpaidDeductionFor(r); },0);
+    $("leaveMoney").innerHTML =
+      '<div class="result"><div class="kv total"><span class="k">無薪假預計扣薪（全部 app 紀錄）</span><span class="v">'+fmtMoney(totalUnpaid)+'</span></div>'+
+      moneyDetails("leaveMoney",
+        '<div class="kv"><span class="k">扣薪公式（日薪）</span><span class="v">月薪 ÷ 該月日數 × 請假日數</span></div>'+
+        '<div class="kv"><span class="k">扣薪公式（時薪）</span><span class="v">月薪 ÷ 該月日數 ÷ 7.75 × 請假時數</span></div>'+
+        '<div class="kv"><span class="k">今個月日薪／時薪參考</span><span class="v">'+fmtMoney(todayRates.daily)+'／'+fmtMoney(todayRates.hourly)+
+        '（月薪 '+fmtMoney(todayRates.salary)+' ÷ '+todayRates.daysInMonth+' 日）</span></div>'+
+        (rows || '<p class="sub" style="margin:6px 0 0">未有無薪假紀錄。</p>')+
+        '<p class="sub" style="margin:6px 0 0">無薪假扣薪會入返所屬糧期嘅預計出糧；實際扣法以公司糧單為準。</p>')+
+      '</div>';
+  }
+  function cancelLeaveEdit(){
+    state.editingLeaveId = null;
+    $("addLeave").textContent = "加入假期紀錄";
+    $("cancelLeaveEdit").hidden = true;
+  }
+  function startLeaveEdit(r){
+    state.editingLeaveId = r.id;
+    state.leaveType = r.type;
+    $("leaveDate").value = r.date;
+    $("leaveDays").value = r.days;
+    $("leaveNote").value = r.note || "";
+    $("addLeave").textContent = "保存假期修改";
+    $("cancelLeaveEdit").hidden = false;
+    renderLeave();
+    $("leaveStatus").textContent = "編輯緊 "+r.date+" "+LEAVE_TYPES[r.type]+"，改完撳「保存假期修改」。";
+    $("leaveCard").scrollIntoView({behavior:"smooth", block:"start"});
+  }
+
   function renderAll(){
     var c = current();
     renderHero(c);
@@ -1593,6 +1913,7 @@
     renderOT(c);
     renderRecords();
     renderHolidays();
+    renderLeave();
     renderSaveToday();
     tick();
   }
@@ -2341,7 +2662,9 @@
       "OT 扣僱員強積金（估算）："+fmtMoney(tot.mpf)+"\n"+
       "OT 估算實收（未申請，申請獲批先出）："+fmtMoney(tot.net)+"\n"+
       "月薪："+fmtMoney(salary)+"\n"+
-      "預計出糧約（假設 OT 申請獲批）："+fmtMoney(salary+tot.gross-totalMpf);
+      (unpaidInPeriod(period).amount>0 ? "無薪假扣薪："+fmtMoney(unpaidInPeriod(period).amount)+"\n" : "")+
+      (tot.otMins>40*60 ? "留意：OT 超過每月 40 小時上限，未經事先批准超出部分可能冇津貼。\n" : "")+
+      "預計出糧約（假設 OT 申請獲批）："+fmtMoney(salary+tot.gross-totalMpf-unpaidInPeriod(period).amount);
     function done(){ setRecordStatus("呢期糧期總結已複製。", false); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
@@ -2399,6 +2722,7 @@
   loadStore();
   $("workDate").value = todayStr();
   $("recDate").value = todayStr();
+  $("leaveDate").value = todayStr();
   loadTodayRecord(); /* 今日已保存過就自動載入返，狀態顯示已保存 */
   state.selectedPeriodEnd = periodForDate(todayStr()).end;
   renderChecklist();
