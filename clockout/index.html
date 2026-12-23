@@ -26,7 +26,9 @@
     }
   }
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;overflow-x:hidden}
+  body{overflow-x:hidden}
+  img,table{max-width:100%}
   body{
     margin:0; background:var(--bg); color:var(--ink); font-size:15px;
     font-family:"Noto Sans TC",-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;
@@ -64,9 +66,12 @@
   input:focus,select:focus{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
   .hero input[type="time"],.hero input[type="date"]{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.28);color:var(--hero-ink)}
   .hero label.field{color:var(--hero-dim)}
-  .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
-  @media (max-width:520px){.row3{grid-template-columns:1fr 1fr}}
+  .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .row>*{min-width:0}
+  .row3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px}
+  .row3>*{min-width:0}
+  input,select{min-width:0;max-width:100%}
+  @media (max-width:520px){.row3{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
   .btn{
     display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:40px;
     padding:7px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);
@@ -217,6 +222,41 @@
   .bottombar .info{flex:1;min-width:0;font-variant-numeric:tabular-nums}
   .bottombar .info .t{font-weight:900;font-size:.98rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .bottombar .info .s{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+  /* 選項單行橫拉，唔換行佔位 */
+  .chip-row,.special-grid,.btn-row,.tiers,.pay-nav,.holiday-years,.special-row{
+    flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
+    scrollbar-width:none;padding-bottom:2px;max-width:100%}
+  .chip-row::-webkit-scrollbar,.special-grid::-webkit-scrollbar,.btn-row::-webkit-scrollbar,
+  .tiers::-webkit-scrollbar,.pay-nav::-webkit-scrollbar,.holiday-years::-webkit-scrollbar{display:none}
+  .chip-row>*,.special-grid>*,.btn-row>*,.tiers>*,.pay-nav>*,.holiday-years>*{flex:0 0 auto;white-space:nowrap}
+  .special-row>*{flex:0 0 auto}
+  .settings-grid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+  .settings-grid>*{min-width:0}
+  .kv{min-width:0}.kv .v{min-width:0;overflow-wrap:anywhere}
+  .record-head{min-width:0}.record-head .date{min-width:0;overflow-wrap:anywhere}
+  .check-item .txt{min-width:0;overflow-wrap:anywhere}
+  .hero-grid{min-width:0}.countdown{min-width:0}
+  @media (max-width:400px){
+    main{padding:8px 8px 18px}.card{padding:11px 10px}
+    .row{gap:8px}.special-row .grow{min-width:0}
+    .bottombar .btn{flex:0 0 auto}
+  }
+  /* 公眾假期 */
+  .holiday-next{background:var(--good-bg);border-radius:12px;padding:10px 12px;font-size:.92rem}
+  .holiday-next .big{font-size:1.05rem;font-weight:900;color:var(--good)}
+  .holiday-years{display:flex;gap:7px;margin:10px 0 4px}
+  .year-btn{min-height:38px;padding:6px 14px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:800;cursor:pointer;font-size:.88rem}
+  .year-btn[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+  .holiday-row{display:flex;justify-content:space-between;gap:10px;padding:6px 2px;border-bottom:1px solid var(--line);font-size:.9rem;font-variant-numeric:tabular-nums}
+  .holiday-row:last-child{border-bottom:none}
+  .holiday-row .d{font-weight:800;white-space:nowrap}
+  .holiday-row .n{text-align:right;min-width:0}
+  .holiday-row.past{color:var(--muted)}
+  .holiday-row .tag{color:var(--good);font-weight:900;font-size:.75rem}
+  .bridge{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:9px 11px;margin-top:8px;font-size:.9rem}
+  .bridge .big{font-weight:900;color:var(--teal)}
+  .off-badge{display:inline-block;padding:2px 9px;border-radius:999px;background:var(--good-bg);color:var(--good);font-size:.75rem;font-weight:900;white-space:nowrap}
   @media (prefers-reduced-motion: reduce){
     html{scroll-behavior:auto}
     .progress > div{transition:none}
@@ -226,7 +266,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.5 保存今日紀錄版</span></h1>
+    <h1>收工助手 <span class="version">v3.6 公眾假期版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -290,6 +330,21 @@
       <p class="save-note">入咗返工時間就可以先保存，未有走時間都得；收工入埋實際走時間，再撳「更新今日紀錄」。同日期已有紀錄會更新嗰筆，唔會重複。開頁會自動載入今日已保存嘅紀錄。</p>
       <p class="save-note">注意：GitHub 版／呢版只存喺呢部機嘅瀏覽器，網站同 app、手機同電腦唔會互相同步；要跨裝置睇同一份紀錄，請用 Muse 同步版入。</p>
     </div>
+  </section>
+
+  <!-- 公眾假期 -->
+  <section class="card" id="holidayCard" aria-labelledby="h-holiday">
+    <h2 id="h-holiday">香港公眾假期</h2>
+    <p class="sub">星期六、日同公眾假期都係放假，唔使返工，嗰啲日子唔會計遲到、欠鐘或 OT。</p>
+    <div id="holidayNext" aria-live="polite"></div>
+    <h3 style="margin:14px 0 2px;font-size:.95rem;font-weight:900">請假連假攻略</h3>
+    <p class="sub">自動計邊幾日請假，可以連埋週末同公眾假期放最長；按請假日數少、連假長排先。</p>
+    <div id="bridgeList"></div>
+    <div class="holiday-years" role="group" aria-label="假期年份">
+      <button class="year-btn" type="button" data-holiday-year="2026" aria-pressed="false">2026 年</button>
+      <button class="year-btn" type="button" data-holiday-year="2027" aria-pressed="true">2027 年</button>
+    </div>
+    <div id="holidayList"></div>
   </section>
 
   <!-- 2. 糧期 -->
@@ -624,6 +679,45 @@
     newYearEve:{label:"除夕", time:16*60+30}
   };
   var LABEL_TO_SPECIAL = {"冬至":"dongzhi","平安夜":"christmasEve","除夕":"newYearEve"};
+  /* ---------- 香港公眾假期 + 週末放假 ---------- */
+  var HOLIDAYS = {
+    "2026-12-25":"聖誕節",
+    "2026-12-26":"聖誕節後首個周日",
+    "2027-01-01":"一月一日",
+    "2027-02-06":"農曆年初一",
+    "2027-02-08":"農曆年初三",
+    "2027-02-09":"農曆年初四（補假）",
+    "2027-03-26":"耶穌受難節",
+    "2027-03-27":"耶穌受難節翌日",
+    "2027-03-29":"復活節星期一",
+    "2027-04-05":"清明節",
+    "2027-05-01":"勞動節",
+    "2027-05-13":"佛誕",
+    "2027-06-09":"端午節",
+    "2027-07-01":"香港特別行政區成立紀念日",
+    "2027-09-16":"中秋節翌日",
+    "2027-10-01":"國慶日",
+    "2027-10-08":"重陽節",
+    "2027-12-25":"聖誕節",
+    "2027-12-27":"聖誕節後首個周日"
+  };
+  var WEEKDAYS = ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"];
+  function weekdayZh(dateStr){
+    var d = parseDateStr(dateStr);
+    return d ? WEEKDAYS[d.getDay()] : "";
+  }
+  function dayOffInfo(dateStr){
+    var d = parseDateStr(dateStr);
+    if(!d) return {off:false, name:"", weekend:false, holiday:false};
+    var dow = d.getDay();
+    var weekend = (dow===0 || dow===6);
+    var holidayName = HOLIDAYS[dateStr] || "";
+    if(holidayName) return {off:true, name:holidayName, weekend:weekend, holiday:true};
+    if(weekend) return {off:true, name:WEEKDAYS[dow], weekend:true, holiday:false};
+    return {off:false, name:"", weekend:false, holiday:false};
+  }
+  function isOffDay(dateStr){ return dayOffInfo(dateStr).off; }
+
 
   var state = {
     makeupMode: "today",
@@ -640,6 +734,7 @@
       {text:"熄女廁燈（成層最後一個走）", done:false, custom:false},
       {text:"鎖門（成層最後一個走）", done:false, custom:false}
     ],
+    holidayYear: null,
     firedReminders: {}
   };
 
@@ -730,18 +825,20 @@
     var mpf = mpfOnOT(gross);
     return {gross:gross, mpfEmployee:mpf.employee, mpfEmployer:mpf.employer, net:gross-mpf.employee};
   }
-  function calcRecord(arrival, actual, specialKey, customValue, lateAdds){
+  function calcRecord(arrival, actual, specialKey, customValue, lateAdds, dateStr){
     var sp = specialInfoFor(specialKey, customValue);
-    var due = dueFor(arrival, sp.baseEnd, lateAdds);
-    var extra = (actual===null ? 0 : actual - due);
-    var ot = calcOT(extra);
+    var off = dateStr ? dayOffInfo(dateStr) : {off:false, name:""};
+    var due = off.off ? sp.baseEnd : dueFor(arrival, sp.baseEnd, lateAdds);
+    var extra = off.off ? 0 : (actual===null ? 0 : actual - due);
+    var ot = off.off ? 0 : calcOT(extra);
     var m = otMoney(ot);
     return {
       arrival:arrival, actual:actual, due:due, baseEnd:sp.baseEnd,
       isSpecial:sp.isSpecial, specialLabel:(sp.isSpecial?sp.label:""), specialKey:specialKey||"none",
       lateAdds: lateAdds!==false,
       otMins:ot, gross:m.gross, mpfEmployee:m.mpfEmployee, mpfEmployer:m.mpfEmployer,
-      net:m.net, owedMins:Math.max(0,-extra), extraMins:extra
+      net:m.net, owedMins:off.off?0:Math.max(0,-extra), extraMins:extra,
+      isOff:!!off.off, offName:off.name||""
     };
   }
 
@@ -751,8 +848,11 @@
     var due = dueFor(arrival, sp.baseEnd, state.lateAdds);
     var late = arrival===null ? 0 : Math.max(0, arrival-OFFICIAL_START);
     var actual = parseTime($("actualLeave").value);
-    return {arrival:arrival, due:due, late:late, actual:actual, date:$("workDate").value || todayStr(),
-      baseEnd:sp.baseEnd, isSpecial:sp.isSpecial, specialLabel:sp.label, lateAdds:state.lateAdds};
+    var dateStr = $("workDate").value || todayStr();
+    var off = dayOffInfo(dateStr);
+    return {arrival:arrival, due:off.off?sp.baseEnd:due, late:off.off?0:late, actual:actual, date:dateStr,
+      baseEnd:sp.baseEnd, isSpecial:sp.isSpecial, specialLabel:sp.label, lateAdds:state.lateAdds,
+      isOff:off.off, offName:off.name, offWeekend:off.weekend, offHoliday:off.holiday};
   }
 
   /* ---------- 保存今日紀錄（存入本機 records，同日期更新唔重複） ---------- */
@@ -768,7 +868,7 @@
   function todayFormCalc(){
     var c = current();
     if(c.arrival===null) return {c:c, calc:null};
-    return {c:c, calc:calcRecord(c.arrival, c.actual, state.special, $("customSpecial").value, state.lateAdds)};
+    return {c:c, calc:calcRecord(c.arrival, c.actual, state.special, $("customSpecial").value, state.lateAdds, c.date)};
   }
   function todayMatchesSaved(calc, saved){
     if(!calc || !saved) return false;
@@ -967,18 +1067,27 @@
     return state.records.filter(function(r){ return r.date >= period.start && r.date <= period.end; });
   }
   function totalsOf(recs){
-    return {
-      days: recs.length,
-      otMins: recs.reduce(function(s,r){return s+(r.otMins||0);},0),
-      gross: recs.reduce(function(s,r){return s+(r.gross||0);},0),
-      mpf: recs.reduce(function(s,r){return s+(r.mpfEmployee||0);},0),
-      net: recs.reduce(function(s,r){return s+(r.net||0);},0),
-      owed: recs.reduce(function(s,r){return s+(r.owedMins||0);},0)
-    };
+    function sum(key){
+      return recs.reduce(function(s,r){ return s+(isOffDay(r.date)?0:(r[key]||0)); },0);
+    }
+    return {days:recs.length, otMins:sum("otMins"), gross:sum("gross"),
+      mpf:sum("mpfEmployee"), net:sum("net"), owed:sum("owedMins")};
   }
 
   /* ---------- rendering: hero / makeup / OT ---------- */
   function renderHero(c){
+    if(c.isOff){
+      $("dueTime").textContent = "放假";
+      $("dueAlt").textContent = fmtDateZh(c.date,true)+" · "+weekdayZh(c.date)+(c.offHoliday?" · "+c.offName:"");
+      $("barDue").textContent = "放假"+(c.offHoliday?"（"+c.offName+"）":"（"+weekdayZh(c.date)+"）");
+      $("heroSub").textContent = c.offHoliday
+        ? "今日係公眾假期（"+c.offName+"），唔使返工。"
+        : "今日係"+weekdayZh(c.date)+"，唔使返工。";
+      $("specialNote").textContent = "放假日子唔會計遲到、欠鐘或 OT。";
+      $("lateNote").innerHTML = "今日放假，好好休息啦。";
+      $("modeTomorrowSub").textContent = "今日放假";
+      return;
+    }
     $("dueTime").textContent = fmtTime(c.due);
     $("dueAlt").textContent = fmtTimeZh(c.due) + (c.isSpecial ? " · "+c.specialLabel+"特別放工" : "");
     $("barDue").textContent = "應走 "+fmtTime(c.due) + (c.isSpecial ? "（"+c.specialLabel+"）" : "");
@@ -1011,6 +1120,11 @@
 
   function renderMakeup(c){
     var box = $("makeupResult");
+    if(c.isOff){
+      box.innerHTML = '<div class="good-note">今日放假（'+escapeHtml(c.offName||weekdayZh(c.date))+'），唔使補鐘。</div>';
+      $("makeupAssumption").innerHTML = "<strong>補鐘計法：</strong>星期六、日同公眾假期係放假，唔會計欠鐘。";
+      return;
+    }
     var minMakeup = Math.max(0, num("minMakeup",15));
     var step = Math.max(1, num("makeupStep",15));
     var owed, owedBasis;
@@ -1073,6 +1187,10 @@
 
   function renderOT(c){
     var box = $("otResult");
+    if(c.isOff){
+      box.innerHTML = '<div class="good-note">今日放假（'+escapeHtml(c.offName||weekdayZh(c.date))+'），唔會計 OT。</div>';
+      return;
+    }
     if(c.actual===null){ box.innerHTML = otTableHTML(); return; }
     var extra = c.actual - c.due;
     if(extra < 0){
@@ -1223,7 +1341,7 @@
     var key = $("recSpecial").value;
     var lateAdds = $("recLateAdds").value !== "no";
     return {arrival:arrival, actual:actual, key:key, lateAdds:lateAdds,
-      calc:(arrival===null) ? null : calcRecord(arrival, actual, key, $("recCustomTime").value, lateAdds)};
+      calc:(arrival===null) ? null : calcRecord(arrival, actual, key, $("recCustomTime").value, lateAdds, $("recDate").value)};
   }
   function renderRecordPreview(){
     var key = $("recSpecial").value;
@@ -1237,6 +1355,11 @@
     }
     var r = f.calc;
     var period = periodForDate(date);
+    if(r.isOff){
+      $("recPreview").innerHTML = fmtDateZh(date,true)+"（"+weekdayZh(date)+"）<span class=\"off-badge\">放假"+(r.offName&&r.offName!==weekdayZh(date)?" · "+escapeHtml(r.offName):"")+"</span><br>放假日子唔會計遲到、欠鐘或 OT。"+
+        "<br>入糧期："+fmtDateShort(period.start)+" – "+fmtDateShort(period.end)+" 截數，"+fmtDateZh(period.payday,true)+" 出糧";
+      return;
+    }
     var otText = r.actual===null
       ? "未有走時間 — 未完成紀錄，唔計按時間自動計OT（未申請）"
       : (r.otMins>0
@@ -1276,16 +1399,19 @@
       g.recs.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).forEach(function(r){
         var div = document.createElement("div");
         div.className = "record";
-        var otText = (r.actual===null || r.actual===undefined)
+        var offInfo = dayOffInfo(r.date);
+        var otText = offInfo.off
+          ? "放假（"+escapeHtml(offInfo.name)+"），唔會計遲到、欠鐘或 OT"
+          : (r.actual===null || r.actual===undefined)
           ? "未完成（未有走時間），唔計按時間自動計OT（未申請）"
           : (r.otMins>0 ? OT_LABEL+" "+fmtDur(r.otMins)+" · 毛額估算 "+fmtMoney(r.gross)+" · 估算實收 "+fmtMoney(r.net) : "冇按時間自動計OT（未申請）");
-        var specialText = r.specialLabel ? " · "+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd) : "";
-        var owedText = r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
+        var specialText = (!offInfo.off && r.specialLabel) ? " · "+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd) : "";
+        var owedText = (!offInfo.off && r.owedMins>0) ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
         div.innerHTML =
-          '<div class="record-head"><span class="date">'+r.date+'</span>'+
+          '<div class="record-head"><span class="date">'+r.date+' '+weekdayZh(r.date)+(offInfo.off?' <span class="off-badge">放假</span>':'')+'</span>'+
           '<span class="record-btns"><button type="button" class="mini-btn edit-btn">編輯</button>'+
           '<button type="button" class="mini-btn danger del-btn">刪除</button></span></div>'+
-          '<div class="meta">'+fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+((r.actual===null||r.actual===undefined)?'未打卡':fmtTime(r.actual)+' 走')+specialText+'<br>'+otText+owedText+
+          '<div class="meta">'+(offInfo.off ? otText : fmtTime(r.arrival)+' 返 → 應走 '+fmtTime(r.due)+' → 實際 '+((r.actual===null||r.actual===undefined)?'未打卡':fmtTime(r.actual)+' 走')+specialText+'<br>'+otText+owedText)+
           (r.remarks ? '<br>備註：'+escapeHtml(r.remarks) : '')+'</div>';
         div.querySelector(".del-btn").addEventListener("click", function(){
           state.records = state.records.filter(function(x){ return x!==r; });
@@ -1322,6 +1448,101 @@
     $("cancelEdit").hidden = true;
   }
 
+
+  /* ---------- 公眾假期顯示 + 請假連假攻略 ---------- */
+  function nextHoliday(){
+    var today = todayStr();
+    var dates = Object.keys(HOLIDAYS).sort();
+    for(var i=0;i<dates.length;i++){
+      if(dates[i] >= today) return {date:dates[i], name:HOLIDAYS[dates[i]]};
+    }
+    return null;
+  }
+  function bridgeSuggestions(){
+    var today = todayStr();
+    var seen = {}, out = [];
+    // 掃未來約 400 日：連續工作日區間（請假日）前後接放假日
+    for(var offset=0; offset<400; offset++){
+      var start = addDaysStr(today, offset);
+      if(isOffDay(start)) continue;
+      // 只由一段工作日嘅第一日開始，避免重複
+      if(!isOffDay(addDaysStr(start,-1)) && offset>0) continue;
+      var work = [];
+      var d = start;
+      while(!isOffDay(d) && work.length<7){ work.push(d); d = addDaysStr(d,1); }
+      for(var take=1; take<=Math.min(5,work.length); take++){
+        // 請頭 take 日 或尾 take 日（貼住放假嗰邊先有連假）
+        [work.slice(0,take), work.slice(work.length-take)].forEach(function(leave){
+          var key = leave.join(",");
+          if(seen[key]) return;
+          seen[key] = true;
+          var spanStart = leave[0], spanEnd = leave[leave.length-1];
+          while(isOffDay(addDaysStr(spanStart,-1))) spanStart = addDaysStr(spanStart,-1);
+          while(isOffDay(addDaysStr(spanEnd,1))) spanEnd = addDaysStr(spanEnd,1);
+          var total = daysBetween(spanStart, spanEnd)+1;
+          var hasHoliday = false, holidayNames = [];
+          for(var x=spanStart; x<=spanEnd; x=addDaysStr(x,1)){
+            if(HOLIDAYS[x]){ hasHoliday = true; if(holidayNames.indexOf(HOLIDAYS[x])===-1) holidayNames.push(HOLIDAYS[x]); }
+          }
+          if(!hasHoliday) return;
+          if(total < leave.length+2) return; // 最少連多兩日放假先值得提
+          out.push({leave:leave, spanStart:spanStart, spanEnd:spanEnd, total:total, holidays:holidayNames});
+        });
+      }
+    }
+    out.sort(function(a,b){
+      return a.leave.length-b.leave.length || b.total-a.total || a.spanStart.localeCompare(b.spanStart);
+    });
+    // 每段連假只保留最抵嗰個建議
+    var usedSpan = {}, picked = [];
+    out.forEach(function(s){
+      var k = s.spanStart+"|"+s.spanEnd;
+      if(usedSpan[k]) return;
+      usedSpan[k] = true;
+      picked.push(s);
+    });
+    picked.sort(function(a,b){ return a.leave.length-b.leave.length || b.total-a.total || a.spanStart.localeCompare(b.spanStart); });
+    return picked.slice(0,8);
+  }
+  function fmtLeaveDays(leave){
+    return leave.map(function(d){ return fmtDateShort(d)+"（"+weekdayZh(d).replace("星期","")+"）"; }).join("、");
+  }
+  function renderHolidays(){
+    var today = todayStr();
+    var next = nextHoliday();
+    var box = $("holidayNext");
+    if(next){
+      var diff = daysBetween(today, next.date);
+      var when = diff===0 ? "今日就係" : diff===1 ? "聽日" : "仲有 "+diff+" 日";
+      box.innerHTML = '<div class="holiday-next"><div class="big">下一個公眾假期：'+escapeHtml(next.name)+'</div>'+
+        fmtDateZh(next.date,true)+'（'+weekdayZh(next.date)+'）· '+when+'，嗰日放假唔使返工。</div>';
+    } else {
+      box.innerHTML = '<div class="holiday-next">假期表去到 2027 年尾，之後嘅假期未入。</div>';
+    }
+    var bridges = bridgeSuggestions();
+    $("bridgeList").innerHTML = bridges.length ? bridges.map(function(s){
+      return '<div class="bridge"><span class="big">請 '+s.leave.length+' 日假 → 連放 '+s.total+' 日</span><br>'+
+        '請假：'+fmtLeaveDays(s.leave)+'<br>'+
+        '連假：'+fmtDateShort(s.spanStart)+'（'+weekdayZh(s.spanStart).replace("星期","")+'）– '+
+        fmtDateShort(s.spanEnd)+'（'+weekdayZh(s.spanEnd).replace("星期","")+'），包'+escapeHtml(s.holidays.join("、"))+'同週末。</div>';
+    }).join("") : '<p class="sub">暫時冇抵請嘅連假組合。</p>';
+    if(!state.holidayYear){
+      state.holidayYear = next ? parseInt(next.date.slice(0,4),10) : new Date().getFullYear();
+      if(state.holidayYear!==2026 && state.holidayYear!==2027) state.holidayYear = 2027;
+    }
+    document.querySelectorAll("[data-holiday-year]").forEach(function(b){
+      b.setAttribute("aria-pressed", parseInt(b.getAttribute("data-holiday-year"),10)===state.holidayYear ? "true" : "false");
+    });
+    var rows = Object.keys(HOLIDAYS).sort().filter(function(d){
+      return parseInt(d.slice(0,4),10)===state.holidayYear;
+    }).map(function(d){
+      var past = d < today;
+      return '<div class="holiday-row'+(past?' past':'')+'"><span class="d">'+fmtDateShort(d)+' '+weekdayZh(d)+'</span>'+
+        '<span class="n">'+escapeHtml(HOLIDAYS[d])+(d===today?' <span class="tag">今日放假</span>':past?' <span class="tag">已過</span>':'')+'</span></div>';
+    }).join("");
+    $("holidayList").innerHTML = rows || '<p class="sub">呢年冇入假期。</p>';
+  }
+
   function renderAll(){
     var c = current();
     renderHero(c);
@@ -1329,6 +1550,7 @@
     renderMakeup(c);
     renderOT(c);
     renderRecords();
+    renderHolidays();
     renderSaveToday();
     tick();
   }
@@ -1347,6 +1569,12 @@
     $("clock").textContent = "而家 "+pad(now.getHours())+":"+pad(now.getMinutes())+":"+pad(now.getSeconds());
     var c = current();
     var isToday = c.date === todayStr(now);
+    if(c.isOff){
+      $("cdLabel").textContent = isToday ? "今日" : c.date;
+      $("cdValue").textContent = "放假";
+      $("barSub").textContent = (c.offHoliday?c.offName:weekdayZh(c.date))+" · 唔使返工";
+      return;
+    }
     var nowMins = now.getHours()*60+now.getMinutes()+now.getSeconds()/60;
     var diff = c.due - nowMins;
     var cdLabel = $("cdLabel"), cdValue = $("cdValue"), barSub = $("barSub");
@@ -1556,7 +1784,7 @@
       if(arrival===null){ missingIn++; skipped++; continue; }
       var remarks = col.remarks>=0 ? cellText(row[col.remarks]) : "";
       var sp = specialFromRemarks(remarks);
-      var calc = calcRecord(arrival, actual, sp.key, sp.custom, true);
+      var calc = calcRecord(arrival, actual, sp.key, sp.custom, true, date);
       byDate[date] = {
         date: date, arrival: arrival, actual: actual,
         manualIn: manualIn!==null, manualOut: manualOut!==null,
@@ -1750,12 +1978,14 @@
     pendingImport.entries.forEach(function(e){
       var exists = state.records.some(function(r){ return r.date===e.date; });
       var result, cls = "imp-row";
-      if(e.actual===null){ result = "未完成"; cls += " incomplete"; }
+      if(e.calc.isOff){ result = "放假，唔計 OT／欠鐘"; }
+      else if(e.actual===null){ result = "未完成"; cls += " incomplete"; }
       else if(e.calc.otMins>0) result = "按時間自動計OT（未申請） "+fmtDur(e.calc.otMins)+" · 估算 "+fmtMoney(e.calc.net);
       else if(e.calc.owedMins>0) result = "欠鐘 "+fmtDur(e.calc.owedMins);
       else result = "冇按時間自動計OT（未申請）";
       var tags = "";
-      if(e.calc.specialLabel) tags += '<span class="tag">'+escapeHtml(e.calc.specialLabel)+'特別放工 '+fmtTime(e.calc.baseEnd)+'</span>';
+      if(e.calc.isOff) tags += '<span class="tag">放假 · '+escapeHtml(e.calc.offName)+'</span>';
+      else if(e.calc.specialLabel) tags += '<span class="tag">'+escapeHtml(e.calc.specialLabel)+'特別放工 '+fmtTime(e.calc.baseEnd)+'</span>';
       var resTag = exists
         ? '<span class="tag">'+(pendingImport.conflictMode==="skip" ? "已有紀錄 · 將跳過" : "已有紀錄 · 將覆蓋")+'</span>'
         : '<span class="tag">新紀錄</span>';
@@ -2029,15 +2259,16 @@
             var v = parseFloat(cols[i]);
             return isNaN(v) ? fallback : v;
           }
-          var extra = actual===null ? 0 : actual-due;
-          var otMins = colNum(4, calcOT(extra));
+          var offCsv = dayOffInfo(date);
+          var extra = (offCsv.off || actual===null) ? 0 : actual-due;
+          var otMins = offCsv.off ? 0 : colNum(4, calcOT(extra));
           var m = otMoney(otMins);
           var rec = {
             date:date, arrival:arrival, due:due, actual:actual, baseEnd:baseEnd,
             specialLabel:specialLabel, specialKey:specialKey, lateAdds:lateAdds,
-            otMins:otMins, gross:colNum(6,m.gross), mpfEmployee:colNum(7,m.mpfEmployee),
-            mpfEmployer:colNum(8,m.mpfEmployer), net:colNum(9,m.net),
-            owedMins:colNum(10, Math.max(0,-extra))
+            otMins:otMins, gross:offCsv.off?0:colNum(6,m.gross), mpfEmployee:offCsv.off?0:colNum(7,m.mpfEmployee),
+            mpfEmployer:offCsv.off?0:colNum(8,m.mpfEmployer), net:offCsv.off?0:colNum(9,m.net),
+            owedMins:offCsv.off?0:colNum(10, Math.max(0,-extra))
           };
           var existing = state.records.findIndex(function(x){ return x.date===date; });
           if(existing>=0) state.records[existing] = rec;
@@ -2114,6 +2345,13 @@
   }
   $("bannerChecklist").addEventListener("click", goChecklist);
   $("barChecklist").addEventListener("click", goChecklist);
+
+  document.querySelectorAll("[data-holiday-year]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.holidayYear = parseInt(b.getAttribute("data-holiday-year"),10);
+      renderHolidays();
+    });
+  });
 
   /* ---------- init ---------- */
   loadStore();
