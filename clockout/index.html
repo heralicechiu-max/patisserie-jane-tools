@@ -224,7 +224,7 @@
   .bottombar .info .s{color:var(--muted);font-size:.78rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
   /* 選項單行橫拉，唔換行佔位 */
-  .chip-row,.special-grid,.btn-row,.tiers,.pay-nav,.holiday-years,.special-row{
+  .chip-row,.special-grid,.btn-row,.tiers,.pay-nav,.holiday-years,.segmented{
     flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;
     scrollbar-width:none;padding-bottom:2px;max-width:100%}
   .chip-row::-webkit-scrollbar,.special-grid::-webkit-scrollbar,.btn-row::-webkit-scrollbar,
@@ -241,6 +241,34 @@
     main{padding:8px 8px 18px}.card{padding:11px 10px}
     .row{gap:8px}.special-row .grow{min-width:0}
     .bottombar .btn{flex:0 0 auto}
+  }
+  /* 手機欄位防重疊 + 明細收起 */
+  input,select,textarea{box-sizing:border-box;min-width:0;max-width:100%}
+  .row>*,.row3>*,.settings-grid>*{min-width:0;overflow:hidden}
+  .segmented{display:flex;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .segmented::-webkit-scrollbar{display:none}
+  .segmented button{flex:1 0 auto;white-space:nowrap;min-width:0}
+  .special-row{flex-wrap:wrap;overflow:visible}
+  .special-row .grow{flex:1 1 150px;min-width:0}
+  .record-btns{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}
+  .record-btns::-webkit-scrollbar{display:none}
+  .record-btns>*{flex:0 0 auto}
+  .kv .k{min-width:0;overflow-wrap:anywhere}
+  table{table-layout:fixed}
+  th,td{overflow-wrap:anywhere}
+  .imp-head,.imp-row{grid-template-columns:minmax(0,3.4em) minmax(0,3em) minmax(0,3em) minmax(0,3em) minmax(0,1fr)}
+  .imp-head>*,.imp-row>*{min-width:0;overflow-wrap:anywhere}
+  details.money-details{border-top:1px dashed var(--line);margin-top:6px}
+  details.money-details>summary{list-style:none}
+  details.money-details>summary::-webkit-details-marker{display:none}
+  details.money-details>summary::after{content:" ▸";font-weight:900}
+  details.money-details[open]>summary::after{content:" ▾"}
+  @media (max-width:520px){
+    .row,.row3{grid-template-columns:minmax(0,1fr)}
+    .settings-grid{grid-template-columns:minmax(0,1fr)}
+    input[type="date"],input[type="time"]{-webkit-appearance:none;appearance:none;text-align:left}
+    .hero-grid{flex-wrap:wrap}
+    .countdown{text-align:left}
   }
   /* 公眾假期 */
   .holiday-next{background:var(--good-bg);border-radius:12px;padding:10px 12px;font-size:.92rem}
@@ -266,7 +294,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.6 公眾假期版</span></h1>
+    <h1>收工助手 <span class="version">v3.7 簡潔版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -451,16 +479,10 @@
   <!-- 4. OT -->
   <section class="card" aria-labelledby="h-ot">
     <h2 id="h-ot">OT 計錢 <span class="ot-badge">按時間自動計OT（未申請）</span></h2>
-    <p class="sub">公司要申請咗先計正式 OT；呢度唔跟公司表嘅 O.T. Hours 欄，只按你實際返工／走時間自動幫你估算，標示做「按時間自動計OT（未申請）」，同公司正式 OT 分開。未申請／未獲批，唔代表公司會出呢筆錢。留多過應走時間 30 分鐘或以上先計，之後每 15 分鐘一級（向下取整：留 40 分鐘計 30 分鐘，留 50 分鐘計 45 分鐘）。</p>
-    <div class="row">
-      <div>
-        <label class="field" for="actualLeave">實際幾點走？</label>
-        <input type="time" id="actualLeave">
-      </div>
-      <div>
-        <label class="field" for="hourly">OT 時薪（HK$，未申請估算用）</label>
-        <input type="number" id="hourly" value="120" min="0" step="1" inputmode="decimal">
-      </div>
+    <p class="sub">按實際時間自動估算，未申請唔代表公司會出；留多 30 分鐘先計，之後每 15 分鐘一級。</p>
+    <div>
+      <label class="field" for="actualLeave">實際幾點走？</label>
+      <input type="time" id="actualLeave">
     </div>
     <div class="btn-row">
       <button class="btn btn-small" id="leaveNow" type="button">而家走</button>
@@ -468,8 +490,12 @@
     </div>
     <div id="otResult" aria-live="polite"></div>
     <details>
-      <summary>月薪同強積金設定</summary>
+      <summary>時薪、月薪同強積金設定</summary>
       <div class="settings-grid">
+        <div>
+          <label class="field" for="hourly">OT 時薪（HK$，未申請估算用）</label>
+          <input type="number" id="hourly" value="120" min="0" step="1" inputmode="decimal">
+        </div>
         <div>
           <label class="field" for="salary">月薪（HK$）</label>
           <input type="number" id="salary" value="24000" min="0" step="100" inputmode="decimal">
@@ -479,7 +505,7 @@
           <input type="number" id="mpfRate" value="5" min="0" max="100" step="0.5" inputmode="decimal">
         </div>
       </div>
-      <p class="sub" style="margin:6px 0 0">強積金按有關入息上限 HK$30,000 計：月薪 HK$24,000 未超上限，按時間自動計OT（未申請）嗰部分僱員、僱主各供 5%（直至月薪加 OT 達 HK$30,000 為止）。</p>
+      <p class="sub" style="margin:6px 0 0">公司要申請咗先計正式 OT；呢度唔跟公司表嘅 O.T. Hours 欄，只按實際返工／走時間估算。強積金按有關入息上限 HK$30,000 計：月薪 HK$24,000 未超上限，按時間自動計OT（未申請）嗰部分僱員、僱主各供 5%（直至月薪加 OT 達 HK$30,000 為止）。</p>
     </details>
   </section>
 
@@ -1074,6 +1100,17 @@
       mpf:sum("mpfEmployee"), net:sum("net"), owed:sum("owedMins")};
   }
 
+  var moneyOpen = {};
+  function moneyDetails(key, inner){
+    return '<details class="money-details" data-money="'+key+'"'+(moneyOpen[key]?' open':'')+'><summary>睇計錢明細</summary>'+inner+'</details>';
+  }
+  document.addEventListener("toggle", function(e){
+    var d = e.target;
+    if(d && d.classList && d.classList.contains("money-details")){
+      moneyOpen[d.getAttribute("data-money")] = d.open;
+    }
+  }, true);
+
   /* ---------- rendering: hero / makeup / OT ---------- */
   function renderHero(c){
     if(c.isOff){
@@ -1180,9 +1217,9 @@
       var ot = calcOT(extra), m = otMoney(ot);
       return "<tr><td>留多 "+fmtDur(extra)+"</td><td>"+fmtDur(ot)+"</td><td>"+fmtMoney(m.gross)+"</td><td>"+fmtMoney(m.net)+"</td></tr>";
     }).join("");
-    return '<div class="result"><p style="font-weight:800;margin-bottom:4px">未入走時間住 — 留多幾耐有幾多錢？</p>'+
-      "<table><thead><tr><th>留多</th><th>"+OT_LABEL+"</th><th>毛額估算</th><th>扣強積金實收估算</th></tr></thead><tbody>"+rows+"</tbody></table>"+
-      '<p class="sub" style="margin:7px 0 0">以上係按時間自動計嘅未申請估算，唔係公司正式 OT；申請獲批先會出糧。</p></div>';
+    return '<div class="result"><p style="font-weight:800">未入走時間住</p>'+
+      moneyDetails("otTable", "<table><thead><tr><th>留多</th><th>"+OT_LABEL+"</th><th>毛額估算</th><th>扣強積金實收估算</th></tr></thead><tbody>"+rows+"</tbody></table>"+
+      '<p class="sub" style="margin:7px 0 0">以上係按時間自動計嘅未申請估算，唔係公司正式 OT；申請獲批先會出糧。</p>')+'</div>';
   }
 
   function renderOT(c){
@@ -1208,13 +1245,14 @@
     var nextTier = ot + OT_STEP;
     box.innerHTML =
       '<div class="result"><div class="big">'+OT_LABEL+' '+fmtDur(ot)+' · 估算實收 '+fmtMoney(m.net)+'</div>'+
+      moneyDetails("ot",
       '<div class="kv"><span class="k">應走 → 實際走</span><span class="v">'+fmtTime(c.due)+' → '+fmtTime(c.actual)+'（留多 '+fmtDur(extra)+'）</span></div>'+
       '<div class="kv"><span class="k">'+OT_LABEL+'時間（向下取整到 15 分鐘）</span><span class="v">'+fmtDur(ot)+'（'+(ot/60)+' 小時）</span></div>'+
       '<div class="kv"><span class="k">OT 毛額估算（未申請，時薪 '+fmtMoney(Math.max(0,num("hourly",120)))+'）</span><span class="v">'+fmtMoney(m.gross)+'</span></div>'+
       '<div class="kv"><span class="k">扣僱員強積金 '+num("mpfRate",5)+'%</span><span class="v">− '+fmtMoney(m.mpfEmployee)+'</span></div>'+
       '<div class="kv total"><span class="k">估算實收（未申請，申請獲批先出）</span><span class="v">'+fmtMoney(m.net)+'</span></div>'+
       '<div class="kv"><span class="k">僱主強積金供款（參考，唔扣你錢）</span><span class="v">'+fmtMoney(m.mpfEmployer)+'</span></div>'+
-      '<div class="kv"><span class="k">下一級</span><span class="v">留到 '+fmtTime(c.due+nextTier)+' 就按時間自動計 '+fmtDur(nextTier)+' OT（未申請）</span></div>'+
+      '<div class="kv"><span class="k">下一級</span><span class="v">留到 '+fmtTime(c.due+nextTier)+' 就按時間自動計 '+fmtDur(nextTier)+' OT（未申請）</span></div>')+
       '</div>';
   }
 
@@ -1244,6 +1282,9 @@
       '<div class="pay-range">'+(isCurrent?"今期":"呢期")+'：'+fmtDateZh(period.start,true)+' – '+fmtDateZh(period.end,true)+' 截數</div>'+
       '<div class="pay-meta">'+cutoffText+' · 預計 '+fmtDateZh(period.payday,true)+' 出糧'+(specialPaydayFor(period.end)?'（特別出糧日）':'')+' '+paydayText+'</div>'+
       '<div class="result">'+
+      '<div class="kv"><span class="k">呢期'+OT_LABEL+'</span><span class="v">'+fmtDur(tot.otMins)+' · 估算實收 '+fmtMoney(tot.net)+'</span></div>'+
+      '<div class="kv total"><span class="k">預計出糧約（假設 OT 申請獲批）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
+      moneyDetails("pay",
       '<div class="kv"><span class="k">呢期紀錄</span><span class="v">'+tot.days+' 日</span></div>'+
       '<div class="kv"><span class="k">呢期'+OT_LABEL+'總時數</span><span class="v">'+fmtDur(tot.otMins)+'（'+(tot.otMins/60)+' 小時）</span></div>'+
       '<div class="kv"><span class="k">OT 毛額估算（未申請）</span><span class="v">'+fmtMoney(tot.gross)+'</span></div>'+
@@ -1251,10 +1292,10 @@
       '<div class="kv"><span class="k">OT 估算實收（未申請）</span><span class="v">'+fmtMoney(tot.net)+'</span></div>'+
       (tot.owed>0 ? '<div class="kv"><span class="k">呢期總欠鐘</span><span class="v">'+fmtDur(tot.owed)+'</span></div>' : '')+
       '<div class="kv"><span class="k">月薪</span><span class="v">'+fmtMoney(salary)+'</span></div>'+
-      '<div class="kv total"><span class="k">預計出糧約（假設 OT 申請獲批：月薪＋OT 毛額估算−強積金 '+fmtMoney(totalMpf)+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
-      '</div>'+
+      '<div class="kv total"><span class="k">預計出糧約（月薪＋OT 毛額估算−強積金 '+fmtMoney(totalMpf)+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
       '<div class="ot-note"><strong>OT 係按時間自動計（未申請）：</strong>公司要申請咗先計正式 OT，呢度嘅 OT 時數同金額只係按你實際返工／走時間估算，唔跟公司表 O.T. Hours 欄。未申請／未獲批嗰陣，公司正式 OT 可能係 0，預計出糧要扣返上面 OT 估算實收先啱。</div>'+
-      '<p class="sub" style="margin:6px 0 0">平時每月 '+Math.round(num("normalCutoffDay",18))+' 號截數、截數後下個月 '+Math.round(num("paydayDay",7))+' 號出糧；截數日之後嘅紀錄自動入下一期。日期唔啱撳下面「改糧期日期設定」。</p>';
+      '<p class="sub" style="margin:6px 0 0">平時每月 '+Math.round(num("normalCutoffDay",18))+' 號截數、截數後下個月 '+Math.round(num("paydayDay",7))+' 號出糧；截數日之後嘅紀錄自動入下一期。日期唔啱撳下面「改糧期日期設定」。</p>')+
+      '</div>';
 
     /* double pay */
     var dDate = $("doublePayDate").value;
@@ -1276,13 +1317,14 @@
       var toDouble = daysBetween(today, dDate);
       var doubleWhen = toDouble>0 ? "仲有 "+toDouble+" 日" : (toDouble===0 ? "今日" : "已過 "+(-toDouble)+" 日");
       $("doublePayBox").innerHTML =
-        '<div class="double-box"><div class="big">年終雙糧 · '+fmtDateZh(dDate,true)+'（'+doubleWhen+'）</div>'+
+        '<div class="double-box"><div class="big">年終雙糧 · '+fmtDateZh(dDate,true)+'（'+doubleWhen+'）· 實收約 '+fmtMoney(dAmount-dMpf)+'</div>'+
+        moneyDetails("double",
         '<div class="kv"><span class="k">月薪</span><span class="v">'+fmtMoney(salary)+'</span></div>'+
         '<div class="kv"><span class="k">雙糧</span><span class="v">+ '+fmtMoney(dAmount)+'</span></div>'+
         '<div class="kv"><span class="k">嗰個月合共（未扣強積金）</span><span class="v">'+fmtMoney(salary+dAmount)+'</span></div>'+
         '<div class="kv"><span class="k">雙糧部分扣僱員強積金</span><span class="v">− '+fmtMoney(dMpf)+'</span></div>'+
         '<div class="kv total"><span class="k">雙糧實收約</span><span class="v">'+fmtMoney(dAmount-dMpf)+'</span></div>'+
-        '<p class="sub" style="margin:4px 0 0">'+dNote+'</p></div>';
+        '<p class="sub" style="margin:4px 0 0">'+dNote+'</p>')+'</div>';
     } else {
       $("doublePayBox").innerHTML = "";
     }
@@ -1363,7 +1405,7 @@
     var otText = r.actual===null
       ? "未有走時間 — 未完成紀錄，唔計按時間自動計OT（未申請）"
       : (r.otMins>0
-        ? OT_LABEL+" <strong>"+fmtDur(r.otMins)+"</strong> · 毛額估算 "+fmtMoney(r.gross)+" · 扣強積金 "+fmtMoney(r.mpfEmployee)+" · 估算實收 <strong>"+fmtMoney(r.net)+"</strong>"
+        ? OT_LABEL+" <strong>"+fmtDur(r.otMins)+"</strong> · 估算實收 <strong>"+fmtMoney(r.net)+"</strong>"
         : "冇按時間自動計OT（未申請）"+(r.owedMins>0 ? " · 欠鐘 "+fmtDur(r.owedMins) : ""));
     $("recPreview").innerHTML =
       fmtDateZh(date,true)+"："+fmtTime(r.arrival)+" 返 → 應走 <strong>"+fmtTime(r.due)+"</strong> → 實際 "+(r.actual===null?"未打卡":fmtTime(r.actual)+" 走")+
@@ -1404,7 +1446,7 @@
           ? "放假（"+escapeHtml(offInfo.name)+"），唔會計遲到、欠鐘或 OT"
           : (r.actual===null || r.actual===undefined)
           ? "未完成（未有走時間），唔計按時間自動計OT（未申請）"
-          : (r.otMins>0 ? OT_LABEL+" "+fmtDur(r.otMins)+" · 毛額估算 "+fmtMoney(r.gross)+" · 估算實收 "+fmtMoney(r.net) : "冇按時間自動計OT（未申請）");
+          : (r.otMins>0 ? OT_LABEL+" "+fmtDur(r.otMins)+" · 估算實收 "+fmtMoney(r.net) : "冇按時間自動計OT（未申請）");
         var specialText = (!offInfo.off && r.specialLabel) ? " · "+r.specialLabel+"特別放工 "+fmtTime(r.baseEnd) : "";
         var owedText = (!offInfo.off && r.owedMins>0) ? " · 欠鐘 "+fmtDur(r.owedMins) : "";
         div.innerHTML =
