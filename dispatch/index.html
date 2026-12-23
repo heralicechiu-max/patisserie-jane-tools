@@ -293,7 +293,7 @@
             </ol>
             <ul class="note-list">
               <li><strong>iPad 匯出 Excel：</strong>會開 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad。</li>
-              <li><strong>匯出欄位：</strong>匯出嘅 Excel 會跟返你原本張表嘅欄位同項目，唔會另外加分類、路線等欄。</li>
+              <li><strong>匯出欄位：</strong>匯出嘅 Excel 會跟返你原本張表嘅欄位同項目，唔會另外加分類、路線等欄；訂單號碼欄跟你揀嘅「單號輸出版本」出（全號+星號／只尾4位／尾4位+星號）。</li>
               <li><strong>欄寬：</strong>開檔時欄寬已經自動調整好。</li>
               <li><strong>匯出檔名：</strong>按 Excel 入面嘅到貨日期命名（唔係出單日或者今日）：全部單 <strong>日期_a.xlsx</strong>、車隊單 <strong>日期_d.xlsx</strong>、步兵單 <strong>日期_w.xlsx</strong>。</li>
             </ul>
@@ -320,9 +320,10 @@
       var orders = [];
       var nextId = 1;
       var report = "all";
-      /* 單號輸出版本：full 全號（預設）／tail4 只尾4位／tail4stars 尾4位+星號。
-         只影響單卡、複製文字同列印版（send 俾人嘅版本）；匯出 Excel／CSV
-         永遠保持原訂單號碼全號。選擇會記住，下次開返跟返上次揀嘅版本。 */
+      /* 單號輸出版本：full 全號+星號（預設）／tail4 只尾4位／tail4stars 尾4位+星號。
+         單卡、複製文字、列印版同匯出 Excel／CSV 嘅訂單號碼欄全部跟呢個
+         版本出；匯出其他欄位保持原表欄位同內容唔變。選擇會記住，
+         下次開返跟返上次揀嘅版本。 */
       var ORDER_NO_MODES = [
         { value: "full", label: "全號+星號" },
         { value: "tail4", label: "只尾4位" },
@@ -1067,8 +1068,8 @@
       }
 
       /* ================= 單號輸出版本＋尾四位重複 =================
-         單號點顯示由 orderNoMode 決定（全號／只尾4位／尾4位+星號），套用到
-         單卡、複製文字同列印版；匯出 Excel／CSV 永遠用原訂單號碼全號。
+         單號點顯示由 orderNoMode 決定（全號+星號／只尾4位／尾4位+星號），
+         套用到單卡、複製文字、列印版同匯出 Excel／CSV 嘅訂單號碼欄。
          同一批單入面有兩張或以上尾四位數字相同，星號按全部單報表排序：
          第一張 *、第二張 **、第三張 *** 如此類推；車隊／步兵報表沿用同一
          星數，同一張單唔會轉星。揀「只尾4位」又撞號時會出警告，建議改用
@@ -1138,17 +1139,18 @@
       function duplicateModeNote(groups) {
         var tail = groups && groups.length ? groups[0].tail : "1234";
         if (orderNoMode === "tail4") {
-          return "你揀咗「只尾4位」，撞號嘅單喺單卡、複製文字同列印版會顯示一模一樣，好易撈亂；" +
-            "建議改揀「尾4位+星號」，用 *、** 分辨（例如 " + tail + "*、" + tail + "**）。" +
-            "匯出 Excel／CSV 保持原訂單號碼全號唔改。";
+          return "你揀咗「只尾4位」，撞號嘅單喺單卡、複製文字、列印版同匯出 Excel／CSV " +
+            "都會顯示一模一樣，好易撈亂；建議改揀「尾4位+星號」，用 *、** 分辨" +
+            "（例如 " + tail + "*、" + tail + "**）。";
         }
         if (orderNoMode === "tail4stars") {
-          return "單卡、複製文字同列印版已用「尾4位+星號」分辨（第一張 " + tail + "*、第二張 " +
-            tail + "**、第三張 " + tail + "***，如此類推），同一張單喺全部單／車隊單／步兵單星數一致；" +
-            "匯出 Excel／CSV 保持原訂單號碼全號唔改，唔會加星。";
+          return "單卡、複製文字、列印版同匯出 Excel／CSV 已用「尾4位+星號」分辨" +
+            "（第一張 " + tail + "*、第二張 " + tail + "**、第三張 " + tail +
+            "***，如此類推），同一張單喺全部單／車隊單／步兵單星數一致。";
         }
-        return "單卡、複製文字同列印版已喺全號後加星號分辨（第一張 *、第二張 **、第三張 ***，如此類推），" +
-          "同一張單喺全部單／車隊單／步兵單星數一致；匯出 Excel／CSV 保持原訂單號碼全號唔改，唔會加星。";
+        return "單卡、複製文字、列印版同匯出 Excel／CSV 已喺全號後加星號分辨" +
+          "（第一張 *、第二張 **、第三張 ***，如此類推），" +
+          "同一張單喺全部單／車隊單／步兵單星數一致。";
       }
       function duplicateWarningText(sortedOrders) {
         var groups = duplicateTailGroups(sortedOrders);
@@ -1167,7 +1169,7 @@
         $("orderno-mode").innerHTML =
           '<div class="mode-row" role="group" aria-label="單號輸出版本">' +
           '<span class="mode-label">單號輸出版本</span>' + chips + "</div>" +
-          '<p class="mode-note">複製文字、列印版同單卡跟呢個版本；「全號+星號」同「尾4位+星號」遇到尾4位撞號都會加 */**/*** 提醒分辨，冇撞號唔加星。匯出 Excel／CSV 保持原訂單號碼全號唔改、唔加星（原表欄位要求）。</p>';
+          '<p class="mode-note">單卡、複製文字、列印版同匯出 Excel／CSV 嘅訂單號碼欄全部跟呢個版本；「全號+星號」同「尾4位+星號」遇到尾4位撞號都會加 */**/*** 提醒分辨，冇撞號唔加星。匯出其他欄位保持原表唔變。</p>';
       }
       function renderDuplicateAlert(allClassified) {
         var sortedOrders = allClassified.map(function (x) { return x.order; });
@@ -2014,8 +2016,8 @@
           "<li>車隊單 " + esc(exportFileName("vehicle")) + "</li>" +
           "<li>步兵單 " + esc(exportFileName("foot")) + "</li></ul></li>" +
           (multiDateText ? '<li class="warn">' + esc(multiDateText) + "</li>" : "") +
-          "<li><strong>匯出欄位：</strong>Excel／CSV 會跟返原表嘅欄位同項目，唔會另外加分類、路線等欄。</li>" +
-          "<li><strong>單號輸出版本：</strong>而家揀咗「" + orderNoModeLabel() + "」，只影響單卡、複製文字同列印版；匯出 Excel／CSV 保持原訂單號碼全號唔改（原表欄位要求）。</li>" +
+          "<li><strong>匯出欄位：</strong>Excel／CSV 會跟返原表嘅欄位同項目，唔會另外加分類、路線等欄；只有訂單號碼欄跟下面嘅單號版本出。</li>" +
+          "<li><strong>單號輸出版本：</strong>而家揀咗「" + orderNoModeLabel() + "」，單卡、複製文字、列印版同匯出 Excel／CSV 嘅訂單號碼欄全部跟呢個版本；撞尾4位先加星，冇撞唔加。</li>" +
           "<li><strong>合併行：</strong>同一訂單號碼已合併成一行，商品名稱欄逐件列出合併後商品清單（連選項同數量），選項欄留空唔重複。</li>" +
           "<li><strong>Excel 格式：</strong>開檔時欄寬已自動調整好，步兵單行以綠色標示。</li>" +
           "<li><strong>iPad 匯出：</strong>撳匯出會開分享選單，揀「儲存到檔案」即可。</li>";
@@ -2595,8 +2597,10 @@
       }
 
       /* ================= 匯出／複製／列印 ================= */
-      /* 匯出跟返原表：同一啲欄位、同一啲項目，唔加分類／路線／原因等額外欄。
-         只係按報表篩選同排序；步兵單行以綠色標示，方便喺全部單入面分辨。 */
+      /* 匯出跟返原表：同一啲欄位、同一啲項目，唔加分類／路線／原因等額外欄，
+         其他欄位內容唔變；只有訂單號碼欄跟「單號輸出版本」出（全號+星號／
+         只尾4位／尾4位+星號，星數按全部單計，唔同報表一致）。
+         按報表篩選同排序；步兵單行以綠色標示，方便喺全部單入面分辨。 */
       function exportCellValue(value) {
         if (typeof value === "number") return value;
         var text = String(value == null ? "" : value);
@@ -2650,7 +2654,7 @@
           order.rawRow[sourceMapping.productSpec] = "";
         }
       }
-      function rawRowForOrder(o, colCount) {
+      function rawRowForOrder(o, colCount, dupStars) {
         var raw = (o.rawRow || constructRawRow(o) || []).slice();
         while (raw.length < colCount) raw.push("");
         if (sourceMapping) {
@@ -2658,8 +2662,9 @@
             var idx = sourceMapping[field];
             if (idx >= 0) raw[idx] = value;
           };
-          /* 已對應欄位用最新訂單值（編輯後跟住變）；類型欄保留原表寫法 */
-          set("orderNo", o.orderNo);
+          /* 已對應欄位用最新訂單值（編輯後跟住變）；類型欄保留原表寫法。
+             訂單號碼欄跟「單號輸出版本」出，唔再寫死原全號。 */
+          set("orderNo", displayOrderNo(o, dupStars));
           set("address", o.address);
           set("amount", o.amount == null ? "" : o.amount);
           set("timeLabel", o.timeLabel || "");
@@ -2679,6 +2684,9 @@
         });
       }
       function exportTable(rows) {
+        /* 星數按全部單（唔係淨係呢份報表）計，同一張單喺全部單／車隊單／
+           步兵單匯出時星數一致，同單卡、複製、列印一樣。 */
+        var dupStars = currentDuplicateStars();
         if (sourceHeader) {
           var basis = sourcePreRows.concat([sourceHeader],
             orders.map(function (o) { return o.rawRow || []; }));
@@ -2693,7 +2701,7 @@
           };
           var table = sourcePreRows.map(function (r) { return pad(r).map(exportCellValue); })
             .concat([pad(sourceHeader)])
-            .concat(rows.map(function (x) { return rawRowForOrder(x.order, colCount); }));
+            .concat(rows.map(function (x) { return rawRowForOrder(x.order, colCount, dupStars); }));
           return { rows: table, headerRowIndex: sourcePreRows.length,
                    sheetName: sourceSheetName || "訂單" };
         }
@@ -2701,7 +2709,7 @@
         var header = ["訂單編號", "送貨地址", "金額", "商品詳情", "訂單類型", "送貨時間／時段", "收件人", "電話", "備註"];
         var body = rows.map(function (x) {
           var o = x.order;
-          return [o.orderNo, o.address, o.amount == null ? "" : o.amount, o.productDetail || "",
+          return [displayOrderNo(o, dupStars), o.address, o.amount == null ? "" : o.amount, o.productDetail || "",
             TYPE_LABEL[o.orderType], o.timeLabel || "", o.recipient, o.phone, o.note];
         });
         return { rows: [header].concat(body), headerRowIndex: 0, sheetName: "訂單" };
@@ -2767,12 +2775,14 @@
           noticeText("匯出失敗：產生檔案時出錯，請再試一次，或者用「複製文字」。");
           return;
         }
-        noticeText("準備緊 " + file.name + "…");
+        noticeText("準備緊 " + file.name + "（單號版本：" + orderNoModeLabel() + "）…");
         deliverFile(file).then(function (outcome) {
           if (outcome === "shared") {
-            noticeText("已開啟分享選單：揀「儲存到檔案」或者 Excel，即可儲存 " + file.name + "。");
+            noticeText("已開啟分享選單：揀「儲存到檔案」或者 Excel，即可儲存 " + file.name +
+              "（單號版本：" + orderNoModeLabel() + "）。");
           } else if (outcome === "downloaded") {
-            noticeText("已開始下載 " + file.name + "，請喺瀏覽器下載清單或者「檔案」App 查看。");
+            noticeText("已開始下載 " + file.name + "（單號版本：" + orderNoModeLabel() +
+              "），請喺瀏覽器下載清單或者「檔案」App 查看。");
           } else if (outcome === "cancelled") {
             noticeText("已取消儲存，未有匯出檔案。再撳「匯出 Excel」可以重新儲存。");
           } else {
