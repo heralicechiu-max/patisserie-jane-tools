@@ -76,7 +76,24 @@
       .stat .num { font-size: 2rem; font-weight: 800; line-height: 1.1; }
       .stat .label { font-size: .9rem; font-weight: 600; }
       .stat .sub { font-size: .78rem; color: var(--dim); }
-      .origin-note { margin: .6rem 0 0; font-size: .9rem; color: var(--dim); }
+      details.fold { margin-top: .35rem; }
+      details.fold > summary {
+        cursor: pointer; font-weight: 700; font-size: .95rem; color: var(--accent);
+        padding: .45rem .2rem; min-height: 2.75rem; display: flex; align-items: center; gap: .4rem;
+        list-style: none; -webkit-tap-highlight-color: transparent;
+      }
+      details.fold > summary::-webkit-details-marker { display: none; }
+      details.fold > summary::after { content: "▸"; font-size: .85rem; }
+      details.fold[open] > summary::after { content: "▾"; }
+      .dropzone details.fold > summary { justify-content: center; }
+      .note-list {
+        margin: .1rem 0 .5rem; padding-left: 1.3rem; text-align: left;
+        font-size: .93rem; color: var(--dim); line-height: 1.65;
+      }
+      .note-list li { margin: .3rem 0; }
+      .note-list ul { margin: .2rem 0; padding-left: 1.2rem; }
+      .note-list strong { color: var(--text); }
+      .note-list .warn { color: var(--review); }
       .card { background: var(--surface); border-radius: var(--radius); box-shadow: 0 1px 3px rgba(10,30,60,.08); padding: 1rem; }
       .dropzone {
         margin-top: 1rem; border: 2px dashed var(--border); border-radius: var(--radius);
@@ -128,7 +145,6 @@
       }
       .tab[aria-selected="true"] { background: var(--text); color: var(--bg); }
       .spacer { flex: 1; }
-      .report-note { margin: .6rem 0 0; font-size: .9rem; color: var(--dim); }
       .dup-alert {
         margin-top: 1rem; border-radius: var(--radius); background: var(--review-bg);
         outline: 2px solid var(--review); padding: .85rem 1rem; font-size: .98rem; line-height: 1.6;
@@ -194,16 +210,38 @@
       <main>
         <section aria-label="派單概覽">
           <div class="stats" id="stats"></div>
-          <p class="origin-note" id="origin-note"></p>
+          <details class="fold">
+            <summary>派單條件（撳開睇）</summary>
+            <ul class="note-list" id="origin-note"></ul>
+          </details>
         </section>
 
         <section aria-label="匯入訂單">
           <div class="dropzone" id="dropzone">
             <h2>上載今日訂單 Excel</h2>
-            <p>支援 .xls / .xlsx / .csv，可以拖放檔案入嚟，唔使轉格式。匯出訂單時記得揀埋「商品名稱」「數量」「選項」：同一張單有幾件貨、喺表入面重複幾行都唔怕，呢度會按訂單號碼合併返成一張單，貨品逐件列出「商品名稱（選項）x數量」，先睇貨品再派單。選項入面 4" 即係 4 寸蛋糕，5"／6"／7"／8"、4"+7" 呢啲尺寸都識睇；聖誕樹蛋糕冇選項，固定當 6 吋。最高優先規則：目的地由觀塘成業街成業工業大廈步行 15 分鐘內去到、唔使搭車（例如成業街、開源道、巧明街、鴻圖道、勵業街、觀塘道近觀塘站、偉業街觀塘段、牛頭角道一帶），不論貨品、數量、價錢（包括超過 HK$1,300、7 吋以上／雙層蛋糕、蛋糕加其他貨、冇寫價錢）一律優先派步兵，單卡會標明「步行15分鐘內，優先步兵」同估計步行時間；門市自取維持自取，唔受影響。地址估唔肯定係咪步行範圍內，就唔會亂標優先，照跟以下規則。步行範圍外嘅貨品規則：全部手工撻／曲奇等盒裝貨（例如 5 盒）、同單一 6 吋或以下蛋糕（可加手寫糖皮名牌、指定時間附加費、額外禮盒包裝呢啲加購）可以步兵；蛋糕加其他貨品、7 吋或以上蛋糕、雙層蛋糕、2 個或以上蛋糕、甜品塔／馬卡龍塔，就算低過 HK$1,300 都一律車隊；認唔到貨品／蛋糕尺寸會標「待確認」暫列車隊。步行範圍外之後再睇金額、港鐵路線同時間分步兵單／車隊單；步行範圍外冇寫價錢嘅送貨單會自動派車隊。匯出檔名會按 Excel 入面嘅「到貨日期」命名（全部單 日期_a、車隊單 日期_d、步兵單 日期_w），唔係用出單日或者今日。</p>
-            <p>呢個公開網頁版唔會儲存訂單，重新整理頁面會清除，記得先匯出報表先離開。</p>
             <input type="file" id="file-input" accept=".xls,.xlsx,.csv,.tsv,.txt" hidden aria-label="選擇 Excel 訂單檔" />
             <button type="button" class="btn btn-accent btn-big" id="pick-file">選擇 Excel 檔</button>
+            <details class="fold">
+              <summary>上載說明（撳開睇）</summary>
+              <ul class="note-list">
+                <li><strong>支援格式：</strong>.xls / .xlsx / .csv，可以拖放檔案入嚟，唔使轉格式。</li>
+                <li><strong>匯出訂單時記得揀埋：</strong>「商品名稱」「數量」「選項」。</li>
+                <li><strong>同一張單合併：</strong>同一張單有幾件貨、喺表入面重複幾行都唔怕，呢度會按訂單號碼合併返成一張單。</li>
+                <li><strong>貨品列法：</strong>逐件列出「商品名稱（選項）x數量」，先睇貨品再派單。</li>
+                <li><strong>蛋糕尺寸：</strong>選項入面 4" 即係 4 寸蛋糕，5"／6"／7"／8"、4"+7" 呢啲尺寸都識睇。</li>
+                <li><strong>聖誕樹蛋糕：</strong>冇選項，固定當 6 吋。</li>
+                <li><strong>最高優先（步行直達）：</strong>目的地由觀塘成業街成業工業大廈步行 15 分鐘內去到、唔使搭車（例如成業街、開源道、巧明街、鴻圖道、勵業街、觀塘道近觀塘站、偉業街觀塘段、牛頭角道一帶），不論貨品、數量、價錢（包括超過 HK$1,300、7 吋以上／雙層蛋糕、蛋糕加其他貨、冇寫價錢）一律優先派步兵。</li>
+                <li><strong>步行優先標示：</strong>單卡會標明「步行15分鐘內，優先步兵」同估計步行時間；門市自取維持自取，唔受影響。</li>
+                <li><strong>地址唔肯定：</strong>估唔肯定係咪步行範圍內，就唔會亂標優先，照跟以下規則。</li>
+                <li><strong>步行範圍外可步兵貨品：</strong>全部手工撻／曲奇等盒裝貨（例如 5 盒）、同單一 6 吋或以下蛋糕（可加手寫糖皮名牌、指定時間附加費、額外禮盒包裝呢啲加購）可以步兵。</li>
+                <li><strong>步行範圍外一律車隊：</strong>蛋糕加其他貨品、7 吋或以上蛋糕、雙層蛋糕、2 個或以上蛋糕、甜品塔／馬卡龍塔，就算低過 HK$1,300 都一律車隊。</li>
+                <li><strong>認唔到貨品／蛋糕尺寸：</strong>會標「待確認」暫列車隊。</li>
+                <li><strong>步行範圍外之後：</strong>再睇金額、港鐵路線同時間分步兵單／車隊單。</li>
+                <li><strong>冇寫價錢：</strong>步行範圍外冇寫價錢嘅送貨單會自動派車隊。</li>
+                <li><strong>匯出檔名：</strong>按 Excel 入面嘅「到貨日期」命名（全部單 日期_a、車隊單 日期_d、步兵單 日期_w），唔係用出單日或者今日。</li>
+                <li><strong>唔儲存訂單：</strong>呢個公開網頁版唔會儲存訂單，重新整理頁面會清除，記得先匯出報表先離開。</li>
+              </ul>
+            </details>
           </div>
           <div id="import-panel"></div>
         </section>
@@ -222,7 +260,10 @@
         <section aria-label="報表">
           <div id="dup-alert"></div>
           <div class="tabs" role="tablist" aria-label="報表切換" id="report-tabs"></div>
-          <p class="report-note" id="report-note"></p>
+          <details class="fold">
+            <summary>匯出說明（撳開睇）</summary>
+            <ul class="note-list" id="report-note"></ul>
+          </details>
           <div id="report-body"></div>
         </section>
 
@@ -235,7 +276,12 @@
               <li>喺選單揀「加入主畫面」，改個名（例如「派單助手」），再撳「加入」。</li>
               <li>之後喺主畫面撳個圖示，就會好似 App 咁直接開呢頁。</li>
             </ol>
-            <p>匯出 Excel 時會開 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad。匯出嘅 Excel 會跟返你原本張表嘅欄位同項目，唔會另外加分類、路線等欄，開檔時欄寬已經自動調整好。匯出檔名按 Excel 入面嘅到貨日期命名（唔係出單日或者今日）：全部單 <strong>日期_a.xlsx</strong>、車隊單 <strong>日期_d.xlsx</strong>、步兵單 <strong>日期_w.xlsx</strong>。</p>
+            <ul class="note-list">
+              <li><strong>iPad 匯出 Excel：</strong>會開 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad。</li>
+              <li><strong>匯出欄位：</strong>匯出嘅 Excel 會跟返你原本張表嘅欄位同項目，唔會另外加分類、路線等欄。</li>
+              <li><strong>欄寬：</strong>開檔時欄寬已經自動調整好。</li>
+              <li><strong>匯出檔名：</strong>按 Excel 入面嘅到貨日期命名（唔係出單日或者今日）：全部單 <strong>日期_a.xlsx</strong>、車隊單 <strong>日期_d.xlsx</strong>、步兵單 <strong>日期_w.xlsx</strong>。</li>
+            </ul>
           </div>
         </details>
       </main>
@@ -1827,11 +1873,18 @@
             '<div class="label">' + c.label + "</div>" +
             (c.sub ? '<div class="sub">' + esc(c.sub) + "</div>" : "") + "</div>";
         }).join("");
-        $("origin-note").textContent =
-          "起點：觀塘成業街成業工業大廈（步行約 " + settings.originWalk + " 分鐘到觀塘站）・最高優先：步行" + settings.directWalkCap + "分鐘內唔使搭車嘅送貨單，不論貨品、數量、價錢優先步兵（門市自取除外）・其餘步兵條件：金額 ≤ HK$" +
-          fmtMoney(settings.amountCap) + "、總時間 ≤ " + settings.totalCap + " 分鐘、港鐵站步行 ≤ " + settings.walkCap + " 分鐘；貨品：手工撻／曲奇等盒裝貨、單一6吋或以下蛋糕（4\"=4寸，聖誕樹蛋糕當6吋，可加名牌／附加費／額外禮盒包裝）可步兵；步行範圍外蛋糕加其他貨品、7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔一律車隊；步行範圍外冇寫價錢自動派車隊" +
-          (batchName ? "・現有批次：" + batchName : "") +
-          (orders.length ? "・到貨日期：" + shipmentDate + "（匯出檔名用呢日）" : "");
+        $("origin-note").innerHTML =
+          "<li><strong>起點：</strong>觀塘成業街成業工業大廈（步行約 " + settings.originWalk + " 分鐘到觀塘站）</li>" +
+          "<li><strong>最高優先：</strong>步行 " + settings.directWalkCap + " 分鐘內唔使搭車嘅送貨單，不論貨品、數量、價錢優先步兵（門市自取除外）</li>" +
+          "<li><strong>其餘步兵條件（同時符合先派步兵）：</strong><ul>" +
+          "<li>金額 ≤ HK$" + fmtMoney(settings.amountCap) + "</li>" +
+          "<li>總時間 ≤ " + settings.totalCap + " 分鐘</li>" +
+          "<li>港鐵站步行 ≤ " + settings.walkCap + " 分鐘</li></ul></li>" +
+          '<li><strong>貨品可步兵：</strong>手工撻／曲奇等盒裝貨、單一 6 吋或以下蛋糕（4"=4寸，聖誕樹蛋糕當6吋，可加名牌／附加費／額外禮盒包裝）</li>' +
+          "<li><strong>步行範圍外一律車隊：</strong>蛋糕加其他貨品、7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔</li>" +
+          "<li><strong>步行範圍外冇寫價錢：</strong>自動派車隊</li>" +
+          (batchName ? "<li><strong>現有批次：</strong>" + esc(batchName) + "</li>" : "") +
+          (orders.length ? "<li><strong>到貨日期：</strong>" + esc(shipmentDate) + "（匯出檔名用呢日）</li>" : "");
         $("clear-wrap").innerHTML = orders.length === 0 ? "" :
           confirmClear
             ? '<span>確定清除全部 ' + orders.length + ' 張訂單？ ' +
@@ -1873,15 +1926,21 @@
             shipmentDates.map(function (x) { return x.date + " 共 " + x.count + " 張"; }).join("、") +
             "），匯出檔名而家用 " + shipmentDate + "；要改用另一日，可用上面「到貨日期」揀。"
           : "";
-        $("report-note").textContent =
-          "排序：指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後。" +
-          (report === "vehicle" ? "車隊報表只出車隊送貨單（待確認暫列入車隊），唔包步兵同自取。" : "") +
-          (report === "foot" ? "步兵報表只出步兵送貨單，唔包車隊同自取。" : "") +
-          "到貨日期：" + shipmentDate + (shipmentDateSource ? "（" + shipmentDateSource + "）" : "") +
-          "。匯出檔名按到貨日期命名，唔係出單日／今日：全部單 " + exportFileName("all") +
-          "、車隊單 " + exportFileName("vehicle") + "、步兵單 " + exportFileName("foot") + "。" +
-          multiDateText +
-          "匯出 Excel／CSV 會跟返原表嘅欄位同項目，唔會另外加分類、路線等欄；同一訂單號碼已合併成一行，商品名稱欄逐件列出合併後商品清單（連選項同數量），選項欄留空唔重複；Excel 開檔時欄寬已自動調整好，步兵單行以綠色標示。喺 iPad 撳匯出會開分享選單，揀「儲存到檔案」即可。";
+        $("report-note").innerHTML =
+          "<li><strong>排序：</strong>指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後。</li>" +
+          (report === "vehicle" ? "<li><strong>車隊報表範圍：</strong>只出車隊送貨單（待確認暫列入車隊），唔包步兵同自取。</li>" : "") +
+          (report === "foot" ? "<li><strong>步兵報表範圍：</strong>只出步兵送貨單，唔包車隊同自取。</li>" : "") +
+          "<li><strong>到貨日期：</strong>" + esc(shipmentDate) +
+          (shipmentDateSource ? "（" + esc(shipmentDateSource) + "）" : "") + "</li>" +
+          "<li><strong>匯出檔名：</strong>按到貨日期命名，唔係出單日／今日<ul>" +
+          "<li>全部單 " + esc(exportFileName("all")) + "</li>" +
+          "<li>車隊單 " + esc(exportFileName("vehicle")) + "</li>" +
+          "<li>步兵單 " + esc(exportFileName("foot")) + "</li></ul></li>" +
+          (multiDateText ? '<li class="warn">' + esc(multiDateText) + "</li>" : "") +
+          "<li><strong>匯出欄位：</strong>Excel／CSV 會跟返原表嘅欄位同項目，唔會另外加分類、路線等欄。</li>" +
+          "<li><strong>合併行：</strong>同一訂單號碼已合併成一行，商品名稱欄逐件列出合併後商品清單（連選項同數量），選項欄留空唔重複。</li>" +
+          "<li><strong>Excel 格式：</strong>開檔時欄寬已自動調整好，步兵單行以綠色標示。</li>" +
+          "<li><strong>iPad 匯出：</strong>撳匯出會開分享選單，揀「儲存到檔案」即可。</li>";
         if (rows.length === 0) {
           $("report-body").innerHTML = '<div class="card empty"><p class="big">' +
             (all.length === 0 ? "未有訂單" : "呢份報表暫時冇訂單") + "</p><p>" +
@@ -2415,7 +2474,14 @@
       function renderSettingsPanel() {
         $("settings-panel").innerHTML =
           '<form class="card panel" id="settings-form"><h2>步兵條件設定</h2>' +
-           '<p class="hint">最高優先：目的地由成業工業大廈步行直達上限內、唔使搭車嘅送貨單，不論貨品、數量、價錢優先步兵（門市自取除外；地址估唔肯定唔會亂標優先）。步行範圍外三個條件要同時符合先交步兵，否則交車隊；冇寫價錢嘅送貨單會自動派車隊（人手改分類除外）。貨品規則固定：手工撻／曲奇等盒裝貨、單一6吋或以下蛋糕（4\"=4寸，聖誕樹蛋糕當6吋，可加名牌／附加費／額外禮盒包裝）可步兵；步行範圍外蛋糕加其他貨品、7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔一律車隊；認唔到貨品／蛋糕尺寸標待確認。改完即時按新條件重新分類。</p>' +
+          '<details class="fold"><summary>步兵條件說明（撳開睇）</summary><ul class="note-list">' +
+          '<li><strong>最高優先：</strong>目的地由成業工業大廈步行直達上限內、唔使搭車嘅送貨單，不論貨品、數量、價錢優先步兵（門市自取除外；地址估唔肯定唔會亂標優先）。</li>' +
+          '<li><strong>步行範圍外：</strong>三個條件要同時符合先交步兵，否則交車隊。</li>' +
+          '<li><strong>冇寫價錢：</strong>送貨單會自動派車隊（人手改分類除外）。</li>' +
+          '<li><strong>貨品規則（固定）可步兵：</strong>手工撻／曲奇等盒裝貨、單一6吋或以下蛋糕（4"=4寸，聖誕樹蛋糕當6吋，可加名牌／附加費／額外禮盒包裝）。</li>' +
+          '<li><strong>步行範圍外一律車隊：</strong>蛋糕加其他貨品、7吋或以上／雙層／2個或以上蛋糕／甜品塔／馬卡龍塔。</li>' +
+          '<li><strong>認唔到貨品／蛋糕尺寸：</strong>標待確認。</li>' +
+          '<li>改完即時按新條件重新分類。</li></ul></details>' +
           '<div class="grid-fields">' +
           '<div class="field"><label><span>金額上限 (HK$)</span><input name="amountCap" aria-label="金額上限" inputmode="decimal" value="' + settings.amountCap + '"></label></div>' +
           '<div class="field"><label><span>總預計時間上限（分鐘）</span><input name="totalCap" aria-label="總預計時間上限" inputmode="numeric" value="' + settings.totalCap + '"></label></div>' +
