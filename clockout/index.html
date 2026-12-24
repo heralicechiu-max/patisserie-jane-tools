@@ -146,6 +146,10 @@
   .double-box .kv{border-bottom-color:rgba(0,0,0,.08)}
 
   /* Checklist */
+  .scenario-row{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding-bottom:2px;max-width:100%;margin:2px 0 10px}
+  .scenario-row::-webkit-scrollbar{display:none}
+  .scenario-chip{flex:0 0 auto;white-space:nowrap;min-height:40px;padding:7px 13px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface2);color:var(--muted);font:inherit;font-weight:800;cursor:pointer;font-size:.88rem}
+  .scenario-chip[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
   .check-item{
     display:flex;align-items:center;gap:11px;width:100%;text-align:left;min-height:48px;
     padding:8px 11px;margin:0 0 7px;border:1.5px solid var(--line);border-radius:12px;
@@ -311,7 +315,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.9 補鐘抵銷版</span></h1>
+    <h1>收工助手 <span class="version">v4.0 三種收工情況版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -613,7 +617,13 @@
   <!-- 5. 收工清單 -->
   <section class="card" id="checklistCard" aria-labelledby="h-checklist">
     <h2 id="h-checklist">收工清單</h2>
-    <p class="sub">自己房最後走嗰陣，逐樣剔晒先走；成層最後一個走，記得熄女廁燈同鎖門。 <span id="checkProgressText"></span></p>
+    <p class="sub">揀今日係邊種情況，逐樣剔晒先走。 <span id="checkProgressText"></span></p>
+    <div class="scenario-row" role="group" aria-label="收工情況">
+      <button class="scenario-chip" type="button" data-scenario="1" aria-pressed="true">唔係最後走</button>
+      <button class="scenario-chip" type="button" data-scenario="2" aria-pressed="false">房最後一個</button>
+      <button class="scenario-chip" type="button" data-scenario="3" aria-pressed="false">公司最後一個</button>
+    </div>
+    <p class="sub" id="scenarioHint"></p>
     <div class="progress" aria-hidden="true"><div id="checkProgressBar"></div></div>
     <div id="checklist"></div>
     <div class="all-done" id="allDone">全部搞掂，可以走啦！</div>
@@ -708,7 +718,7 @@
       <div class="t" id="barDue">應走 17:45</div>
       <div class="s" id="barSub">—</div>
     </div>
-    <button class="btn btn-primary btn-small" id="barChecklist" type="button">收工清單 <span id="barCheckCount">0/6</span></button>
+    <button class="btn btn-primary btn-small" id="barChecklist" type="button">收工清單 <span id="barCheckCount">0/4</span></button>
   </div>
 </div>
 
@@ -853,13 +863,19 @@
     records: [],
     editingDate: null,
     selectedPeriodEnd: null,
+    checkScenario: 1,
     checklist: [
-      {text:"熄自己房燈", done:false, custom:false},
-      {text:"熄冷氣", done:false, custom:false},
-      {text:"熄杰（上司）電腦", done:false, custom:false},
-      {text:"簽大簿", done:false, custom:false},
-      {text:"熄女廁燈（成層最後一個走）", done:false, custom:false},
-      {text:"鎖門（成層最後一個走）", done:false, custom:false}
+      {text:"熄自己電腦", done:false, custom:false, level:1},
+      {text:"熄風扇", done:false, custom:false, level:1},
+      {text:"拎走自己部 iPad", done:false, custom:false, level:1},
+      {text:"簽大簿", done:false, custom:false, level:1},
+      {text:"熄阿傑電腦", done:false, custom:false, level:2},
+      {text:"熄自己房燈", done:false, custom:false, level:2},
+      {text:"熄自己房冷氣", done:false, custom:false, level:2},
+      {text:"熄女廁燈", done:false, custom:false, level:3},
+      {text:"熄公司所有冷氣", done:false, custom:false, level:3},
+      {text:"熄公司所有燈", done:false, custom:false, level:3},
+      {text:"鎖門", done:false, custom:false, level:3}
     ],
     holidayYear: null,
     leaveRecords: [],
@@ -883,6 +899,7 @@
         records: state.records,
         leaveRecords: state.leaveRecords,
         checklist: state.checklist,
+        checkScenario: state.checkScenario,
         checklistDate: todayStr(),
         settings: settings
       }));
@@ -905,18 +922,25 @@
         return {id:String(r.id||(r.date+"-"+r.type+"-"+r.days)), date:r.date, type:r.type,
           days:Math.round(Number(r.days)*2)/2, note:String(r.note||"")};
       });
+      if([1,2,3].indexOf(data.checkScenario)!==-1) state.checkScenario = data.checkScenario;
       if(Array.isArray(data.checklist) && data.checklist.length){
         var sameDay = data.checklistDate === todayStr();
-        state.checklist = data.checklist.map(function(i){
-          return {text:String(i.text||""), done: sameDay ? !!i.done : false, custom: !!i.custom};
-        }).filter(function(i){ return i.text; });
-        /* 成層最後一個走嘅項目：舊清單冇就補上（鎖門排最後） */
-        [
-          {text:"熄女廁燈（成層最後一個走）", key:"女廁"},
-          {text:"鎖門（成層最後一個走）", key:"鎖門"}
-        ].forEach(function(add){
-          var exists = state.checklist.some(function(i){ return i.text.indexOf(add.key) !== -1; });
-          if(!exists) state.checklist.push({text:add.text, done:false, custom:false});
+        var saved = data.checklist.filter(function(i){ return i && i.text; });
+        /* 新版清單：按文字對返剔選狀態；舊版項目對應新項目 */
+        var aliases = {"熄冷氣":"熄自己房冷氣","熄杰（上司）電腦":"熄阿傑電腦",
+          "熄女廁燈（成層最後一個走）":"熄女廁燈","鎖門（成層最後一個走）":"鎖門"};
+        state.checklist.forEach(function(item){
+          var hit = saved.some(function(i){
+            var t = aliases[String(i.text)] || String(i.text);
+            return t===item.text && i.done;
+          });
+          item.done = sameDay ? hit : false;
+        });
+        /* 用戶自加項目保留，任何情況都顯示 */
+        saved.forEach(function(i){
+          var t = aliases[String(i.text)] || String(i.text);
+          var known = state.checklist.some(function(x){ return x.text===t; });
+          if(i.custom && !known) state.checklist.push({text:String(i.text), done: sameDay ? !!i.done : false, custom:true, level:1});
         });
       }
     }catch(e){}
@@ -1490,10 +1514,23 @@
   }
 
   /* ---------- rendering: checklist ---------- */
+  var SCENARIO_HINTS = {
+    1:"房同公司都仲有人：熄自己電腦、風扇，拎走 iPad，簽大簿。",
+    2:"房最後一個、公司仲有人：做埋上面，再熄阿傑電腦同自己房燈、冷氣。",
+    3:"公司最後一個：做埋上面，再熄女廁燈、公司所有冷氣同燈，最後鎖門。"
+  };
+  function visibleChecklist(){
+    return state.checklist.filter(function(i){ return (i.level||1) <= state.checkScenario; });
+  }
   function renderChecklist(){
+    document.querySelectorAll(".scenario-chip").forEach(function(btn){
+      btn.setAttribute("aria-pressed", Number(btn.getAttribute("data-scenario"))===state.checkScenario ? "true" : "false");
+    });
+    $("scenarioHint").textContent = SCENARIO_HINTS[state.checkScenario] || "";
     var wrap = $("checklist");
     wrap.innerHTML = "";
-    state.checklist.forEach(function(item, i){
+    visibleChecklist().forEach(function(item){
+      var i = state.checklist.indexOf(item);
       var row = document.createElement("div");
       row.className = "check-item"+(item.done?" done":"");
       row.setAttribute("role","checkbox");
@@ -1522,8 +1559,9 @@
       });
       wrap.appendChild(row);
     });
-    var done = state.checklist.filter(function(i){return i.done;}).length;
-    var total = state.checklist.length;
+    var visible = visibleChecklist();
+    var done = visible.filter(function(i){return i.done;}).length;
+    var total = visible.length;
     $("checkProgressText").textContent = "（"+done+"/"+total+"）";
     $("checkProgressBar").style.width = (total? (done/total*100):0)+"%";
     $("barCheckCount").textContent = done+"/"+total;
@@ -2513,12 +2551,19 @@
     renderPay();
   });
 
+  document.querySelectorAll(".scenario-chip").forEach(function(btn){
+    btn.addEventListener("click", function(){
+      state.checkScenario = Number(btn.getAttribute("data-scenario")) || 1;
+      saveStore();
+      renderChecklist();
+    });
+  });
   $("addCheckItem").addEventListener("click", addCheckItem);
   $("newCheckItem").addEventListener("keydown", function(e){ if(e.key==="Enter") addCheckItem(); });
   function addCheckItem(){
     var v = $("newCheckItem").value.trim();
     if(!v) return;
-    state.checklist.push({text:v, done:false, custom:true});
+    state.checklist.push({text:v, done:false, custom:true, level:1});
     $("newCheckItem").value = "";
     saveStore();
     renderChecklist();
