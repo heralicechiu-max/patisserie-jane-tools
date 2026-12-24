@@ -86,6 +86,17 @@
   .btn-primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
   .btn-amber{background:#e8930c;border-color:#e8930c;color:#2a1a00}
   .btn-small{min-height:38px;padding:6px 12px;font-size:.85rem}
+  /* 預計幾點走：一行排曬，標籤唔直排 */
+  .planned-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:100%}
+  .planned-row label.field{flex:0 0 auto;white-space:nowrap;margin:0;font-size:.9rem}
+  .planned-row input[type="time"]{flex:0 1 104px;width:104px;min-width:84px;padding:7px 6px;font-size:.92rem}
+  .planned-row .btn{flex:0 0 auto;white-space:nowrap;min-height:42px;padding:6px 9px;font-size:.84rem}
+  @media (max-width:400px){
+    .planned-row{gap:5px}
+    .planned-row label.field{font-size:.84rem}
+    .planned-row input[type="time"]{flex-basis:92px;width:92px;min-width:80px;padding:7px 4px;font-size:.88rem}
+    .planned-row .btn{padding:6px 7px;font-size:.8rem}
+  }
   .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
   .chip{min-height:38px;padding:6px 12px;border-radius:999px;border:1.5px solid rgba(255,255,255,.35);background:transparent;color:var(--hero-ink);font:inherit;font-weight:700;cursor:pointer;font-size:.85rem}
@@ -320,7 +331,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v5.0 分頁版</span></h1>
+    <h1>收工助手 <span class="version">v5.1 分頁版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -399,14 +410,11 @@
   <section class="card" aria-labelledby="h-planned">
     <h2 id="h-planned">預計幾點走？</h2>
     <p class="sub">入你大約預計走嘅時間：差唔多到嗰陣（前 15 分鐘同到時，頁面開住）會提你做收工清單，仲即刻計俾你睇嗰個時間走要補幾多鐘、或者有幾多 OT（連同一糧期 OT 抵銷欠鐘）。</p>
-    <div class="row">
-      <div>
-        <label class="field" for="plannedLeave">預計走時間</label>
-        <input type="time" id="plannedLeave">
-      </div>
-      <div style="align-self:end">
-        <button class="btn btn-small" id="plannedClear" type="button">清除預計時間</button>
-      </div>
+    <div class="planned-row">
+      <label class="field" for="plannedLeave">預計幾點走</label>
+      <input type="time" id="plannedLeave">
+      <button class="btn btn-small" id="plannedFollow" type="button">跟應走 17:45</button>
+      <button class="btn btn-small" id="plannedClear" type="button" aria-label="清除預計時間">清除</button>
     </div>
     <div id="plannedResult" aria-live="polite"></div>
   </section>
@@ -1468,6 +1476,8 @@
 
   /* ---------- rendering: planned leaving time ---------- */
   function renderPlanned(c){
+    var follow = $("plannedFollow");
+    if(follow) follow.textContent = "跟應走 " + fmtTime(c.due);
     var box = $("plannedResult");
     var planned = parseTime($("plannedLeave").value);
     if(planned===null){
@@ -2610,6 +2620,7 @@
   $("leaveNow").addEventListener("click", function(){ setNow("actualLeave"); });
   $("leaveClear").addEventListener("click", function(){ $("actualLeave").value=""; renderAll(); });
   $("plannedLeave").addEventListener("change", saveStore);
+  $("plannedFollow").addEventListener("click", function(){ $("plannedLeave").value = fmtTime(current().due); saveStore(); renderAll(); });
   $("plannedClear").addEventListener("click", function(){ $("plannedLeave").value=""; saveStore(); renderAll(); });
   $("example916").addEventListener("click", function(){
     $("arrival").value = "09:16";
