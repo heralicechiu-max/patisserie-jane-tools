@@ -189,6 +189,32 @@
       .order-goods { margin: .45rem 0 0; font-size: .98rem; font-weight: 600; background: var(--surface-alt); border-radius: .6rem; padding: .45rem .65rem; overflow-wrap: anywhere; }
       .field textarea { width: 100%; font: inherit; color: inherit; }
       .order-reason { margin: .2rem 0 0; font-size: .92rem; font-weight: 600; }
+      .badge-check { background: var(--danger); color: #fff; }
+      .check-alert {
+        margin-top: 1rem; border-radius: var(--radius); background: var(--review-bg);
+        outline: 2px solid var(--review); padding: .85rem 1rem; font-size: .98rem; line-height: 1.6;
+      }
+      .check-alert .check-alert-title { margin: 0; font-weight: 800; color: var(--review); font-size: 1.05rem; }
+      .check-alert p { margin: .3rem 0 0; overflow-wrap: anywhere; }
+      .check-alert .goto-row { margin-top: .5rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+      .check-alert .goto-row .btn { min-height: 2.5rem; padding: .2rem .8rem; font-size: .92rem; }
+      .order-check {
+        margin-top: .6rem; background: var(--surface); outline: 2px solid var(--review);
+        border-radius: .8rem; padding: .7rem .85rem;
+      }
+      .order-check .check-title { margin: 0; font-weight: 800; color: var(--danger); font-size: 1rem; }
+      .order-check ul { margin: .35rem 0 0; padding-left: 1.3rem; line-height: 1.6; font-size: .95rem; }
+      .order-check li { margin: .25rem 0; overflow-wrap: anywhere; }
+      .order-check details { margin-top: .5rem; }
+      .order-check details summary { cursor: pointer; font-weight: 700; color: var(--accent); min-height: 2.5rem; display: flex; align-items: center; }
+      .order-check pre.reply-preview {
+        margin: .3rem 0 0; background: var(--surface-alt); border-radius: .6rem; padding: .6rem .75rem;
+        font: inherit; font-size: .93rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
+      }
+      .reply-row { margin-top: .5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; font-size: .92rem; }
+      .reply-row .btn { min-height: 2.5rem; padding: .2rem .8rem; }
+      .check-dismissed { margin-top: .5rem; font-size: .88rem; color: var(--dim); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+      .check-dismissed .btn { min-height: 2.5rem; padding: .2rem .8rem; font-size: .9rem; }
       .order-actions { margin-top: .6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .92rem; }
       .order-actions .btn { min-height: 2.5rem; padding: .2rem .8rem; }
       .order-actions select { min-height: 2.5rem; }
@@ -253,6 +279,8 @@
                 <li><strong>步行範圍外之後：</strong>再睇金額、港鐵路線同時間分步兵單／車隊單。</li>
                 <li><strong>冇寫價錢：</strong>步行範圍外冇寫價錢嘅送貨單會自動派車隊。</li>
                 <li><strong>匯出檔名：</strong>按 Excel 入面嘅「到貨日期」命名（全部單 日期_a、車隊單 日期_d、步兵單 日期_w），唔係用出單日或者今日。</li>
+                <li><strong>訂單核對：</strong>匯入後會逐張對照加購齊唔齊——有手寫糖皮牌訊息但冇加購手寫牌（HK$20）、加購咗手寫牌但冇訊息、指定咗送貨時間但冇加購指定時間送貨（HK$50）、加購咗指定時間但冇寫明時間，都會喺單卡提醒，仲有合併好嘅回覆俾你複製（中文／英文／雙語）叫客人補付款／補訊息／補時間；兩樣都要補付會自動計合共金額。</li>
+                <li><strong>其他特別問題：</strong>牌面超字數（中文 10 字／英文 25 字母）、多塊牌只得一個訊息、額外吉盒冇加購／冇寫款式、送貨冇地址／冇電話、自取誤加指定時間費、時間超出 09:00–19:30、備註提到取消／改期／改地址／退款／急單／唔好打電話，都會一齊提。判斷唔啱可以喺單卡撳「唔使提」忽略。</li>
                 <li><strong>唔儲存訂單：</strong>呢個公開網頁版唔會儲存訂單，重新整理頁面會清除，記得先匯出報表先離開。</li>
               </ul>
             </details>
@@ -274,6 +302,7 @@
         <section aria-label="報表">
           <div id="orderno-mode"></div>
           <div id="dup-alert"></div>
+          <div id="check-alert"></div>
           <div class="tabs" role="tablist" aria-label="報表切換" id="report-tabs"></div>
           <details class="fold">
             <summary>匯出說明（撳開睇）</summary>
@@ -1065,6 +1094,393 @@
           if (report === "foot") return x.cls === "foot";
           return x.cls === "vehicle" || x.cls === "review";
         });
+      }
+
+      /* ================= 訂單核對（加購唔齊／特別問題） =================
+         逐張單對照「客人想要」同「有冇加購」：
+         1. 有手寫糖皮牌訊息但冇加購手寫糖皮牌（HK$20），或者加購咗但冇訊息；
+         2. 指定咗送貨時間但冇加購指定時間送貨（HK$50），或者加購咗但冇寫明時間；
+         3. 其他特別問題：牌面超字數（中文 10 字／英文 25 字母）、多過一塊牌
+            只得一個訊息、額外吉盒冇加購／冇寫款式、送貨冇地址／冇電話、
+            自取誤加指定時間費、時間超出營業時間、備註提到取消／改期／急單等。
+         「有冇加購」只睇貨品清單入面嘅加購項目；「想要咩」睇備註、未對應欄位
+         （例如手寫牌訊息／指定時間嗰啲自訂欄）同貨品選項。每張有問題嘅單卡
+         會列出提醒，仲砌好一封合併回覆（中文／英文／雙語）俾你複製去問客人
+         補付款／補訊息／補時間；判斷唔啱可以撳「唔使提」忽略嗰張單。
+         核對只係提醒，唔影響派單分類同匯出欄位。 */
+      var PLAQUE_PRICE = 20;
+      var SPECIFIED_TIME_PRICE = 50;
+      var PLAQUE_ITEM_RE = /手寫糖皮|糖皮訊息名牌|糖皮名牌|糖皮牌|手寫名牌|蛋糕插牌|插牌|蛋糕牌|fondant plaque|handwritten plaque|message plaque/i;
+      var TIME_ADDON_RE = /指定時間(送貨)?(附加費|費用|費)|指定時間送貨|exact time (delivery|fee|charge)|specified time (delivery|fee|charge)/i;
+      var BOX_ITEM_RE = /吉盒|額外禮盒|額外.{0,4}包裝|extra (gift )?box/i;
+      function addonItems(o, re) {
+        return (o.productItems || []).filter(function (it) {
+          return re.test(it.text) || (re === TIME_ADDON_RE && /^\s*指定時間(\s*x\s*\d+)?\s*$/.test(it.text));
+        });
+      }
+      function addonQty(o, re) {
+        return addonItems(o, re).reduce(function (sum, it) { return sum + (it.qty || 1); }, 0);
+      }
+      function checkSourceText(o) {
+        return [o.note || "", o.extraText || ""].filter(Boolean).join("；");
+      }
+      function cleanPlaqueMessage(s) {
+        var t = String(s == null ? "" : s).trim()
+          .replace(/^[「『“"']+|[」』”"']+$/g, "")
+          .replace(/\bx\s*\d+\s*$/i, "")
+          .replace(/(hk\$|\$)\s*\d+\s*$/i, "")
+          .replace(/[。．.，,、；;：:\s]+$/g, "")
+          .trim();
+        if (!t || /^(唔使|不用|不需要|冇|無|none|no|是|yes|要|加購|手寫|糖皮|指定時間|送貨|自取)$/i.test(t)) return "";
+        if (/指定時間|送貨地址|收件人|電話/.test(t)) return "";
+        return t;
+      }
+      function plaqueInfo(o) {
+        var text = checkSourceText(o);
+        var goods = o.goodsDisplay || "";
+        var explicitNone =
+          /(唔使|不用|不需要|唔要|不要|冇需要|無需要|no need)[^；;。]{0,8}(牌|名牌|message)/i.test(text) ||
+          /(牌面|名牌|message)\s*[:：]\s*(唔使|不用|冇|無|none|no)(\s|；|;|$)/i.test(text);
+        var message = "", m;
+        var labelled = (text + "；" + goods).match(
+          /(?:牌面(?:訊息|信息|文字)?|名牌(?:訊息|信息)?|糖皮牌(?:訊息|信息)?|手寫(?:糖皮)?牌(?:訊息|信息)?|plaque message|message)\s*[:：]\s*([^；;。\n|]+)/i);
+        if (labelled) message = cleanPlaqueMessage(labelled[1]);
+        if (!message && (m = text.match(/(?:寫上|寫住|寫|write|print)\s*[:：]?\s*[「『“"]([^」』”"]+)[」』”"]/i))) {
+          message = cleanPlaqueMessage(m[1]);
+        }
+        if (!message && (m = text.match(/(?:寫上|寫住)\s*([^；;。\n|]{2,40})/))) {
+          message = cleanPlaqueMessage(m[1]);
+        }
+        if (!message) {
+          addonItems(o, PLAQUE_ITEM_RE).forEach(function (it) {
+            if (message) return;
+            var rest = it.text
+              .replace(/手寫糖皮訊息名牌|手寫糖皮名牌|糖皮訊息名牌|手寫糖皮牌|糖皮名牌|糖皮牌|手寫名牌|蛋糕插牌|插牌|蛋糕牌|fondant plaque|handwritten plaque|message plaque/gi, "")
+              .replace(/[（()）\[\]【】]/g, " ")
+              .replace(/\bx\s*\d+\b/gi, "")
+              .replace(/(hk\$|\$)\s*\d+/gi, "")
+              .replace(/[:：]/g, " ")
+              .trim();
+            rest = cleanPlaqueMessage(rest);
+            if (rest && !/^(粉紅|粉色|白色|黑色|金色|銀色|紅色|藍色|綠色|黃色|紫色|啡色|原色|款式|尺寸|\d+\s*(吋|寸))$/.test(rest)) {
+              message = rest;
+            }
+          });
+        }
+        if (!message && /牌|message|寫|生日|birthday|祝福|賀/i.test(text) &&
+            (m = text.match(/[「『“"]([^」』”"]{2,40})[」』”"]/))) {
+          message = cleanPlaqueMessage(m[1]);
+        }
+        if (!message && !/(唔好寫|不要寫|唔使寫|不用寫)/.test(text) &&
+            (m = text.match(/(happy birthday|生日快樂|happy anniversary|週年快樂|結婚快樂|恭喜發財|merry christmas|聖誕快樂|母親節快樂|父親節快樂)[^；;。\n|]*/i))) {
+          message = cleanPlaqueMessage(m[0].replace(/(唔該|麻煩|請|送貨|指定時間).*$/, ""));
+        }
+        var wants = !!message || (!explicitNone &&
+          /((想加|加購|加埋|要加|想要|加個|加一個)[^；;。]{0,10}(手寫|糖皮|生日牌|名牌)|手寫糖皮牌|生日牌)/.test(text));
+        /* 加購費寫喺其他欄（唔係貨品清單）都當已加購，唔好誤報補付 */
+        var feeInExtra = /(手寫糖皮牌|糖皮牌|名牌)(費用|費|加購)?\s*[:：]\s*(hk\$|\$)?\s*20\b/i.test(o.extraText || "");
+        return { addonQty: Math.max(addonQty(o, PLAQUE_ITEM_RE), feeInExtra ? 1 : 0),
+                 message: message, explicitNone: explicitNone, wants: wants };
+      }
+      function exactTimesIn(text) {
+        var t = String(text || ""), out = [], m;
+        var re = /(\d{1,2})\s*[:：]\s*(\d{2})/g;
+        while ((m = re.exec(t)) !== null) {
+          var h = Number(m[1]), min = Number(m[2]);
+          var before = t.slice(Math.max(0, m.index - 4), m.index);
+          if (/下午|晚上|夜晚|pm/i.test(before) && h < 12) h += 12;
+          if (/上午|早上|am/i.test(before) && h === 12) h = 0;
+          if (h <= 23 && min <= 59) out.push({ label: pad2(h) + ":" + pad2(min), minutes: h * 60 + min });
+        }
+        if (!out.length) {
+          var re2 = /(\d{1,2})\s*點\s*(半|(\d{1,2})\s*分?)?/g;
+          while ((m = re2.exec(t)) !== null) {
+            var h2 = Number(m[1]);
+            var min2 = m[2] === "半" ? 30 : (m[3] ? Number(m[3]) : 0);
+            var before2 = t.slice(Math.max(0, m.index - 4), m.index);
+            if (/下午|晚上|夜晚|pm/i.test(before2) && h2 < 12) h2 += 12;
+            if (h2 <= 23 && min2 <= 59) out.push({ label: pad2(h2) + ":" + pad2(min2), minutes: h2 * 60 + min2 });
+          }
+        }
+        return out;
+      }
+      function specifiedTimeInfo(o) {
+        var text = checkSourceText(o);
+        var labelTimes = exactTimesIn(o.timeLabel);
+        var noteTimes = exactTimesIn(text);
+        var isRange = labelTimes.length >= 2;
+        var exactLabel = labelTimes.length === 1 ? labelTimes[0] : null;
+        var noteSpecified = /指定時間|準時|exact time|specified time/i.test(text) ||
+          (noteTimes.length > 0 && /(送到|送達|到達|交收|取貨|拎貨|送貨|到門口)/.test(text));
+        var wants = o.orderType === "specific" || noteSpecified;
+        var known = exactLabel || noteTimes[0] || null;
+        var feeInExtra = /指定時間(送貨)?(附加費|費用|費)\s*[:：]\s*(hk\$|\$)?\s*50\b/i.test(o.extraText || "");
+        return { addonQty: Math.max(addonQty(o, TIME_ADDON_RE), feeInExtra ? 1 : 0),
+                 wants: wants, known: known, isRange: isRange, exactLabel: exactLabel };
+      }
+      function checkOrder(o, anyPhone) {
+        var issues = [];
+        var text = checkSourceText(o);
+        var plaque = plaqueInfo(o);
+        var time = specifiedTimeInfo(o);
+        /* 1. 手寫糖皮牌：有訊息冇加購／加購咗冇訊息 */
+        if (plaque.wants && plaque.addonQty === 0) {
+          issues.push({
+            code: "plaque-pay", short: "有牌訊息未加購手寫牌", pay: PLAQUE_PRICE,
+            title: plaque.message
+              ? "有手寫糖皮牌訊息「" + plaque.message + "」，但冇加購手寫糖皮牌（HK$" + PLAQUE_PRICE + "）"
+              : "客人想加手寫糖皮牌，但冇加購（HK$" + PLAQUE_PRICE + "），亦未有牌面訊息",
+            zh: plaque.message
+              ? "您喺備註寫咗手寫糖皮牌訊息「" + plaque.message + "」，手寫糖皮牌係加購項目（HK$" + PLAQUE_PRICE + "），麻煩補付 HK$" + PLAQUE_PRICE + "，我哋就會幫您加埋個牌。"
+              : "您提到想加手寫糖皮牌（加購 HK$" + PLAQUE_PRICE + "），麻煩補付 HK$" + PLAQUE_PRICE + "，同埋話我哋知牌面想寫咩訊息（中文最多 10 字／英文最多 25 個字母）。",
+            en: plaque.message
+              ? "You left a handwritten fondant plaque message \"" + plaque.message + "\" in the remarks. The plaque is an add-on (HK$" + PLAQUE_PRICE + "); please top up HK$" + PLAQUE_PRICE + " and we will add it for you."
+              : "You mentioned adding a handwritten fondant plaque (add-on HK$" + PLAQUE_PRICE + "). Please top up HK$" + PLAQUE_PRICE + " and let us know the message for the plaque (max. 10 Chinese characters / 25 English letters)."
+          });
+        } else if (plaque.addonQty > 0 && !plaque.message && !plaque.explicitNone) {
+          issues.push({
+            code: "plaque-message", short: "加購手寫牌未有訊息", pay: 0,
+            title: "已加購手寫糖皮牌，但搵唔到牌面訊息",
+            zh: "您已加購手寫糖皮牌，麻煩話我哋知牌面想寫咩訊息（中文最多 10 字／英文最多 25 個字母）。",
+            en: "You have added a handwritten fondant plaque. Please let us know the message you would like on it (max. 10 Chinese characters / 25 English letters)."
+          });
+        } else if (plaque.addonQty > 0 && plaque.explicitNone) {
+          issues.push({
+            code: "plaque-none", short: "加購手寫牌但話唔使寫", pay: 0,
+            title: "已加購手寫糖皮牌，但備註話唔使寫訊息，請確認",
+            zh: "您已加購手寫糖皮牌，但備註提到唔使寫訊息，想確認係咪唔使加牌？我哋再幫您跟進差額。",
+            en: "You added a handwritten fondant plaque, but the remarks say no message is needed. Could you confirm whether you still want the plaque? We will follow up on any price difference."
+          });
+        }
+        if (plaque.message) {
+          var cjk = (plaque.message.match(/[\u4e00-\u9fff]/g) || []).length;
+          var latin = (plaque.message.match(/[A-Za-z]/g) || []).length;
+          if (cjk > 10 || latin > 25) {
+            issues.push({
+              code: "plaque-long", short: "牌面訊息超字數", pay: 0,
+              title: "牌面訊息「" + plaque.message + "」超字數（中文 " + cjk + " 字／英文 " + latin + " 字母；上限中文 10 字／英文 25 字母）",
+              zh: "牌面訊息「" + plaque.message + "」長咗少少，手寫糖皮牌中文最多 10 字／英文最多 25 個字母，麻煩您改短少少再話我哋知。",
+              en: "The plaque message \"" + plaque.message + "\" is a little too long (max. 10 Chinese characters / 25 English letters). Please shorten it and let us know."
+            });
+          }
+          if (plaque.addonQty > 1 && !/[/／、]/.test(plaque.message)) {
+            issues.push({
+              code: "plaque-multi", short: "多塊牌只得一個訊息", pay: 0,
+              title: "加購咗 " + plaque.addonQty + " 塊手寫糖皮牌，但只搵到一個牌面訊息",
+              zh: "您加購咗 " + plaque.addonQty + " 塊手寫糖皮牌，而家只收到一個訊息「" + plaque.message + "」，麻煩話埋我哋知其他牌想寫咩。",
+              en: "You added " + plaque.addonQty + " handwritten fondant plaques, but we have only received one message \"" + plaque.message + "\". Please let us know the message(s) for the other plaque(s)."
+            });
+          }
+        }
+        /* 2. 指定時間：指定咗冇加購 $50／加購咗冇寫明時間 */
+        if (o.orderType === "pickup" && time.addonQty > 0) {
+          issues.push({
+            code: "time-pickup", short: "自取誤加指定時間費", pay: 0,
+            title: "門市自取，但加購咗指定時間送貨（HK$" + SPECIFIED_TIME_PRICE + "），請確認",
+            zh: "您張單係門市自取，但加購咗指定時間送貨（HK$" + SPECIFIED_TIME_PRICE + "），想確認您係想改做送貨，定係自取就可以？我哋再幫您跟進差額。",
+            en: "Your order is for store pickup, but a specified-time delivery fee (HK$" + SPECIFIED_TIME_PRICE + ") was added. Would you like to change to delivery, or keep store pickup? We will follow up on any price difference."
+          });
+        } else if (o.orderType !== "pickup" && time.wants && time.addonQty === 0) {
+          issues.push({
+            code: "time-pay", short: "指定時間未加購$50", pay: SPECIFIED_TIME_PRICE,
+            title: time.known
+              ? "指定咗 " + time.known.label + " 送貨，但冇加購指定時間送貨（HK$" + SPECIFIED_TIME_PRICE + "）"
+              : "揀咗指定時間送貨，但冇加購指定時間送貨（HK$" + SPECIFIED_TIME_PRICE + "），亦未寫明指定咩時間",
+            zh: time.known
+              ? "您指定咗 " + time.known.label + " 送貨，指定時間送貨係加購服務（HK$" + SPECIFIED_TIME_PRICE + "），麻煩補付 HK$" + SPECIFIED_TIME_PRICE + "，我哋就會按指定時間安排送貨。"
+              : "您揀咗指定時間送貨（加購 HK$" + SPECIFIED_TIME_PRICE + "），麻煩補付 HK$" + SPECIFIED_TIME_PRICE + "，同埋話我哋知想指定邊個時間送到。",
+            en: time.known
+              ? "You requested delivery at " + time.known.label + ". Specified-time delivery is an add-on service (HK$" + SPECIFIED_TIME_PRICE + "); please top up HK$" + SPECIFIED_TIME_PRICE + " and we will arrange delivery at that time."
+              : "You selected specified-time delivery (add-on HK$" + SPECIFIED_TIME_PRICE + "). Please top up HK$" + SPECIFIED_TIME_PRICE + " and let us know what time you would like delivery."
+          });
+        } else if (o.orderType !== "pickup" && time.addonQty > 0 && !time.known) {
+          issues.push({
+            code: "time-ask", short: "加購指定時間未寫明時間", pay: 0,
+            title: time.isRange
+              ? "已加購指定時間送貨（HK$" + SPECIFIED_TIME_PRICE + "），但只寫咗時段，未寫明指定邊個時間"
+              : "已加購指定時間送貨（HK$" + SPECIFIED_TIME_PRICE + "），但未寫明指定邊個時間",
+            zh: "您已加購指定時間送貨（HK$" + SPECIFIED_TIME_PRICE + "），麻煩話我哋知想指定邊個時間送到，我哋會按嗰個時間安排。",
+            en: "You have added specified-time delivery (HK$" + SPECIFIED_TIME_PRICE + "). Please let us know the exact time you would like delivery, and we will arrange it accordingly."
+          });
+        }
+        /* 3. 其他特別問題 */
+        var boxQty = addonQty(o, BOX_ITEM_RE);
+        var wantsBox = /吉盒|額外.{0,4}盒/.test(text);
+        if (wantsBox && boxQty === 0) {
+          issues.push({
+            code: "box-pay", short: "想要吉盒未加購", pay: 0,
+            title: "備註提到想要額外吉盒，但貨品清單冇加購吉盒",
+            zh: "您喺備註提到想要額外吉盒，麻煩話我哋知想要邊款／邊個尺寸，我哋再話您知加購價錢同安排。",
+            en: "You mentioned an extra gift box in the remarks. Please let us know which style/size you would like, and we will confirm the add-on price and arrange it for you."
+          });
+        } else if (boxQty > 0) {
+          var boxDetail = /吉盒[^；;。]{0,20}(吋|寸|款|色|盒型)/.test(text) ||
+            addonItems(o, BOX_ITEM_RE).some(function (it) {
+              var rest = it.text.replace(/額外禮盒包裝|額外禮盒|額外吉盒|吉盒|禮盒包裝|額外|extra (gift )?box/gi, "")
+                .replace(/[（()）\[\]]/g, " ").replace(/\bx\s*\d+\b/gi, "").trim();
+              return rest.length >= 2;
+            });
+          if (!boxDetail) {
+            issues.push({
+              code: "box-detail", short: "加購吉盒未寫款式", pay: 0,
+              title: "已加購額外吉盒，但未寫明吉盒款式／尺寸",
+              zh: "您已加購額外吉盒，麻煩話我哋知想要邊款／邊個尺寸，我哋會幫您準備。",
+              en: "You have added an extra gift box. Please let us know which style/size you would like, and we will prepare it for you."
+            });
+          }
+        }
+        if (o.orderType !== "pickup" && !String(o.address || "").trim()) {
+          issues.push({
+            code: "no-address", short: "送貨冇地址", pay: 0,
+            title: "送貨單冇送貨地址",
+            zh: "麻煩提供埋送貨地址，我哋先安排到送貨。",
+            en: "Please provide the delivery address so we can arrange delivery."
+          });
+        }
+        var phoneDigits = String(o.phone || "").replace(/\D/g, "");
+        if (anyPhone && phoneDigits.length < 8) {
+          issues.push({
+            code: "no-phone", short: "冇聯絡電話", pay: 0,
+            title: "冇聯絡電話（或電話唔完整）",
+            zh: "麻煩提供埋聯絡電話，送貨當日我哋同事可以聯絡到您。",
+            en: "Please provide a contact phone number so our courier can reach you on the delivery day."
+          });
+        }
+        var knownMinutes = time.known ? time.known.minutes
+          : (o.orderType === "pickup" && o.sortMinutes != null ? o.sortMinutes : null);
+        if (knownMinutes != null && (knownMinutes < 9 * 60 || knownMinutes > 19 * 60 + 30)) {
+          issues.push({
+            code: "time-hours", short: "時間超出營業時間", pay: 0,
+            title: "時間 " + pad2(Math.floor(knownMinutes / 60)) + ":" + pad2(knownMinutes % 60) +
+              " 超出一般營業／送貨時間（09:00–19:30），請確認",
+            zh: "您寫嘅時間係 " + pad2(Math.floor(knownMinutes / 60)) + ":" + pad2(knownMinutes % 60) +
+              "，我哋一般營業／送貨時間係 09:00–19:30，麻煩確認係咪呢個時間，或者改一個時間俾我哋。",
+            en: "The time you wrote is " + pad2(Math.floor(knownMinutes / 60)) + ":" + pad2(knownMinutes % 60) +
+              ", while our usual opening/delivery hours are 09:00–19:30. Please confirm, or let us know another time."
+          });
+        }
+        var specialNotes = [
+          [/取消/, "備註提到取消"], [/改期|改日期/, "備註提到改期"],
+          [/改地址/, "備註提到改地址"], [/退款/, "備註提到退款"],
+          [/投訴/, "備註提到投訴"], [/急單|趕急|好急/, "備註提到急單"],
+          [/唔好打電話|不要打電話|唔好致電|驚喜|surprise/i, "唔好打電話／驚喜安排"]
+        ].filter(function (pair) { return pair[0].test(text); })
+          .map(function (pair) { return pair[1]; });
+        if (specialNotes.length) {
+          issues.push({
+            code: "special-note", short: "特別備註要人手睇", pay: 0,
+            title: specialNotes.join("、") + "，請人手確認備註內容",
+            zh: "", en: ""
+          });
+        }
+        return issues;
+      }
+      function batchAnyPhone(list) {
+        return list.some(function (o) {
+          return String(o.phone || "").replace(/\D/g, "").length >= 8;
+        });
+      }
+      function checkSummary(list) {
+        var anyPhone = batchAnyPhone(list);
+        var withIssues = [], byShort = {}, totalIssues = 0, payTotal = 0;
+        list.forEach(function (o) {
+          if (o.checkDismissed) return;
+          var issues = checkOrder(o, anyPhone);
+          if (!issues.length) return;
+          withIssues.push({ order: o, issues: issues });
+          totalIssues += issues.length;
+          issues.forEach(function (issue) {
+            byShort[issue.short] = (byShort[issue.short] || 0) + 1;
+            payTotal += issue.pay || 0;
+          });
+        });
+        return { withIssues: withIssues, totalIssues: totalIssues,
+                 byShort: byShort, payTotal: payTotal, anyPhone: anyPhone };
+      }
+      function checkSummaryText(list) {
+        var s = checkSummary(list);
+        if (!s.withIssues.length) return "";
+        var breakdown = Object.keys(s.byShort).map(function (k) {
+          return k + " " + s.byShort[k] + " 張";
+        }).join("、");
+        return "訂單核對：有 " + s.withIssues.length + " 張單要跟進（" + breakdown + "）" +
+          (s.payTotal ? "，合共要客人補付 HK$" + fmtMoney(s.payTotal) : "") +
+          "，每張單卡下面有提醒同可複製回覆。";
+      }
+      function buildCheckReply(o, lang, anyPhone) {
+        var issues = checkOrder(o, anyPhone).filter(function (issue) {
+          return lang === "en" ? issue.en : issue.zh;
+        });
+        if (!issues.length) return "";
+        var payTotal = issues.reduce(function (sum, issue) { return sum + (issue.pay || 0); }, 0);
+        function zhReply() {
+          var lines = ["您好" + (o.recipient ? " " + o.recipient : "") +
+            "，多謝您訂購 Pâtisserie Jane。關於訂單" + (o.orderNo ? " #" + o.orderNo : "") +
+            "，想同您確認以下事項："];
+          issues.forEach(function (issue, i) { lines.push((i + 1) + ". " + issue.zh); });
+          lines.push(payTotal
+            ? "麻煩您回覆確認，並補付合共 HK$" + fmtMoney(payTotal) + "，我哋收到後會即刻幫您安排。多謝您！"
+            : "麻煩您回覆話我哋知，我哋會即刻幫您安排。多謝您！");
+          return lines.join("\n");
+        }
+        function enReply() {
+          var lines = ["Hello" + (o.recipient ? " " + o.recipient : "") +
+            ", thank you for ordering from Pâtisserie Jane. Regarding order" +
+            (o.orderNo ? " #" + o.orderNo : "") + ", we would like to confirm the following:"];
+          issues.forEach(function (issue, i) { lines.push((i + 1) + ". " + issue.en); });
+          lines.push(payTotal
+            ? "Please reply to confirm and top up HK$" + fmtMoney(payTotal) + " in total. We will arrange everything once received. Thank you!"
+            : "Please reply and let us know, and we will arrange it right away. Thank you!");
+          return lines.join("\n");
+        }
+        if (lang === "en") return enReply();
+        if (lang === "both") return zhReply() + "\n\n" + enReply();
+        return zhReply();
+      }
+      function orderCheckHtml(o, issues, anyPhone) {
+        if (!issues.length) return "";
+        if (o.checkDismissed) {
+          return '<div class="check-dismissed"><span>已忽略訂單核對（' + issues.length + ' 項）</span>' +
+            '<button type="button" class="btn btn-alt" data-action="check-restore" data-id="' + o.id + '">還原提醒</button></div>';
+        }
+        var hasReply = issues.some(function (issue) { return issue.zh; });
+        var replyHtml = "";
+        if (hasReply) {
+          replyHtml = "<details><summary>預覽俾客人嘅回覆</summary>" +
+            '<pre class="reply-preview">' + esc(buildCheckReply(o, "zh", anyPhone)) + "</pre></details>" +
+            '<div class="reply-row"><span>複製回覆：</span>' +
+            '<button type="button" class="btn btn-accent" data-action="copy-reply" data-lang="zh" data-id="' + o.id + '">中文</button>' +
+            '<button type="button" class="btn btn-alt" data-action="copy-reply" data-lang="en" data-id="' + o.id + '">English</button>' +
+            '<button type="button" class="btn btn-alt" data-action="copy-reply" data-lang="both" data-id="' + o.id + '">雙語</button>' +
+            '<button type="button" class="btn" data-action="check-dismiss" data-id="' + o.id + '">唔使提</button></div>';
+        } else {
+          replyHtml = '<div class="reply-row">' +
+            '<button type="button" class="btn" data-action="check-dismiss" data-id="' + o.id + '">唔使提</button></div>';
+        }
+        return '<div class="order-check" role="alert"><p class="check-title">⚠ 訂單核對（' +
+          issues.length + " 項）</p><ul>" +
+          issues.map(function (issue) { return "<li>" + esc(issue.title) + "</li>"; }).join("") +
+          "</ul>" + replyHtml + "</div>";
+      }
+      function renderCheckAlert(allClassified) {
+        var list = allClassified.map(function (x) { return x.order; });
+        var s = checkSummary(list);
+        if (!s.withIssues.length) { $("check-alert").innerHTML = ""; return; }
+        var dupStars = duplicateStarsById(list);
+        var breakdown = Object.keys(s.byShort).map(function (k) {
+          return k + " " + s.byShort[k] + " 張";
+        }).join("、");
+        $("check-alert").innerHTML = '<div class="check-alert" role="alert">' +
+          '<p class="check-alert-title">⚠ 訂單核對：' + s.withIssues.length + " 張單要跟進</p>" +
+          "<p>" + esc(breakdown) +
+          (s.payTotal ? "；合共要客人補付 HK$" + fmtMoney(s.payTotal) : "") +
+          "。撳單號跳去嗰張單，單卡下面有可複製回覆（中文／英文／雙語）。</p>" +
+          '<div class="goto-row">' + s.withIssues.map(function (x) {
+            var o = x.order;
+            return '<button type="button" class="btn" data-action="goto-order" data-id="' + o.id + '">' +
+              (o.orderNo ? "#" + orderNoHtml(o, dupStars) : "未有單號") +
+              "（" + x.issues.length + " 項）</button>";
+          }).join("") + "</div></div>";
       }
 
       /* ================= 單號輸出版本＋尾四位重複 =================
@@ -1975,6 +2391,7 @@
         var all = classifiedOrders();
         renderOrderNoMode(all);
         renderDuplicateAlert(all);
+        renderCheckAlert(all);
         var dupStars = duplicateStarsById(all.map(function (x) { return x.order; }));
         var counts = { all: all.length, vehicle: 0, foot: 0 };
         all.forEach(function (x) {
@@ -2029,13 +2446,15 @@
               : "切換去其他報表睇下。") + "</p></div>";
           return;
         }
+        var anyPhone = batchAnyPhone(orders);
         $("report-body").innerHTML = '<ol class="orders">' + rows.map(function (x, i) {
-          return orderRowHtml(x, i + 1, dupStars);
+          return orderRowHtml(x, i + 1, dupStars, anyPhone);
         }).join("") + "</ol>";
       }
 
-      function orderRowHtml(x, index, dupStars) {
+      function orderRowHtml(x, index, dupStars, anyPhone) {
         var o = x.order, style = CLS_STYLE[x.cls], est = x.est;
+        var checkIssues = checkOrder(o, anyPhone);
         var statusBadge = o.status === "dispatched"
           ? '<span class="badge badge-status">已派</span>'
           : o.status === "done" ? '<span class="badge badge-done">已完成</span>' : "";
@@ -2067,7 +2486,8 @@
           ? '<span>確定刪除？ <button type="button" class="btn btn-danger" data-action="delete-confirm" data-id="' + o.id + '">刪除</button> ' +
             '<button type="button" class="btn btn-alt" data-action="delete-cancel">取消</button></span>'
           : '<button type="button" class="btn btn-text" data-action="delete" data-id="' + o.id + '">刪除</button>';
-        return '<li class="order' + (x.cls === "foot" ? " foot" : "") + (o.status === "done" ? " done" : "") + '">' +
+        return '<li class="order' + (x.cls === "foot" ? " foot" : "") + (o.status === "done" ? " done" : "") +
+          '" id="order-' + o.id + '">' +
           '<div class="order-head"><span class="order-index">' + index + '</span><div class="order-main">' +
           '<div class="badges">' +
           '<span class="badge" style="background:' + style.bg + ";color:" + style.color + '">' + style.label + "</span>" +
@@ -2078,7 +2498,9 @@
           '<span class="badge badge-type">' + TYPE_LABEL[o.orderType] + "</span>" +
           '<span class="order-time">' + esc(fmtTimeLabel(o)) + "</span>" +
           (o.orderNo ? "<span>#" + orderNoHtml(o, dupStars) + "</span>" : "") +
-          '<span class="order-amount">' + amountLabel(o.amount) + "</span>" + statusBadge + "</div>" +
+          '<span class="order-amount">' + amountLabel(o.amount) + "</span>" + statusBadge +
+          (checkIssues.length && !o.checkDismissed
+            ? '<span class="badge badge-check">⚠ 核對 ' + checkIssues.length + " 項</span>" : "") + "</div>" +
           '<p class="order-addr">' + esc(o.address || (o.orderType === "pickup" ? "門市自取" : "（未有地址）")) + "</p>" +
           (o.goodsDisplay
             ? '<p class="order-goods">貨品：' + esc(o.goodsDisplay) + "</p>"
@@ -2086,6 +2508,7 @@
           (meta ? '<p class="order-meta">' + esc(meta) + "</p>" : "") +
           routeHtml +
           '<p class="order-reason" style="color:' + style.color + '">' + esc(x.reasons.join("；")) + "</p>" +
+          orderCheckHtml(o, checkIssues, anyPhone) +
           "</div></div>" +
           '<div class="order-actions">' + statusBtn + overrideHtml +
           '<button type="button" class="btn btn-alt" data-action="edit" data-id="' + o.id + '">編輯</button>' +
@@ -2103,6 +2526,11 @@
         if (!importState) return [];
         var sheet = importState.sheets[importState.sheetIdx];
         var mapping = importState.mapping;
+        var headerRowCells = sheet.rows[importState.headerRow] || [];
+        var mappedCols = {};
+        Object.keys(mapping).forEach(function (k) {
+          if (mapping[k] >= 0) mappedCols[mapping[k]] = true;
+        });
         var rawOrders = [];
         for (var i = importState.headerRow + 1; i < sheet.rows.length; i++) {
           var row = sheet.rows[i] || [];
@@ -2127,7 +2555,15 @@
             orderType: parseOrderType(get("orderType"), importState.defaultType),
             timeLabel: prettyTimeLabel(rawTime, sortMinutes), sortMinutes: sortMinutes,
             recipient: get("recipient"), phone: get("phone"), note: get("note"),
-            rawRow: row.slice(), specText: specText
+            rawRow: row.slice(), specText: specText,
+            /* 未對應欄位（例如手寫牌訊息／指定時間自訂欄）留返俾訂單核對睇，
+               連欄名一齊記，唔會影響匯出原表欄位 */
+            extraText: row.map(function (cell, idx) {
+              var value = String(cell == null ? "" : cell).trim();
+              if (!value || mappedCols[idx]) return "";
+              var head = String(headerRowCells[idx] == null ? "" : headerRowCells[idx]).trim();
+              return head ? head + "：" + value : value;
+            }).filter(Boolean).join("；")
           };
           /* SHOPLINE 格式：一行一件商品，「商品名稱」+「選項」+「數量」三欄分開，
              合併顯示做「商品名稱（選項）x數量」；聖誕樹蛋糕冇選項，標明 6 吋。
@@ -2167,6 +2603,13 @@
           });
           if (o.note && base.note.indexOf(o.note) < 0) {
             base.note = base.note ? base.note + "；" + o.note : o.note;
+          }
+          if (o.extraText) {
+            o.extraText.split("；").forEach(function (seg) {
+              if (seg && (base.extraText || "").indexOf(seg) < 0) {
+                base.extraText = base.extraText ? base.extraText + "；" + seg : seg;
+              }
+            });
           }
           if (base.orderType === "pickup" && o.orderType !== "pickup") base.orderType = o.orderType;
           if (base.sortMinutes == null && o.sortMinutes != null) {
@@ -2279,6 +2722,23 @@
         }));
         var previewDupStars = duplicateStarsById(sortedPreview);
         var previewDupWarning = duplicateWarningText(sortedPreview);
+        var previewCheck = checkSummary(sortedPreview);
+        var previewCheckHtml = previewCheck.withIssues.length
+          ? '<div class="check-alert" role="alert"><p class="check-alert-title">⚠ 訂單核對：' +
+            previewCheck.withIssues.length + " 張單要跟進</p><p>" +
+            esc(Object.keys(previewCheck.byShort).map(function (k) {
+              return k + " " + previewCheck.byShort[k] + " 張";
+            }).join("、")) +
+            (previewCheck.payTotal ? "；合共要客人補付 HK$" + fmtMoney(previewCheck.payTotal) : "") +
+            "。匯入後每張單卡下面有提醒同可複製回覆（中文／英文／雙語）。</p><p>" +
+            esc(previewCheck.withIssues.slice(0, 8).map(function (x) {
+              return (x.order.orderNo ? "#" + x.order.orderNo : "未有單號") + "：" +
+                x.issues.map(function (issue) { return issue.short; }).join("、");
+            }).join("；")) +
+            (previewCheck.withIssues.length > 8
+              ? "；其餘 " + (previewCheck.withIssues.length - 8) + " 張匯入後睇" : "") +
+            "</p></div>"
+          : "";
         var previewRows = sortedPreview.slice(0, 6).map(function (o) {
           return "<tr><td>" + TYPE_LABEL[o.orderType] + "</td><td>" + esc(o.timeLabel || "—") + "</td><td>" +
             (o.orderNo ? orderNoHtml(o, previewDupStars) : "—") + '</td><td class="addr">' + esc(o.address || "—") + '</td><td class="addr">' +
@@ -2311,6 +2771,7 @@
             ? '<div class="dup-alert" role="alert"><p class="dup-title">注意：有訂單號碼尾四位重複，唔好撈亂</p><p>' +
               esc(previewDupWarning.replace(/^注意：有訂單號碼尾四位重複，唔好撈亂——/, "")) + "</p></div>"
             : "") +
+          previewCheckHtml +
           (preview.length
             ?  '<div class="preview-wrap"><table class="preview"><thead><tr><th>類型</th><th>時間</th><th>訂單編號</th><th>地址</th><th>貨品（已合併）</th><th>金額</th></tr></thead><tbody>' +
               previewRows + "</tbody></table>" +
@@ -2469,6 +2930,7 @@
           "_d.xlsx、步兵單 " + shipmentDate + "_w.xlsx。" + multiDateNotice +
           "待確認嘅單可以撳「編輯」改返貨品（例如補返蛋糕尺寸，4\" 即係4寸）、人手揀最近港鐵站同步行分鐘，或者直接改分類。" +
           "匯出 Excel 會跟返原表欄位同項目，欄寬自動調整好。" +
+          checkSummaryText(orders) +
           (dupWarning ? dupWarning : ""));
       }
 
@@ -2499,7 +2961,7 @@
           '<div class="field"><label><span>電話</span><input name="phone" aria-label="電話" value="' + esc(o.phone) + '"></label></div>' +
           '<div class="field"><label><span>最近港鐵站（人手指定）</span><select name="manualStation" aria-label="最近港鐵站">' + stationOptions + "</select></label></div>" +
           '<div class="field"><label><span>站步行分鐘（人手指定）</span><input name="manualWalk" aria-label="站步行分鐘" inputmode="numeric" placeholder="例：8" value="' + (o.manualWalk == null ? "" : o.manualWalk) + '"></label></div>' +
-          '<div class="field wide"><label><span>備註</span><input name="note" aria-label="備註" value="' + esc(o.note) + '"></label></div>' +
+          '<div class="field wide"><label><span>備註（牌面訊息／指定時間寫喺度會自動核對加購齊唔齊）</span><input name="note" aria-label="備註" placeholder="例：牌面：Happy Birthday；指定時間 14:30 送到" value="' + esc(o.note) + '"></label></div>' +
           "</div>" +
           '<p class="error" data-form-error hidden></p>' +
           '<div class="row-actions"><button type="submit" class="btn btn-accent">儲存</button>' +
@@ -2821,8 +3283,12 @@
         else lines.push("單號顯示全號，尾4位撞號嘅單喺全號後以 *、** 分辨。");
         var dupWarning = duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
         if (dupWarning) lines.push(dupWarning);
+        var anyPhone = batchAnyPhone(orders);
+        var checkText = checkSummaryText(orders);
+        if (checkText) lines.push("⚠ " + checkText);
         rows.forEach(function (x, i) {
           var o = x.order, est = x.est;
+          var checkIssues = o.checkDismissed ? [] : checkOrder(o, anyPhone);
           lines.push(
             (i + 1) + ". [" + CLS_STYLE[x.cls].label + "] " + TYPE_LABEL[o.orderType] + " " + fmtTimeLabel(o) +
             (o.orderNo ? " #" + displayOrderNo(o, dupStars) : "") + " " + (o.address || "門市自取") + " " + amountLabel(o.amount) +
@@ -2832,7 +3298,10 @@
             (x.directWalk
               ? "\n 路線：由成業工業大廈步行前往，唔使搭車，步行" + settings.directWalkCap + "分鐘內，優先步兵"
               : est ? "\n 路線：" + est.route + "，" + est.station + "站步行約 " + est.walk + " 分鐘" : "") +
-            "\n " + x.reasons.join("；")
+            "\n " + x.reasons.join("；") +
+            (checkIssues.length
+              ? "\n ⚠ 訂單核對：" + checkIssues.map(function (issue) { return issue.title; }).join("；")
+              : "")
           );
         });
         return lines.join("\n");
@@ -2841,6 +3310,8 @@
         var rows = reportRows();
         var dupStars = currentDuplicateStars();
         var dupWarning = duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
+        var anyPhone = batchAnyPhone(orders);
+        var checkText = checkSummaryText(orders);
         var prevTitle = document.title;
         document.title = exportFileName(report).replace(/\.xlsx$/, "");
         $("print-view").innerHTML =
@@ -2852,9 +3323,11 @@
           "・單號版本：" + orderNoModeLabel() +
           "・起點：觀塘成業街成業工業大廈・排序：指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後</p>" +
           (dupWarning ? '<p class="print-sub"><strong>' + esc(dupWarning) + "</strong></p>" : "") +
+          (checkText ? '<p class="print-sub"><strong>⚠ ' + esc(checkText) + "</strong></p>" : "") +
           "<table><thead><tr><th>#</th><th>分類</th><th>類型／時間</th><th>訂單／地址</th><th>金額</th><th>路線／預計</th></tr></thead><tbody>" +
           rows.map(function (x, i) {
             var o = x.order, est = x.est;
+            var checkIssues = o.checkDismissed ? [] : checkOrder(o, anyPhone);
             return '<tr' + (x.cls === "foot" ? ' class="foot"' : "") + "><td><strong>" + (i + 1) + "</strong></td>" +
               "<td><strong>" + CLS_STYLE[x.cls].label + "</strong></td>" +
               "<td>" + TYPE_LABEL[o.orderType] + "<br>" + esc(fmtTimeLabel(o)) + "</td>" +
@@ -2867,7 +3340,11 @@
               (x.directWalk
                 ? "<div>由成業工業大廈步行前往，唔使搭車，步行" + settings.directWalkCap + "分鐘內，優先步兵</div>"
                 : est ? "<div>" + esc(est.route) + "，" + esc(est.station) + "站步行約 " + est.walk + " 分鐘</div>" : "") +
-              '<div style="color:#555">' + esc(x.reasons.join("；")) + "</div></td></tr>";
+              '<div style="color:#555">' + esc(x.reasons.join("；")) + "</div>" +
+              (checkIssues.length
+                ? '<div><strong>⚠ 訂單核對：' +
+                  esc(checkIssues.map(function (issue) { return issue.title; }).join("；")) + "</strong></div>"
+                : "") + "</td></tr>";
           }).join("") +
           "</tbody></table></div>";
         document.body.classList.add("printing");
@@ -2903,7 +3380,7 @@
           data.status = "pending";
           orders.push(data);
           renderAll();
-          noticeText("訂單已新增並完成分類。" + currentDuplicateWarning());
+          noticeText("訂單已新增並完成分類。" + checkSummaryText([data]) + currentDuplicateWarning());
         });
       });
       $("toggle-settings").addEventListener("click", function () {
@@ -2936,6 +3413,32 @@
           });
         }
         else if (action === "print") showPrint();
+        else if (action === "copy-reply" && order) {
+          var lang = el.getAttribute("data-lang") || "zh";
+          var reply = buildCheckReply(order, lang, batchAnyPhone(orders));
+          if (!reply) { noticeText("呢張單冇需要客人回覆嘅核對事項。"); return; }
+          copyText(reply).then(function (ok) {
+            noticeText(ok
+              ? "已複製俾客人嘅回覆（" + (lang === "en" ? "英文" : lang === "both" ? "雙語" : "中文") +
+                "），可以貼去 WhatsApp。"
+              : "複製失敗，請撳開單卡「預覽俾客人嘅回覆」人手複製。");
+          });
+        }
+        else if (action === "check-dismiss" && order) {
+          order.checkDismissed = true;
+          renderReport();
+          noticeText("已忽略呢張單嘅訂單核對提醒，單卡下面可以還原。");
+        }
+        else if (action === "check-restore" && order) {
+          order.checkDismissed = false;
+          renderReport();
+        }
+        else if (action === "goto-order" && order) {
+          report = "all";
+          renderReport();
+          var card = $("order-" + order.id);
+          if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
         else if (action === "status" && order) { order.status = el.getAttribute("data-status"); renderAll(); }
         else if (action === "edit" && order) {
           editingId = id;
@@ -2946,11 +3449,12 @@
             for (var bk in order) before[bk] = order[bk];
             data.hasProductColumn = order.hasProductColumn || !!data.productDetail;
             for (var k in data) order[k] = data[k];
+            order.checkDismissed = false;
             if (!order.rawRow) order.rawRow = constructRawRow(order);
             else syncEditedRawRow(order, before, data);
             editingId = null;
             renderAll();
-            noticeText("訂單已更新並重新分類。" + currentDuplicateWarning());
+            noticeText("訂單已更新並重新分類。" + checkSummaryText([order]) + currentDuplicateWarning());
           });
           $("edit-panel").scrollIntoView({ behavior: "smooth", block: "start" });
         }
