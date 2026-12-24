@@ -311,7 +311,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v3.8 假期版</span></h1>
+    <h1>收工助手 <span class="version">v3.9 補鐘抵銷版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -1213,6 +1213,33 @@
       mpf:sum("mpfEmployee"), net:sum("net"), owed:sum("owedMins")};
   }
 
+  /* 欠鐘先用同一糧期累積 OT 抵銷：抵銷咗嘅 OT 唔計錢，
+     剩低 OT 先計錢；OT 唔夠抵，剩低欠鐘要補，唔補就扣薪。 */
+  function offsetCalc(recs, period){
+    var tot = totalsOf(recs);
+    var owed = tot.owed, ot = tot.otMins;
+    var offset = Math.min(owed, ot);
+    var paidOt = ot - offset;
+    var stillOwe = owed - offset;
+    var minMakeup = Math.max(0, num("minMakeup",15));
+    var step = Math.max(1, num("makeupStep",15));
+    var required = stillOwe>0 ? Math.max(minMakeup, Math.ceil(stillOwe/step)*step) : 0;
+    /* 抵銷先用喺最早嘅欠鐘，剩低欠鐘按嗰日月份計扣薪時薪 */
+    var remainingOffset = offset, deduction = 0;
+    recs.filter(function(r){ return !isOffDay(r.date) && (r.owedMins||0)>0; })
+      .slice().sort(function(a,b){ return a.date.localeCompare(b.date); })
+      .forEach(function(r){
+        var use = Math.min(remainingOffset, r.owedMins||0);
+        remainingOffset -= use;
+        var left = (r.owedMins||0) - use;
+        if(left>0) deduction += left/60 * deductionRates(r.date).hourly;
+      });
+    var money = otMoney(paidOt);
+    return {owed:owed, ot:ot, offset:offset, paidOt:paidOt, stillOwe:stillOwe,
+      required:required, deduction:deduction,
+      gross:money.gross, mpf:money.mpfEmployee, net:money.net};
+  }
+
   var moneyOpen = {};
   function moneyDetails(key, inner){
     return '<details class="money-details" data-money="'+key+'"'+(moneyOpen[key]?' open':'')+'><summary>睇計錢明細</summary>'+inner+'</details>';
@@ -1382,10 +1409,11 @@
     var isCurrent = period.end === periodForDate(today).end;
     var recs = recordsInPeriod(period);
     var tot = totalsOf(recs);
+    var off = offsetCalc(recs, period);
     var salary = Math.max(0, num("salary",24000));
-    var totalMpf = mpfEmployeeOn(salary + tot.gross);
+    var totalMpf = mpfEmployeeOn(salary + off.gross);
     var unpaidPeriod = unpaidInPeriod(period);
-    var estTakeHome = salary + tot.gross - totalMpf - unpaidPeriod.amount;
+    var estTakeHome = salary + off.gross - totalMpf - unpaidPeriod.amount - off.deduction;
     var toCutoff = daysBetween(today, period.end);
     var cutoffText;
     if(toCutoff > 0) cutoffText = "仲有 <strong>"+toCutoff+" 日</strong>截數";
@@ -1397,22 +1425,29 @@
       '<div class="pay-range">'+(isCurrent?"今期":"呢期")+'：'+fmtDateZh(period.start,true)+' – '+fmtDateZh(period.end,true)+' 截數</div>'+
       '<div class="pay-meta">'+cutoffText+' · 預計 '+fmtDateZh(period.payday,true)+' 出糧'+(specialPaydayFor(period.end)?'（特別出糧日）':'')+' '+paydayText+'</div>'+
       '<div class="result">'+
-      '<div class="kv"><span class="k">呢期'+OT_LABEL+'</span><span class="v">'+fmtDur(tot.otMins)+' · 估算實收 '+fmtMoney(tot.net)+'</span></div>'+
+      '<div class="kv"><span class="k">呢期總欠鐘</span><span class="v">'+fmtDur(off.owed)+'</span></div>'+
+      '<div class="kv"><span class="k">OT 抵銷欠鐘（唔計錢）</span><span class="v">'+fmtDur(off.offset)+'</span></div>'+
+      '<div class="kv"><span class="k">仲要補</span><span class="v">'+(off.stillOwe>0 ? fmtDur(off.required)+'（欠 '+fmtDur(off.stillOwe)+'，最少補 '+Math.max(0,num("minMakeup",15))+' 分鐘、'+Math.max(1,num("makeupStep",15))+' 分鐘一級向上取整；唔補扣約 '+fmtMoney(off.deduction)+'）' : '0 分鐘，唔使補')+'</span></div>'+
+      '<div class="kv"><span class="k">剩低計錢 OT（'+OT_LABEL+'）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+'</span></div>'+
       (unpaidPeriod.amount>0 ? '<div class="kv"><span class="k">無薪假扣薪（'+fmtDays(unpaidPeriod.days)+'）</span><span class="v">− '+fmtMoney(unpaidPeriod.amount)+'</span></div>' : '')+
       (tot.otMins>40*60 ? '<div class="note"><strong>OT 超過每月 40 小時上限：</strong>呢期已計 '+fmtDur(tot.otMins)+'，超出部分如未經公司事先批准，可能冇 OT 津貼。</div>' : '')+
-      '<div class="kv total"><span class="k">預計出糧約（假設 OT 申請獲批）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
+      '<div class="kv total"><span class="k">預計出糧約（假設計錢 OT 申請獲批'+(off.deduction>0?'、未補欠鐘扣薪':'')+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
       moneyDetails("pay",
       '<div class="kv"><span class="k">呢期紀錄</span><span class="v">'+tot.days+' 日</span></div>'+
       '<div class="kv"><span class="k">呢期'+OT_LABEL+'總時數</span><span class="v">'+fmtDur(tot.otMins)+'（'+(tot.otMins/60)+' 小時）</span></div>'+
-      '<div class="kv"><span class="k">OT 毛額估算（未申請）</span><span class="v">'+fmtMoney(tot.gross)+'</span></div>'+
-      '<div class="kv"><span class="k">OT 扣僱員強積金（估算）</span><span class="v">− '+fmtMoney(tot.mpf)+'</span></div>'+
-      '<div class="kv"><span class="k">OT 估算實收（未申請）</span><span class="v">'+fmtMoney(tot.net)+'</span></div>'+
-      (tot.owed>0 ? '<div class="kv"><span class="k">呢期總欠鐘</span><span class="v">'+fmtDur(tot.owed)+'</span></div>' : '')+
+      '<div class="kv"><span class="k">呢期總欠鐘</span><span class="v">'+fmtDur(off.owed)+'</span></div>'+
+      '<div class="kv"><span class="k">用 OT 抵銷欠鐘（呢部分 OT 唔計錢）</span><span class="v">− '+fmtDur(off.offset)+'</span></div>'+
+      '<div class="kv"><span class="k">剩低計錢 OT</span><span class="v">'+fmtDur(off.paidOt)+'</span></div>'+
+      '<div class="kv"><span class="k">計錢 OT 毛額估算（未申請）</span><span class="v">'+fmtMoney(off.gross)+'</span></div>'+
+      '<div class="kv"><span class="k">計錢 OT 扣僱員強積金（估算）</span><span class="v">− '+fmtMoney(off.mpf)+'</span></div>'+
+      '<div class="kv"><span class="k">計錢 OT 估算實收（未申請）</span><span class="v">'+fmtMoney(off.net)+'</span></div>'+
+      '<div class="kv"><span class="k">抵銷唔到、仲欠</span><span class="v">'+fmtDur(off.stillOwe)+(off.stillOwe>0?'，要補 '+fmtDur(off.required):'')+'</span></div>'+
+      (off.deduction>0 ? '<div class="kv"><span class="k">未補欠鐘扣薪（時薪＝月薪÷該月日數÷7.75）</span><span class="v">− '+fmtMoney(off.deduction)+'</span></div>' : '')+
       '<div class="kv"><span class="k">月薪</span><span class="v">'+fmtMoney(salary)+'</span></div>'+
       (unpaidPeriod.amount>0 ? '<div class="kv"><span class="k">無薪假扣薪（日薪＝月薪÷該月日數）</span><span class="v">− '+fmtMoney(unpaidPeriod.amount)+'</span></div>' : '')+
       '<div class="kv"><span class="k">OT 每月上限</span><span class="v">40 小時（公司事先批准除外）</span></div>'+
-      '<div class="kv total"><span class="k">預計出糧約（月薪＋OT 毛額估算−強積金 '+fmtMoney(totalMpf)+(unpaidPeriod.amount>0?'−無薪假扣薪':'')+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
-      '<div class="ot-note"><strong>OT 係按時間自動計（未申請）：</strong>公司要申請咗先計正式 OT，呢度嘅 OT 時數同金額只係按你實際返工／走時間估算，唔跟公司表 O.T. Hours 欄。未申請／未獲批嗰陣，公司正式 OT 可能係 0，預計出糧要扣返上面 OT 估算實收先啱。</div>'+
+      '<div class="kv total"><span class="k">預計出糧約（月薪＋計錢 OT 毛額估算−強積金 '+fmtMoney(totalMpf)+(unpaidPeriod.amount>0?'−無薪假扣薪':'')+(off.deduction>0?'−未補欠鐘扣薪':'')+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
+      '<div class="ot-note"><strong>OT 係按時間自動計（未申請）：</strong>公司要申請咗先計正式 OT，呢度嘅 OT 時數同金額只係按你實際返工／走時間估算，唔跟公司表 O.T. Hours 欄。抵銷欠鐘用咗嘅 OT 唔計錢；未申請／未獲批嗰陣，公司正式 OT 可能係 0，預計出糧要扣返上面計錢 OT 估算實收先啱。仲欠嘅鐘喺截數前補返就唔使扣薪。</div>'+
       '<p class="sub" style="margin:6px 0 0">平時每月 '+Math.round(num("normalCutoffDay",18))+' 號截數、截數後下個月 '+Math.round(num("paydayDay",7))+' 號出糧；截數日之後嘅紀錄自動入下一期。日期唔啱撳下面「改糧期日期設定」。</p>')+
       '</div>';
 
@@ -1555,12 +1590,13 @@
     ends.forEach(function(end){
       var g = groups[end];
       var tot = totalsOf(g.recs);
+      var offG = offsetCalc(g.recs, g.period);
       var groupDiv = document.createElement("div");
       groupDiv.className = "period-group";
       var head = document.createElement("div");
       head.className = "period-group-head";
       head.innerHTML = "糧期 "+fmtDateZh(g.period.start,true)+" – "+fmtDateZh(g.period.end,true)+" 截數"+
-        ' <span class="sub">· '+fmtDateZh(g.period.payday,true)+' 出糧 · '+tot.days+' 日 · '+OT_LABEL+' '+fmtDur(tot.otMins)+' · 估算實收 '+fmtMoney(tot.net)+'</span>';
+        ' <span class="sub">· '+fmtDateZh(g.period.payday,true)+' 出糧 · '+tot.days+' 日 · '+OT_LABEL+' '+fmtDur(tot.otMins)+' · 抵銷欠鐘 '+fmtDur(offG.offset)+'（唔計錢）· 計錢 OT '+fmtDur(offG.paidOt)+' · 估算實收 '+fmtMoney(offG.net)+(offG.stillOwe>0?' · 仲要補 '+fmtDur(offG.required):'')+'</span>';
       groupDiv.appendChild(head);
       g.recs.slice().sort(function(a,b){ return b.date.localeCompare(a.date); }).forEach(function(r){
         var div = document.createElement("div");
@@ -2653,18 +2689,23 @@
     var period = selectedPeriod();
     var recs = recordsInPeriod(period);
     var tot = totalsOf(recs);
+    var off = offsetCalc(recs, period);
     var salary = Math.max(0, num("salary",24000));
-    var totalMpf = mpfEmployeeOn(salary+tot.gross);
+    var totalMpf = mpfEmployeeOn(salary+off.gross);
     var text = "糧期 "+period.start+" – "+period.end+" 截數，"+period.payday+" 出糧\n"+
       "紀錄日數："+tot.days+" 日\n"+
       "按時間自動計OT（未申請）總時數："+fmtDur(tot.otMins)+"（"+(tot.otMins/60)+" 小時；公司正式 OT 要申請先計，唔跟 O.T. Hours 欄）\n"+
-      "OT 毛額估算（未申請）："+fmtMoney(tot.gross)+"\n"+
-      "OT 扣僱員強積金（估算）："+fmtMoney(tot.mpf)+"\n"+
-      "OT 估算實收（未申請，申請獲批先出）："+fmtMoney(tot.net)+"\n"+
+      "呢期總欠鐘："+fmtDur(off.owed)+"\n"+
+      "OT 抵銷欠鐘（唔計錢）："+fmtDur(off.offset)+"\n"+
+      "仲要補："+(off.stillOwe>0?fmtDur(off.required)+"（欠 "+fmtDur(off.stillOwe)+"；唔補扣約 "+fmtMoney(off.deduction)+"）":"0 分鐘")+"\n"+
+      "剩低計錢 OT："+fmtDur(off.paidOt)+"\n"+
+      "計錢 OT 毛額估算（未申請）："+fmtMoney(off.gross)+"\n"+
+      "計錢 OT 扣僱員強積金（估算）："+fmtMoney(off.mpf)+"\n"+
+      "計錢 OT 估算實收（未申請，申請獲批先出）："+fmtMoney(off.net)+"\n"+
       "月薪："+fmtMoney(salary)+"\n"+
       (unpaidInPeriod(period).amount>0 ? "無薪假扣薪："+fmtMoney(unpaidInPeriod(period).amount)+"\n" : "")+
       (tot.otMins>40*60 ? "留意：OT 超過每月 40 小時上限，未經事先批准超出部分可能冇津貼。\n" : "")+
-      "預計出糧約（假設 OT 申請獲批）："+fmtMoney(salary+tot.gross-totalMpf-unpaidInPeriod(period).amount);
+      "預計出糧約（假設計錢 OT 申請獲批、未補欠鐘扣薪）："+fmtMoney(salary+off.gross-totalMpf-unpaidInPeriod(period).amount-off.deduction);
     function done(){ setRecordStatus("呢期糧期總結已複製。", false); }
     if(navigator.clipboard && navigator.clipboard.writeText){
       navigator.clipboard.writeText(text).then(done, function(){ fallbackCopy(text); done(); });
