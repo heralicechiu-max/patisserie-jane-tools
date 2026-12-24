@@ -128,6 +128,19 @@ a.card:hover{border-color:var(--dim)}
 .domain li a{color:inherit;font-weight:600;text-decoration:none;font-size:16px}
 .domain li a:hover{text-decoration:underline}
 .domain li span{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.act-intro{margin:18px 0 0;color:var(--dim);font-size:15px;line-height:1.65;max-width:860px}
+.act-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media (min-width:760px){.act-grid{grid-template-columns:1fr 1fr}}
+.act{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.act h4{margin:0;font-size:20px;line-height:1.4}
+.act .meta{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0}
+.act .meta span{font-size:12.5px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--dim)}
+.act ol{margin:12px 0 0;padding-left:20px;line-height:1.65;font-size:14.5px}
+.act ol li{margin-top:4px}
+.act .map{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:13.5px;color:var(--dim);line-height:1.6}
+.act .src-link{margin:8px 0 0;font-size:14px}
+.act .src-link a{font-weight:600;text-decoration:none}
+.act .src-link a:hover{text-decoration:underline}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .tag{font-size:12.5px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--dim);line-height:1.5}
 .prompt-list{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
@@ -475,6 +488,122 @@ var SECTIONS = [
     }
   },
   {
+    key:"activities", label:"課堂活動", subtitle:"按公民科三個主題分類・附時間、步驟同學習重點對應", accent:"#0e7c86",
+    activities:[
+      {head:"官方教案・可以直接借嚟改", note:"教育局「中學：教案設計參考」同「國家安全齊參與」教案作品選",
+       cards:[
+        {title:"AI 安全沉浸劇場：2030 智慧城市公聽會", meta:["40 分鐘","角色扮演・公聽會","跨科：公民科／ICT／STEAM"],
+         steps:["預習：讀「總體國家安全觀」文章，再玩國家安全教育網上學習平台嘅「網上釣魚」小遊戲熱身。",
+                "情境導入：2030 年「香城」引入智慧城市 AI 中樞，整合交通、醫療、治安數據，但同時出現失業潮，立法會開公聽會決定去留。",
+                "每組 4–6 人抽角色卡（政府 AI 專案官員、科技公司 CEO、失業勞工代表），設組長、發言代表、秘書；每人按角色立場擬 1 個改善建議＋1 個補救措施。",
+                "公聽會輪流陳述，其他組質詢或提出妥協交換條件；最後各組秘書合力起草《AI 共同治理聲明書》，每組最少納入 1 項訴求。",
+                "總結用 DeepSeek 例子講科技興國，課後反思工作紙寫 100 字以上。"],
+         map:"主題三・課題2 科技發展與資訊素養（學習重點4–6）・國安領域：人工智能安全（19），可扣連數據、網絡、科技安全",
+         source:"教育局教案 PDF：人工智能安全—與 DeepSeek AI 比肩同行（寶血女子中學）",
+         url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/nse/l-and-t-resources/Secondary_Lesson_Plan_01_AI_Security.pdf"},
+        {title:"由熊貓保育入生態安全：20 個領域配對遊戲", meta:["35 分鐘","感官引入・配對遊戲","可調適至一般班別"],
+         steps:["展示熊貓相片、毛公仔同棲息地短片，問學生熊貓住邊、食乜，先勾起興趣。",
+                "多層次提問：點解棲息地被破壞？唔阻止有咩後果？我哋可以點保護？再帶出國家安全定義。",
+                "兩人一組玩「國家安全重點領域」文字配圖片遊戲，辨認 20 個領域；課室貼字卡圖卡延續氛圍。"],
+         map:"主題三・課題3 可持續發展（學習重點7–9）・主題一・課題1（學習重點3）・國安領域：生態安全（11）",
+         source:"教育局教案：「一國兩制」的內涵和實踐：認識國家安全（禮賢會恩慈學校）",
+         url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/nse/l-and-t-resources/Special_Lesson_Plan_03_Ecological_Security_TC.pdf"},
+        {title:"教案庫仲有：資源安全、生態安全", meta:["備課參考","節錄自《國家安全在身邊》"],
+         steps:["教育局頁面共列 4 份中學教案：人工智能安全、「一國兩制」認識國家安全、資源安全、生態安全。",
+                "教案由學校提供或節錄自教學設計參考，教育局註明教師可按校本需要增潤調適，內容不代表教育局立場——借活動結構，例子換返自己班嘅程度。"],
+         map:"國安領域：資源安全（12）、生態安全（11）・配合主題三課題3",
+         source:"教育局：中學教案設計參考（國家安全教育學與教資源）",
+         url:"https://www.edb.gov.hk/tc/curriculum-development/4-key-tasks/moral-civic/nse/l-and-t-resources/secondary_lesson_plan.html"}
+       ]},
+      {head:"主題一「一國兩制」下的香港", note:"憲制關係、法治、權利義務、多元文化",
+       cards:[
+        {title:"基本法巨型飛行棋：學生化身棋子", meta:["一節課","全班遊戲","卓越教學獎實踐"],
+         steps:["用大棋盤（原實踐用 10 米乘 10 米）做飛行棋，格仔換成基本法生活情境題：邊啲權利受保障、邊啲義務要履行。",
+                "答啱先行得，答錯要講返條文出處；教師喺後半節收結，點出基本法同日常生活嘅關係。"],
+         map:"主題一・課題1（學習重點2 憲制關係、5 法治精神、6 權利和義務）",
+         source:"行政長官卓越教學獎：小遊戲 大學問 寓學習於桌上遊戲（李浩然老師）",
+         url:"https://www.ate.gov.hk/tc/professional-exchange/learning-teaching-resources/36.html"},
+        {title:"持份者論壇：夾公仔機應唔應該規管？", meta:["一至兩節課","合作探究・論壇","卓越教學獎實踐"],
+         steps:["每組揀一個想代入嘅持份者（政府、業界、家長、青少年、社工），用資料研習庫同持份者檔案分工研習。",
+                "以腦圖匯報所屬持份者觀點；論壇時自選擔任首輪發言員、提問員或答題員。",
+                "完成論壇記錄表先有資格成為勝出組別——逼全組真係聽其他持份者講乜。"],
+         map:"主題一・課題1（學習重點5 法治精神、6 權利和義務）・價值觀：守法、尊重他人",
+         source:"行政長官卓越教學獎：善用合作探究學習 營造高參與課堂（金芷靈老師）",
+         url:"https://www.ate.gov.hk/tc/professional-exchange/learning-teaching-resources/107.html"},
+        {title:"國家象徵一分鐘：揀一樣，講俾同桌聽", meta:["15 分鐘","配對分享"],
+         steps:["每人揀一個國家象徵或近年國家成就，用一分鐘講清佢代表乜、同香港有咩關係。",
+                "同桌要追問一條問題，之後交換；教師抽幾位向全班分享，收結到國民身份認同。"],
+         map:"主題一・課題2 國家情況與國民身份認同（學習重點8 國家象徵、9 國家成就、10 香港參與國家事務）",
+         source:"配合公民科內地考察專題研習得獎作品分享",
+         url:"https://www.info.gov.hk/gia/general/202612/18/P2026121800327.htm"}
+       ]},
+      {head:"主題二 改革開放以來的國家", note:"人民生活、綜合國力、融入發展大局、外交",
+       cards:[
+        {title:"兩代生活對比：合作探究歸納「生活素質」", meta:["一節課","影片個案・分工探究","卓越教學獎實踐改編"],
+         steps:["播兩個家庭／兩個年代嘅生活影片個案，每組揀一個角度負責：住屋、收入、醫療、科技、教育。",
+                "各組匯報後，全班一齊歸納「人民生活素質提升」嘅指標，唔好一開始就俾定義。",
+                "最後用數據驗證歸納出嚟嘅指標，連返改革開放發展概略。"],
+         map:"主題二・課題1 人民生活的轉變與綜合國力（學習重點1–3）",
+         source:"行政長官卓越教學獎：跨代貧窮合作探究（金芷靈老師）",
+         url:"https://www.ate.gov.hk/tc/professional-exchange/learning-teaching-resources/107.html"},
+        {title:"「十五五」配對卡：政策局措施對規劃目標", meta:["20 分鐘","卡牌配對・小組"],
+         steps:["將各政策局對接「十五五」嘅措施做成卡，另一疊係規劃目標（北都、大灣區協同、創科、金融中心等）。",
+                "小組配對並講理由：呢項措施點樣幫香港融入和服務國家發展大局？配唔到嘅卡要提出質疑。"],
+         map:"主題二・課題2 國家的發展與香港融入國家發展大局（學習重點4–5）",
+         source:"國務院港澳事務辦公室：各政策局對接「十五五」",
+         url:"https://www.hmo.gov.cn/2026/12/23/ARTIwne0q4d7wC1UZvZnb9BF261223.shtml"},
+        {title:"外交倡議地圖：邊度發生，香港有咩機遇？", meta:["25 分鐘","地圖標記・匯報"],
+         steps:["每組抽一項國家外交行動或倡議，喺世界地圖標出相關地區，寫低倡議內容同目的。",
+                "再答一條：呢件事為國家同香港帶嚟咩機遇或挑戰？全班將標記拼成一幅「全方位外交」地圖。"],
+         map:"主題二・課題3 參與國際事務（學習重點6–8）",
+         source:"配合齡記資料回應題：金磚國家20周年（試題庫材料）",
+         url:"https://csd.lingkee.com/"}
+       ]},
+      {head:"主題三 互聯相依的當代世界", note:"全球化、資訊素養、可持續發展、公共衞生",
+       cards:[
+        {title:"經濟全球化影響論壇", meta:["一至兩節課","持份者論壇","卓越教學獎附件"],
+         steps:["沿用持份者論壇結構：跨國企業、本地勞工、消費者、政府、發展中國家工人各一組。",
+                "用資料研習庫準備論點，腦圖匯報，論壇後完成記錄表；教師收結到互相依存同國際組織合作。"],
+         map:"主題三・課題1 經濟全球化（學習重點1–3）",
+         source:"行政長官卓越教學獎：經濟全球化的影響論壇工作紙及教案（金芷靈老師）",
+         url:"https://www.ate.gov.hk/tc/professional-exchange/learning-teaching-resources/107.html"},
+        {title:"資訊核查挑戰：停一停、查一查", meta:["20 分鐘","即場核查・小組競賽"],
+         steps:["派一則熱傳訊息或「精準詐騙」個案俾每組，限時查出處、查日期、查有冇其他媒體報道。",
+                "每組俾結論：可信／存疑／假消息，並講核查步驟；最後全班訂立轉發前守則。"],
+         map:"主題三・課題2 科技發展與資訊素養（學習重點6）・國安領域：網絡安全（9）、數據安全（20）",
+         source:"「資訊守護先鋒」行動：不讚好、不轉發誓詞",
+         url:"https://monthlyapi.hkej.com/monthly/article/id/4585937/香港報業評議會與義務工作發展局合辦 「資訊守護先鋒」行動"},
+        {title:"淨零校園設計評賞＋認領減碳崗位", meta:["一節課＋一星期實踐","設計評賞・行動學習"],
+         steps:["睇「淨零校園」比賽得獎設計，按淨零發電、節能綠色建築、綠色運輸、減廢四大策略分類評賞。",
+                "每組認領課室一個減廢／節能崗位，一星期後匯報成效同困難，討論持份者各自嘅責任。"],
+         map:"主題三・課題3 可持續發展（學習重點7–9）・國安領域：生態安全（11）",
+         source:"聯合國教科文組織香港協會：「淨零校園」設計比賽",
+         url:"https://unescohk.org/web/2026/12/08/ecf-connect-net-zero-school-with-innovation-awards-ceremony/"}
+       ]},
+      {head:"教學法工具箱", note:"翻轉教室、微翻轉桌遊，同台灣翻轉教育資源庫",
+       cards:[
+        {title:"微翻轉桌遊：課前段玩，後半段傾", meta:["半節課","遊戲式學習","卓越教學獎實踐"],
+         steps:["課堂前段安排迷你教育遊戲，後半段教師同學生討論、俾回饋，唔好玩完就算。",
+                "進階版：俾學生用所學知識自製桌上遊戲做課業，發揮創意之餘要準確運用概念。"],
+         map:"適用各主題複習課・特別啱基本法、國安 20 領域等記憶型內容",
+         source:"行政長官卓越教學獎：小遊戲 大學問（李浩然老師）",
+         url:"https://www.ate.gov.hk/tc/professional-exchange/learning-teaching-resources/36.html"},
+        {title:"翻轉教室：課前小測搵難點，課堂協同共學", meta:["課前 15 分鐘＋課堂","翻轉教室","卓越教學獎實踐"],
+         steps:["課前睇 1–2 段影片，完成 5–15 題小測（選擇、簡答、是非、配對），掌握基礎概念。",
+                "課堂先跟進答錯率最高嘅題目，釐清共通錯誤；再用 5–10 分鐘「協同共學」處理較高層次試題，答案寫小黑板掛出嚟分享。"],
+         map:"適用各主題新課・騰出課堂時間做討論同協作",
+         source:"行政長官卓越教學獎：翻轉教室 自主學習（崔志強、孫燕老師）",
+         url:"https://www.ate.gov.hk/tc/professional-exchange/learning-teaching-resources/38.html"},
+        {title:"翻轉教育國中資源庫：借形式，唔好照搬內容", meta:["備課參考","台灣教師資源"],
+         steps:["呢個係台灣翻轉教育嘅國中教師資源列表，活動形式（探究任務、遊戲化、差異化教學）可以借嚟改。",
+                "用之前對返香港公民科三個主題嘅學習重點，例子同價值取向換返本地材料，唔好直接照搬課程內容。"],
+         map:"備課靈感來源・對應學習重點後再用",
+         source:"翻轉教育：國中教師資源列表（第2頁）",
+         url:"https://flipedu.parenting.com.tw/teacher_resource_list/tag/%E5%9C%8B%E4%B8%AD?page=2"}
+       ]}
+    ]
+  },
+  {
     key:"inspire", label:"今日靈感", subtitle:"討論議題與活動點子", accent:"#c07a12",
     items:[
       {source:"課堂討論", date:"「一國兩制」下的香港",
@@ -502,6 +631,13 @@ SECTIONS.forEach(function(s){
   if (s.domains && !s.items){
     s.items = [];
     s.domains.forEach(function(d){ d.items.forEach(function(it){ if (s.items.indexOf(it)<0) s.items.push(it); }); });
+  }
+  if (s.activities && !s.items){
+    s.items = [];
+    s.activities.forEach(function(g){ g.cards.forEach(function(c){
+      s.items.push({source:c.source, date:c.meta.join("・"), title:c.title,
+        snippet:c.steps.join(" ")+"（"+c.map+"）", url:c.url});
+    }); });
   }
 });
 
@@ -613,6 +749,21 @@ function render(){
           return '<section class="value-tile"><h4 class="serif" style="color:'+s.accent+'">'+esc(g.value)+'</h4>'
             + '<p class="idea"><b style="color:'+s.accent+'">靈感　</b>'+esc(g.idea)+'</p>' + rel + '</section>';
         }).join("") + '</div>';
+  } else if (s.activities){
+    html += '<p class="act-intro">參考教育局國安教案、行政長官卓越教學獎個人・社會及人文教育分享，同翻轉教育國中資源庫，'
+      + '改編成公民科用得嘅活動；每張卡寫明時間、步驟同對應學習重點，撳來源開原文。</p>'
+      + s.activities.map(function(g){
+          return '<div class="domain-group-head"><h3 class="serif" style="color:'+s.accent+'">'+esc(g.head)+'</h3>'
+            + '<span>'+esc(g.note)+'</span></div>'
+            + '<div class="act-grid">' + g.cards.map(function(c){
+                return '<section class="act"><h4 class="serif">'+esc(c.title)+'</h4>'
+                  + '<p class="meta">' + c.meta.map(function(m){ return '<span>'+esc(m)+'</span>'; }).join("") + '</p>'
+                  + '<ol>' + c.steps.map(function(st){ return '<li>'+esc(st)+'</li>'; }).join("") + '</ol>'
+                  + '<p class="map">'+esc(c.map)+'</p>'
+                  + '<p class="src-link"><a style="color:'+s.accent+'" href="'+esc(c.url)+'" target="_blank" rel="noreferrer">'+esc(c.source)+' ↗</a></p>'
+                  + '</section>';
+              }).join("") + '</div>';
+        }).join("");
   } else if (s.publishers){
     html += '<div class="pub-list">' + s.publishers.map(function(pub){
       function list(rows){
