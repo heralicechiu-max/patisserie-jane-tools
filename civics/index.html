@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>公民科資訊輪播</title>
+<style>
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --text:#17233b; --dim:#5b6b82; --border:#dde4ee;
+  --navy:#10243e; --gold:#c9a227; --radius:14px;
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#0d1420; --surface:#16202f; --text:#e8eef7; --dim:#9fb0c6; --border:#27364c; }
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{
+  font-family:"PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+  background:var(--bg); color:var(--text);
+  display:flex; flex-direction:column; height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button,input{font:inherit}
+button{min-height:2.25rem;cursor:pointer}
+.serif{font-family:"Songti TC","PMingLiU","Noto Serif TC",serif}
+header{background:var(--navy);color:#fff;padding:14px 20px 12px}
+.head-row{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;max-width:1100px;margin:0 auto}
+.head-row h1{margin:0;font-size:clamp(18px,3vw,26px);letter-spacing:.04em}
+.head-sub{margin:3px 0 0;font-size:12.5px;color:rgba(255,255,255,.72)}
+.clock{font-size:clamp(28px,5vw,48px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
+.progress{max-width:1100px;margin:12px auto 0;height:3px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
+.progress>div{height:100%;background:var(--gold);width:0%}
+nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 4px;max-width:1140px;margin:0 auto;width:100%;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--dim);
+  border-radius:999px;padding:7px 16px;font-size:14px;font-weight:500}
+.tab[aria-pressed="true"]{color:#fff;border-color:transparent}
+.tab.topic-btn{color:#c2185b;border-color:rgba(194,24,91,.45)}
+.topic-panel{max-width:1100px;margin:8px auto 0;width:calc(100% - 40px);
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
+.topic-panel p{margin:0;font-size:14px;color:var(--dim);line-height:1.6}
+.topic-form{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.topic-form input{flex:1 1 220px;min-width:0;border:1px solid var(--border);border-radius:10px;
+  background:var(--bg);color:var(--text);padding:9px 12px;font-size:16px;min-height:2.5rem}
+.btn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:10px;padding:8px 16px;font-weight:500}
+.btn.primary{background:#c2185b;border-color:#c2185b;color:#fff}
+.btn:disabled{opacity:.4;cursor:default}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-top:12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;border:1px solid var(--border);background:var(--bg);color:var(--text);
+  border-radius:999px;padding:6px 14px;font-size:14px}
+.notice{max-width:1100px;margin:8px auto 0;width:calc(100% - 40px);font-size:14px;color:var(--dim)}
+main{flex:1;min-height:0;overflow-y:auto;padding:10px 20px 20px}
+article{max-width:1100px;margin:0 auto;animation:slidein .45s ease}
+@keyframes slidein{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion: reduce){article{animation:none}}
+.sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;margin-top:8px}
+.sec-head h2{margin:0;font-size:clamp(30px,5.5vw,52px);font-weight:900}
+.sec-head p{margin:0;color:var(--dim);font-size:15px}
+.rule{height:4px;width:96px;border-radius:2px;margin-top:12px}
+a.card{display:block;text-decoration:none;color:inherit;background:var(--surface);
+  border:1px solid var(--border);border-radius:var(--radius);padding:20px 22px}
+a.card:hover{border-color:var(--dim)}
+.card .src{margin:0;font-size:12.5px;font-weight:600;letter-spacing:.05em}
+.card h3{margin:8px 0 0;line-height:1.35}
+.card p.snip{margin:10px 0 0;color:var(--dim);line-height:1.65}
+.lead{margin-top:22px}
+.lead h3{font-size:clamp(22px,3.6vw,36px)}
+.lead p.snip{font-size:16.5px}
+.grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:12px}
+@media (min-width:720px){.grid{grid-template-columns:1fr 1fr}}
+.grid h3{font-size:19px}
+.grid p.snip{font-size:14.5px}
+.prompt-list{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
+@media (min-width:720px){.prompt-list{grid-template-columns:1fr 1fr}}
+.prompt-list li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.prompt-list .k{font-size:12.5px;font-weight:700;letter-spacing:.06em;color:#c2185b}
+.prompt-list p{margin:8px 0 0;line-height:1.7;font-size:16px}
+footer{border-top:1px solid var(--border);background:var(--surface);padding:0 20px}
+.foot-row{display:flex;align-items:center;gap:8px;overflow-x:auto;padding:10px 0;max-width:1100px;margin:0 auto;scrollbar-width:none}
+.foot-row::-webkit-scrollbar{display:none}
+.foot-row .btn{flex:0 0 auto;border-radius:999px;padding:7px 16px;font-size:14px}
+.foot-row .btn.dark{background:var(--navy);color:#fff;border-color:var(--navy)}
+.foot-row .btn[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#10243e;font-weight:700}
+.foot-meta{flex:0 0 auto;font-size:13.5px;color:var(--dim)}
+.snap-note{max-width:1100px;margin:0 auto;padding:0 0 10px;font-size:12.5px;color:var(--dim)}
+.snap-note a{color:inherit}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="head-row">
+    <div>
+      <h1 class="serif">公民與社會發展科</h1>
+      <p class="head-sub"><span id="hkDate"></span>・資料快照：2026年12月24日</p>
+    </div>
+    <div class="clock serif" id="hkClock" aria-label="香港時間">--:--:--</div>
+  </div>
+  <div class="progress"><div id="progressBar"></div></div>
+</header>
+
+<nav class="tabs" id="tabs" aria-label="資訊版面"></nav>
+
+<section class="topic-panel" id="topicPanel" hidden aria-label="設定我的主題">
+  <p>輸入你嗰排做緊嘅主題，輪播會加一版專播嗰個主題：相關材料、討論角度同活動靈感，睇下有冇嘢 inspire 到你。</p>
+  <form class="topic-form" id="topicForm">
+    <input id="topicInput" type="text" placeholder="例如：十五五規劃教學簡報" aria-label="我嗰排做緊的主題" maxlength="40">
+    <button class="btn primary" type="submit" id="topicSubmit" disabled>加入輪播</button>
+    <button class="btn" type="button" id="topicClear" hidden>清除主題</button>
+  </form>
+  <div class="chips" id="topicChips"></div>
+</section>
+
+<p class="notice" id="notice" role="status" hidden></p>
+
+<main id="main"></main>
+
+<footer>
+  <div class="foot-row">
+    <button class="btn" id="prevBtn" type="button">← 上一版</button>
+    <button class="btn dark" id="pauseBtn" type="button" aria-pressed="false">⏸ 暫停</button>
+    <button class="btn" id="nextBtn" type="button">下一版 →</button>
+    <span class="foot-meta" id="footMeta"></span>
+    <span class="foot-meta">每版</span>
+    <span id="intervalBtns" style="display:contents"></span>
+    <button class="btn" id="fsBtn" type="button">全屏</button>
+  </div>
+  <p class="snap-note">公開版唔使登入；內容係 2026年12月24日嘅資料快照，唔會自動更新。撳標題開原文，或者去
+    <a href="https://cs.edb.edcity.hk/tc/index_cs.php" target="_blank" rel="noreferrer">公民科網上資源平台</a>
+    睇最新材料。想更新快照，話俾海獺王知就得。</p>
+</footer>
+
+<script>
+var SECTIONS = [
+  {
+    key:"edb", label:"EDB 公民科", subtitle:"教育局消息與學與教資源", accent:"#1d4e89",
+    items:[
+      {source:"政府新聞處", date:"2026年12月18日",
+       title:"公民科內地考察專題研習報告獎勵計劃頒獎禮暨學習成果分享會舉行",
+       snippet:"首屆獎勵計劃表揚表現優異的學生和指導教師；新一屆同時啟動，邀請學校推薦 2026/27 學年的學生專題研習報告，部分得獎作品已上載公民科網上資源平台。",
+       url:"https://www.info.gov.hk/gia/general/202612/18/P2026121800327.htm"},
+      {source:"教育局", date:"學與教資源",
+       title:"公民、經濟與社會（中一至中三）學與教資源：新增「十五五」規劃等材料",
+       snippet:"教育局編製資源新增「十五五」規劃學與教資源、《「一國兩制」下香港維護國家安全的實踐》白皮書學與教例子及《明法・守法》活動參考套件。",
+       url:"https://www.edb.gov.hk/tc/curriculum-development/kla/pshe/references-and-resources/ces/index.html"},
+      {source:"香港01", date:"2026年12月18日",
+       title:"教育局公民科內地考察破 20 萬人次　首屆研習頒獎禮互動遊戲成焦點",
+       snippet:"本學年全部 28 個考察行程全面融入建國歷史體驗、紅色資源及愛國主義教育內容，包括中國人民抗日戰爭紀念館及延安革命紀念館。",
+       url:"https://www.hk01.com/%E4%B8%AD%E5%B0%8F%E5%AD%B8%E6%A0%A1%E5%9C%92/60423561/%E6%95%99%E8%82%B2%E5%B1%80%E5%85%AC%E6%B0%91%E7%A7%91%E5%85%A7%E5%9C%B0%E8%80%83%E5%AF%9F%E7%A0%B420%E8%90%AC%E4%BA%BA%E6%AC%A1-%E9%A6%96%E5%B1%86%E7%A0%94%E7%BF%92%E9%A0%92%E7%8D%8E%E7%A6%AE%E4%BA%92%E5%8B%95%E9%81%8A%E6%88%B2%E6%88%90%E7%84%A6%E9%BB%9E"},
+      {source:"教育局", date:"課程文件",
+       title:"香港國家安全教育課程框架（2025）",
+       snippet:"教育局以持續更新課程指引、教師培訓、學與教資源及全方位學習活動，支援學校循序漸進推行國家安全教育。",
+       url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/nse/nse2025_framework.pdf"}
+    ]
+  },
+  {
+    key:"news", label:"新聞頭條", subtitle:"今日香港與國家發展", accent:"#b54434",
+    items:[
+      {source:"香港電台（經新浪香港轉載）", date:"2026年12月24日",
+       title:"終院就 47 人案 4 項法律議題批出上訴許可申請　明年 4 月聆訊",
+       snippet:"47 人顛覆國家政權案中的 11 名被告申請終極上訴許可，終審法院在 5 個法律議題中批出其中 4 項。",
+       url:"https://portal.sina.com.hk/news-hongkong/news-realtime/rthk/2026/12/23/2023658/%E5%B0%87%E8%BB%8D%E6%BE%B3%E7%99%BE%E5%8B%9D%E8%A7%92%E8%B7%AF%E5%9C%B0%E7%9B%A4%E7%94%B7%E5%B7%A5%E8%A2%AB%E5%9B%B0%E9%87%8D%E5%9E%8B%E6%A9%9F%E5%99%A8%E7%95%B6%E5%A0%B4%E6%AD%BB%E4%BA%A1/"},
+      {source:"國務院港澳事務辦公室", date:"2026年12月23日",
+       title:"各政策局將繼續緊密對接「十五五」　推動香港更好融入和服務國家發展大局",
+       snippet:"習近平主席 12 月 21 日會見述職的行政長官李家超；各政策局表示將全力推進香港第一個五年規劃，迎接 2027 年回歸祖國 30 周年。",
+       url:"https://www.hmo.gov.cn/2026/12/23/ARTIwne0q4d7wC1UZvZnb9BF261223.shtml"},
+      {source:"星島頭條", date:"2026年12月24日",
+       title:"政府擬修例規管夾公仔機等有獎遊戲　設 18 個月行政適應期",
+       snippet:"夾公仔機、彈珠機等涉及博彩元素的有獎遊戲將納入牌照規管，條例草案下月提交立法會；課堂可藉此討論規管與青少年成癮問題。",
+       url:"https://sales-preview.stheadline.com/society/3651415/規管夾公仔機鄧家彪政府主動出擊修補漏洞撥亂反正"},
+      {source:"香港電台（經新浪香港轉載）", date:"2026年12月24日",
+       title:"專家憂聖誕新年期間網購增加騙徒趁機行騙　籲市民勿誤信",
+       snippet:"私隱專員公署過去近兩個月接獲 173 宗「精準詐騙」投訴，涉及損失由約 2,000 元至超過 150 萬元——媒體素養與網絡安全的現成教材。",
+       url:"https://portal.sina.com.hk/news-hongkong/news-realtime/rthk/2026/12/24/2024309/%E3%80%90%E9%87%8D%E6%BA%AB%E3%80%912026%E5%B9%B412%E6%9C%8824%E6%97%A5%E3%80%8A%E7%A4%BE%E8%A9%95%E6%91%98%E8%A6%81%E3%80%8B/"}
+    ]
+  },
+  {
+    key:"nse", label:"國安・國民教育", subtitle:"國家安全與國民身份認同", accent:"#1f7a6d",
+    items:[
+      {source:"政府新聞處", date:"2026年12月4日",
+       title:"全港學界國家安全常識挑戰賽 2026/27 啓動禮舉行",
+       snippet:"律政司、保安局、教育局及善德基金會合辦，675 間中小學共 14.5 萬名學生參與；總決賽將於 2027 年 4 月 15 日全民國家安全教育日舉行。",
+       url:"https://www.info.gov.hk/gia/general/202612/04/P2026120300679.htm"},
+      {source:"香港文匯報", date:"2026年12月4日",
+       title:"本屆國安挑戰賽加入「十五五」規劃綱要與國安白皮書內容",
+       snippet:"教育局局長蔡若蓮表示，挑戰賽內容涵蓋法律、總體國家安全觀、神舟二十三號任務及紅軍長征勝利歷史回顧。",
+       url:"https://www.wenweipo.com/a/202612/04/AP6b128039e4b028ec0196c227.html"},
+      {source:"香港政府新聞網", date:"2026年12月4日",
+       title:"學界國安常識挑戰賽啟動禮舉行",
+       snippet:"啟動禮和比賽精華片段 12 月 6 日至明年 4 月中逢星期日晚上 10 時在 HOY 資訊台《家國天下》播出，設「國安小知識」環節。",
+       url:"http://www.news.gov.hk/chi/2026/12/20261204/20261204_143848_625.html"},
+      {source:"教育局", date:"課程文件",
+       title:"香港國家安全教育課程框架（2025）：由小培養國家觀念與國民身份認同",
+       snippet:"框架按學習階段循序漸進、螺旋向上，資源涵蓋憲法、基本法、國家象徵、中華文化、國家地理及抗日戰爭等主題。",
+       url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/nse/nse2025_framework.pdf"}
+    ]
+  },
+  {
+    key:"tour", label:"內地考察與課程", subtitle:"專題研習、考察行程與大灣區", accent:"#7a4a9e",
+    items:[
+      {source:"政府新聞處", date:"2026年12月18日",
+       title:"公民科內地考察參與師生累計突破 20 萬人次",
+       snippet:"自 2023 年推行至今參與師生突破 20 萬；所有修讀本地高中課程的學生均獲全額資助參與一次由教育局籌辦的公民科內地考察。",
+       url:"https://www.info.gov.hk/gia/general/202612/18/P2026121800327.htm"},
+      {source:"教育局", date:"2026年6月",
+       title:"內地考察的專題研習及學與教資源",
+       snippet:"專題研習不納入公開評核、不設統一格式與字數；教師可利用考察工作紙與視頻，引導學生把實地經驗整理成文字或非文字報告。",
+       url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/major-level-of-edu/life-wide-learning/teacher-professional-development/EI0020260134_Project_Learning_and_Resouces.pdf"},
+      {source:"am730", date:"2026年12月18日",
+       title:"專題報告形式多元：文字報告、影片、互動遊戲與模型",
+       snippet:"首屆獎勵計劃作品展現學生重視國家安全、欣賞中華文化、認同國民身分；2026/27 學年新一屆計劃已啟動。",
+       url:"https://www.am730.com.hk/article/1070039"},
+      {source:"中華時報（轉載政府新聞處）", date:"2026年12月3日",
+       title:"香港首個五年規劃：北部都會區、大灣區協同與創科三條主線",
+       snippet:"政務司司長陳國基闡釋空間、市場、動能三大主線，鼓勵青年把握北部都會區、大灣區協同及創科產業發展機遇。",
+       url:"https://www.cthks.com/20261203/160267"}
+    ]
+  },
+  {
+    key:"inspire", label:"今日靈感", subtitle:"討論議題與活動點子", accent:"#c07a12",
+    items:[
+      {source:"課堂討論", date:"「一國兩制」下的香港",
+       title:"香港第一個五年規劃，點樣同國家「十五五」規劃對接？",
+       snippet:"由北都大學城、國際金融中心到國安教育，各政策局如何把藍圖轉化為行動——適合做政策配對活動：學生把局方措施對應規劃目標。",
+       url:"https://www.hmo.gov.cn/2026/12/23/ARTIwne0q4d7wC1UZvZnb9BF261223.shtml"},
+      {source:"活動靈感", date:"專題研習",
+       title:"用互動遊戲做專題報告：得獎作品俾到咩啟示？",
+       snippet:"首屆獎勵計劃有學生以互動遊戲、影片、模型呈現考察成果。可讓學生先評賞得獎作品，再為自己嘅研習揀呈現形式並說明理由。",
+       url:"https://www.info.gov.hk/gia/general/202612/18/P2026121800327.htm"},
+      {source:"課堂討論", date:"互聯相依的當代世界",
+       title:"網購詐騙「精準化」：個人資料點樣變成騙徒武器？",
+       snippet:"近兩個月 173 宗「精準詐騙」投訴。討論：平台、政府、個人各自有咩責任？學生可設計一張防騙資訊圖。",
+       url:"https://portal.sina.com.hk/news-hongkong/news-realtime/rthk/2026/12/24/2024309/%E3%80%90%E9%87%8D%E6%BA%AB%E3%80%912026%E5%B9%B412%E6%9C%8824%E6%97%A5%E3%80%8A%E7%A4%BE%E8%A9%95%E6%91%98%E8%A6%81%E3%80%8B/"},
+      {source:"活動靈感", date:"國安教育",
+       title:"把國安挑戰賽題目變成課堂熱身：每週一題",
+       snippet:"挑戰賽涵蓋憲法、基本法、國安法、十五五規劃與白皮書。可參考《家國天下》「國安小知識」，每週抽一題做課前問答。",
+       url:"https://www.info.gov.hk/gia/general/202612/04/P2026120300679.htm"}
+    ]
+  }
+];
+
+var TOPIC_SUGGESTIONS = ["十五五規劃","內地考察專題研習","國安教育活動","文憑試公民科備試","愛國主義教育","大灣區發展","中華文化傳承"];
+var INTERVALS = [{secs:30,label:"30秒"},{secs:60,label:"1分鐘"},{secs:120,label:"2分鐘"},{secs:300,label:"5分鐘"}];
+
+var sections = SECTIONS.slice();
+var index = 0, paused = false, elapsed = 0, intervalSecs = 60, topic = "";
+
+var tabsEl = document.getElementById("tabs");
+var mainEl = document.getElementById("main");
+var noticeEl = document.getElementById("notice");
+var panelEl = document.getElementById("topicPanel");
+var inputEl = document.getElementById("topicInput");
+var submitEl = document.getElementById("topicSubmit");
+var clearEl = document.getElementById("topicClear");
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+
+function topicSection(t){
+  var keywords = t.split(/[\s、，,／/]+/).filter(Boolean);
+  var matched = [];
+  SECTIONS.forEach(function(s){
+    s.items.forEach(function(it){
+      var hay = it.title + it.snippet + s.label;
+      var hit = keywords.some(function(k){ return k.length>=2 && (hay.indexOf(k.slice(0,4))>=0 || hay.indexOf(k.slice(0,3))>=0); })
+             || hay.indexOf(t)>=0;
+      if (hit && matched.indexOf(it)<0) matched.push(it);
+    });
+  });
+  return {
+    key:"custom", label:"我的主題："+t, subtitle:"圍繞你嗰排做緊嘅嘢，睇下有冇靈感", accent:"#c2185b",
+    items: matched.slice(0,4),
+    prompts:[
+      {k:"討論角度 ・ 一國兩制下的香港", p:"「"+t+"」同香港嘅制度、法治或者民生有咩關係？邊啲持份者會受影響，佢哋嘅立場有咩唔同？"},
+      {k:"討論角度 ・ 改革開放以來的國家", p:"「"+t+"」反映國家邊方面嘅發展成就或者挑戰？同「十五五」規劃、香港五年規劃點樣扣連？"},
+      {k:"討論角度 ・ 互聯相依的當代世界", p:"放眼全球，「"+t+"」有冇其他國家／地區嘅經驗可以比較？香港可以借鑑定要避免啲咩？"},
+      {k:"活動靈感", p:"俾學生用一張資訊圖、一段短片或者一個互動小遊戲，喺三分鐘內講清「"+t+"」嘅來龍去脈同自己嘅立場——形式自由，內容要準確。"},
+      {k:"資料素養", p:"圍繞「"+t+"」搵兩篇立場唔同嘅報道，比較標題、用詞同引述嘅數據，練習分辨事實、意見同立場。"},
+      {k:"延伸探究", p:"如果要為「"+t+"」做專題研習，你會定咩探究問題？需要咩一手資料（訪問、考察、問卷）去回答？"}
+    ]
+  };
+}
+
+function renderTabs(){
+  var html = sections.map(function(s,i){
+    var style = i===index ? ' style="background:'+s.accent+'"' : "";
+    return '<button type="button" class="tab" data-i="'+i+'" aria-pressed="'+(i===index)+'"'+style+'>'+esc(s.label)+'</button>';
+  }).join("");
+  html += '<button type="button" class="tab topic-btn" id="topicToggle" aria-expanded="'+(!panelEl.hidden)+'">＋ 我嗰排做緊…</button>';
+  tabsEl.innerHTML = html;
+  tabsEl.querySelectorAll(".tab[data-i]").forEach(function(b){
+    b.addEventListener("click",function(){ goTo(Number(b.dataset.i)); });
+  });
+  document.getElementById("topicToggle").addEventListener("click",function(){
+    panelEl.hidden = !panelEl.hidden;
+    renderTabs();
+    if (!panelEl.hidden) inputEl.focus();
+  });
+}
+
+function cardHtml(it, accent, lead){
+  return '<a class="card'+(lead?" lead":"")+'" href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'
+    + '<p class="src" style="color:'+accent+'">'+esc(it.source)+(it.date?"・"+esc(it.date):"")+'</p>'
+    + '<h3 class="serif">'+esc(it.title)+'</h3>'
+    + (it.snip||it.snippet ? '<p class="snip">'+esc(it.snippet||it.snip)+'</p>' : "")
+    + '</a>';
+}
+
+function render(){
+  var s = sections[index];
+  var html = '<article><div class="sec-head"><h2 class="serif" style="color:'+s.accent+'">'+esc(s.label)+'</h2>'
+    + '<p>'+esc(s.subtitle)+'</p></div><div class="rule" style="background:'+s.accent+'"></div>';
+  if (s.items.length){
+    html += cardHtml(s.items[0], s.accent, true);
+    if (s.items.length>1){
+      html += '<div class="grid">' + s.items.slice(1).map(function(it){return cardHtml(it,s.accent,false);}).join("") + '</div>';
+    }
+  } else if (!s.prompts){
+    html += '<p style="color:var(--dim);padding:40px 0;text-align:center">呢版暫時未有資料。</p>';
+  }
+  if (s.prompts){
+    if (!s.items.length){
+      html += '<p style="color:var(--dim);margin-top:20px">快照入面未有直接相關嘅材料，以下角度同活動點子俾你參考；撳頁尾連結去公民科資源平台搵最新材料。</p>';
+    }
+    html += '<ul class="prompt-list">' + s.prompts.map(function(pr){
+      return '<li><span class="k">'+esc(pr.k)+'</span><p>'+esc(pr.p)+'</p></li>';
+    }).join("") + '</ul>';
+  }
+  html += '</article>';
+  mainEl.innerHTML = html;
+  mainEl.scrollTop = 0;
+  renderTabs();
+  renderMeta();
+}
+
+function renderMeta(){
+  var remain = Math.max(0, Math.ceil(intervalSecs - elapsed));
+  document.getElementById("footMeta").textContent =
+    (index+1)+" / "+sections.length + (paused ? "・已暫停" : "・"+remain+" 秒後轉版");
+  document.getElementById("progressBar").style.width = Math.min(100, elapsed/intervalSecs*100)+"%";
+  var pb = document.getElementById("pauseBtn");
+  pb.textContent = paused ? "▶ 繼續" : "⏸ 暫停";
+  pb.setAttribute("aria-pressed", String(paused));
+}
+
+function goTo(i){
+  index = ((i % sections.length) + sections.length) % sections.length;
+  elapsed = 0;
+  render();
+}
+
+function setNotice(msg){
+  noticeEl.textContent = msg;
+  noticeEl.hidden = !msg;
+}
+
+function setTopic(t){
+  topic = t;
+  sections = SECTIONS.slice();
+  if (t){
+    sections.push(topicSection(t));
+    index = sections.length-1;
+    setNotice("好，而家輪播會加一版「"+t+"」，專播相關材料同靈感角度。");
+  } else {
+    if (index >= sections.length) index = 0;
+    setNotice("已清除主題版。");
+  }
+  clearEl.hidden = !t;
+  elapsed = 0;
+  render();
+}
+
+document.getElementById("topicForm").addEventListener("submit",function(e){
+  e.preventDefault();
+  var t = inputEl.value.trim();
+  if (!t) return;
+  inputEl.value = "";
+  submitEl.disabled = true;
+  panelEl.hidden = true;
+  setTopic(t);
+});
+inputEl.addEventListener("input",function(){ submitEl.disabled = !inputEl.value.trim(); });
+clearEl.addEventListener("click",function(){ panelEl.hidden = true; setTopic(""); });
+
+var chipsEl = document.getElementById("topicChips");
+chipsEl.innerHTML = TOPIC_SUGGESTIONS.map(function(t){
+  return '<button type="button" class="chip" data-t="'+esc(t)+'">'+esc(t)+'</button>';
+}).join("");
+chipsEl.querySelectorAll(".chip").forEach(function(b){
+  b.addEventListener("click",function(){ panelEl.hidden = true; setTopic(b.dataset.t); });
+});
+
+document.getElementById("prevBtn").addEventListener("click",function(){ goTo(index-1); });
+document.getElementById("nextBtn").addEventListener("click",function(){ goTo(index+1); });
+document.getElementById("pauseBtn").addEventListener("click",function(){ paused = !paused; renderMeta(); });
+document.getElementById("fsBtn").addEventListener("click",function(){
+  if (document.fullscreenElement) document.exitFullscreen().catch(function(){});
+  else document.documentElement.requestFullscreen().catch(function(){});
+});
+
+var ibEl = document.getElementById("intervalBtns");
+function renderIntervals(){
+  ibEl.innerHTML = INTERVALS.map(function(iv){
+    return '<button type="button" class="btn" data-secs="'+iv.secs+'" aria-pressed="'+(intervalSecs===iv.secs)+'">'+iv.label+'</button>';
+  }).join("");
+  ibEl.querySelectorAll("button").forEach(function(b){
+    b.addEventListener("click",function(){
+      intervalSecs = Number(b.dataset.secs);
+      elapsed = 0;
+      renderIntervals(); renderMeta();
+    });
+  });
+}
+renderIntervals();
+
+document.addEventListener("keydown",function(e){
+  var tag = e.target && e.target.tagName;
+  if (tag==="INPUT" || tag==="TEXTAREA") return;
+  if (e.key==="ArrowRight") goTo(index+1);
+  else if (e.key==="ArrowLeft") goTo(index-1);
+  else if (e.key===" "){ e.preventDefault(); paused = !paused; renderMeta(); }
+});
+
+setInterval(function(){
+  if (paused || sections.length<2) return;
+  elapsed += 0.25;
+  if (elapsed >= intervalSecs){ goTo(index+1); return; }
+  renderMeta();
+},250);
+
+function tickClock(){
+  var now = new Date();
+  document.getElementById("hkClock").textContent = new Intl.DateTimeFormat("zh-HK",{
+    timeZone:"Asia/Hong_Kong",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false
+  }).format(now);
+  document.getElementById("hkDate").textContent = new Intl.DateTimeFormat("zh-HK",{
+    timeZone:"Asia/Hong_Kong",year:"numeric",month:"long",day:"numeric",weekday:"long"
+  }).format(now);
+}
+tickClock();
+setInterval(tickClock,1000);
+
+render();
+</script>
+</body>
+</html>
