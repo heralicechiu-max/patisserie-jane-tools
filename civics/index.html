@@ -86,6 +86,9 @@ a.card:hover{border-color:var(--dim)}
 .pub li:first-child{border-top:none}
 .pub time{flex:0 0 auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;padding-top:2px}
 .pub .none{color:var(--dim)}
+.ve-head{margin:26px 0 0;font-size:21px;font-weight:900}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.tag{font-size:12.5px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--dim);line-height:1.5}
 .prompt-list{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
 @media (min-width:720px){.prompt-list{grid-template-columns:1fr 1fr}}
 .prompt-list li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
@@ -296,6 +299,61 @@ var SECTIONS = [
     ]
   },
   {
+    key:"values", label:"價值觀教育", subtitle:"官方消息＋啱用新聞・新聞對照公民科主題、課題與學習重點・2026年12月24日查閱", accent:"#558b2f",
+    values:{
+      official:[
+        {source:"教育局・課程架構全文（PDF）", date:"2026年4月16日公布",
+         title:"《價值觀教育課程架構》（2026）：2026/27 學年起全港中小學採用",
+         snippet:"總體方向「立根中華、聯通世界、擁抱未來」，以中華文化為主軸；持續加強中華文化學習、國民教育、生命教育、性教育、健康生活及可持續發展教育，並培養媒體和資訊素養（涵蓋 AI 素養）、國際視野與「構建人類命運共同體」意識。",
+         url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/VE_CF_2026_.pdf"},
+        {source:"教育局・校本管理學習頻道", date:"價值觀教育專頁",
+         title:"重要理念、認知—情意—實踐、十二種首要價值觀",
+         snippet:"首要培育的價值觀和態度：堅毅、尊重他人、責任感、國民身份認同、承擔精神、誠信、仁愛、守法、同理心、勤勞、孝親、團結。專頁附六段影片：架構簡介、整體規劃、課堂教學策略、家長的角色及《同心築夢》音樂錄像。",
+         url:"https://sbm.edb.gov.hk/tc/sbm-learning-channel/learning-journey-smc-members/values-education.html"},
+        {source:"教育局通告第 3/2026 號", date:"2026年4月16日",
+         title:"學校採用安排：「同心築夢」推廣運動、我的行動承諾 2026/27",
+         snippet:"通告公布課程架構供學校採用，並預告「我的行動承諾 2026/27」活動系列、可持續發展教育活動系列、「價值觀教育傑出教學獎」，鼓勵學校響應以「同心築夢」為主題的價值觀教育推廣運動。",
+         url:"https://applications.edb.gov.hk/circular/upload/EDBC/EDBC26003C.pdf"},
+        {source:"教育局・「心繫家國」冠名活動", date:"2026/27 學年",
+         title:"回歸 30 周年活動一覽：中華文化日、姊妹學校交流、航天夢",
+         snippet:"教育局列出各校「心繫家國」冠名活動，12 月有寶覺中學中華文化日、觀塘官立中學「粵港同源・嶺南尋根」姊妹學校交流、廠商會「我的航天夢」海南探索之旅等，可作校本活動參考。",
+         url:"https://www.edb.gov.hk/tc/sch-admin/admin/about-sch/lohtoc/titled_activities.html"}
+      ],
+      news:[
+        {source:"信報財經月刊", date:"2026年12月5日",
+         title:"「資訊守護先鋒」誓師：逾 40 間學校學生承諾「不讚好、不轉發」",
+         snippet:"報業評議會與義務工作發展局合辦座談會，逾 400 名師生宣誓做負責任的資訊傳播者，推廣「停一停、查一查、守自律、明慎言、做榜樣」。啱用嚟講假資訊、AI 詐騙同言論自由與責任。",
+         url:"https://monthlyapi.hkej.com/monthly/article/id/4585937/香港報業評議會與義務工作發展局合辦 「資訊守護先鋒」行動",
+         tags:["價值觀：誠信・責任感・守法","主題三・課題2 科技發展與資訊素養","學習重點6 建立良好的資訊素養"]},
+        {source:"香港01", date:"2026年12月9日",
+         title:"學童快樂及生命價值指數創近年新高，惟校園欺凌加劇、學業壓力上升",
+         snippet:"嶺大、中大、港大調查：快樂指數 6.98、生命價值指數 7.14 齊創新高，但「校園無欺凌指數」跌 1.34%。啱用嚟做生命教育、精神健康同意見表達活動，討論尊重與同理心。",
+         url:"https://www.hk01.com/%E7%A4%BE%E6%9C%83%E6%96%B0%E8%81%9E/60420011/%E6%9C%AC%E6%B8%AF%E5%AD%B8%E7%AB%A5%E5%BF%AB%E6%A8%82%E6%8C%87%E6%95%B8%E5%89%B5%E8%BF%91%E5%B9%B4%E6%96%B0%E9%AB%98-%E6%83%9F%E5%AD%B8%E6%A5%AD%E5%A3%93%E5%8A%9B-%E6%B4%BB%E5%8B%95%E5%A3%93%E5%8A%9B%E5%9D%87%E4%B8%8A%E5%8D%87",
+         tags:["價值觀：仁愛・同理心・尊重他人","主題三・課題4 公共衞生與人類健康","學習重點13 個人在維持公共衞生方面的責任"]},
+        {source:"聯合國教科文組織香港協會", date:"2026年12月5–6日",
+         title:"「淨零校園」設計比賽：36 間中小學把減碳策略變成校園方案",
+         snippet:"比賽以淨零發電、節能及綠色建築、綠色運輸、減廢四大減碳策略為題，學生作品喺中環街市展出。啱用嚟講可持續發展同持份者責任，仲可以俾學生評賞得獎設計。",
+         url:"https://unescohk.org/web/2026/12/08/ecf-connect-net-zero-school-with-innovation-awards-ceremony/",
+         tags:["價值觀：責任感・承擔精神","主題三・課題3 可持續發展","學習重點8 環境保育實踐・學習重點9 持份者角色"]},
+        {source:"香港01", date:"2026年12月13日",
+         title:"STEM 與中華文化陀螺總決賽：240 隊跨年齡、跨族裔同場競技",
+         snippet:"樂善堂「樂善同行・轉動未來」計劃喺啟德舉行總決賽，超過 600 人參與，包括少數族裔參加者，同場有 AI 龍舟、VR 漢服等中華文化攤位。啱用嚟講多元文化共融同中華文化承傳。",
+         url:"https://www.hk01.com/社區專題/60423161/樂善同行-轉動未來-stem與中華文化社區體驗計劃陀螺總決賽",
+         tags:["價值觀：尊重他人・團結・仁愛","主題一・課題3 香港社會的多元文化特徵","學習重點11 文化特徵・學習重點12 多元文化積極意義"]},
+        {source:"政府新聞處", date:"2026年12月18日",
+         title:"公民科內地考察專題研習頒獎：參與師生突破 20 萬人次",
+         snippet:"首屆獎勵計劃喺愛國教育支援中心頒獎，28 個考察行程全面融入建國歷史、紅色資源及愛國主義教育；學生作品展現重視國家安全、欣賞中華文化、認同國民身分。",
+         url:"https://www.info.gov.hk/gia/general/202612/18/P2026121800327.htm",
+         tags:["價值觀：國民身份認同・承擔精神","主題一・課題2 國家情況與國民身份認同","學習重點9 國家成就・學習重點10 香港參與國家事務"]},
+        {source:"大公文匯網", date:"2026年12月12日",
+         title:"科普講堂談智慧城市與能源科技：逾 250 師生探索綠色未來",
+         snippet:"創新科技科普講堂第三場喺聖方濟各大學舉行，環保署分享配合「十五五」規劃以 AI 提升污染防治，學生即場搭建太陽能小車。啱用嚟扣連國家科技成就同香港融入發展大局。",
+         url:"https://www.tkww.hk/a/202612/12/AP6b1d3a38e4b037d4c053a338.html",
+         tags:["價值觀：勤勞・承擔精神","主題二・課題1 人民生活的轉變與綜合國力","學習重點3 綜合國力的提升"]}
+      ]
+    }
+  },
+  {
     key:"inspire", label:"今日靈感", subtitle:"討論議題與活動點子", accent:"#c07a12",
     items:[
       {source:"課堂討論", date:"「一國兩制」下的香港",
@@ -318,7 +376,11 @@ var SECTIONS = [
   }
 ];
 
-var TOPIC_SUGGESTIONS = ["十五五規劃","內地考察專題研習","國安教育活動","出版社更新","文憑試公民科備試","愛國主義教育","大灣區發展","中華文化傳承"];
+SECTIONS.forEach(function(s){
+  if (s.values && !s.items) s.items = s.values.official.concat(s.values.news);
+});
+
+var TOPIC_SUGGESTIONS = ["價值觀教育","十五五規劃","內地考察專題研習","國安教育活動","出版社更新","文憑試公民科備試","愛國主義教育","大灣區發展","中華文化傳承"];
 var INTERVALS = [{secs:30,label:"30秒"},{secs:60,label:"1分鐘"},{secs:120,label:"2分鐘"},{secs:300,label:"5分鐘"}];
 
 var sections = SECTIONS.slice();
@@ -388,7 +450,20 @@ function render(){
   var s = sections[index];
   var html = '<article><div class="sec-head"><h2 class="serif" style="color:'+s.accent+'">'+esc(s.label)+'</h2>'
     + '<p>'+esc(s.subtitle)+'</p></div><div class="rule" style="background:'+s.accent+'"></div>';
-  if (s.publishers){
+  if (s.values){
+    function veCard(it){
+      return '<a class="card" href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'
+        + '<p class="src" style="color:'+s.accent+'">'+esc(it.source)+(it.date?"・"+esc(it.date):"")+'</p>'
+        + '<h3 class="serif">'+esc(it.title)+'</h3>'
+        + '<p class="snip">'+esc(it.snippet)+'</p>'
+        + (it.tags ? '<p class="tags">'+it.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</p>' : "")
+        + '</a>';
+    }
+    html += '<h3 class="ve-head serif" style="color:'+s.accent+'">官方消息</h3>'
+      + '<div class="grid">' + s.values.official.map(veCard).join("") + '</div>'
+      + '<h3 class="ve-head serif" style="color:'+s.accent+'">啱用新聞・對照公民科課題</h3>'
+      + '<div class="grid">' + s.values.news.map(veCard).join("") + '</div>';
+  } else if (s.publishers){
     html += '<div class="pub-grid">' + s.publishers.map(function(pub){
       function list(rows){
         return '<ul>' + rows.map(function(r){
