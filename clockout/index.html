@@ -86,16 +86,27 @@
   .btn-primary{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
   .btn-amber{background:#e8930c;border-color:#e8930c;color:#2a1a00}
   .btn-small{min-height:38px;padding:6px 12px;font-size:.85rem}
-  /* 預計幾點走：一行排曬，標籤唔直排 */
-  .planned-row{display:flex;align-items:center;gap:6px;flex-wrap:nowrap;max-width:100%}
-  .planned-row label.field{flex:0 0 auto;white-space:nowrap;margin:0;font-size:.9rem}
-  .planned-row input[type="time"]{flex:0 1 104px;width:104px;min-width:84px;padding:7px 6px;font-size:.92rem}
-  .planned-row .btn{flex:0 0 auto;white-space:nowrap;min-height:42px;padding:6px 9px;font-size:.84rem}
-  @media (max-width:400px){
-    .planned-row{gap:5px}
+  /* 預計幾點走：一行排曬，標籤唔直排。用 grid 固定欄位，
+     iOS 原生 time input 內在闊度唔會再推冧／疊住隔籬個掣 */
+  .planned-row{display:grid;grid-template-columns:auto minmax(0,104px) auto auto;align-items:center;gap:6px;max-width:100%}
+  .planned-row label.field{white-space:nowrap;margin:0;font-size:.9rem}
+  .planned-row input[type="time"]{
+    width:100%;min-width:0;max-width:104px;box-sizing:border-box;
+    -webkit-appearance:none;appearance:none;
+    padding:7px 4px;font-size:.92rem;text-align:center;overflow:hidden;
+  }
+  .planned-row .btn{white-space:nowrap;min-width:0;min-height:42px;padding:6px 9px;font-size:.84rem}
+  @media (max-width:430px){
+    .planned-row{grid-template-columns:auto minmax(0,92px) auto auto;gap:5px}
     .planned-row label.field{font-size:.84rem}
-    .planned-row input[type="time"]{flex-basis:92px;width:92px;min-width:80px;padding:7px 4px;font-size:.88rem}
+    .planned-row input[type="time"]{max-width:92px;padding:7px 2px;font-size:.88rem}
     .planned-row .btn{padding:6px 7px;font-size:.8rem}
+  }
+  @media (max-width:370px){
+    .planned-row{grid-template-columns:auto minmax(0,84px) auto auto;gap:4px}
+    .planned-row label.field{font-size:.8rem}
+    .planned-row input[type="time"]{max-width:84px;font-size:.85rem}
+    .planned-row .btn{padding:6px 5px;font-size:.76rem}
   }
   .btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
   .chip-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:8px}
@@ -331,7 +342,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v5.1 分頁版</span></h1>
+    <h1>收工助手 <span class="version">v5.2 分頁版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
