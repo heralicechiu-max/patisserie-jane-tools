@@ -325,6 +325,22 @@ line-height:1.45;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2
 .sl-next-btn.idle{background:var(--surface2);color:var(--brand);
 border:2px dashed var(--brand)}
 
+/* 訂單核對（糖皮牌／指定時間） */
+textarea.chk-input{width:100%;min-height:130px;border:1px solid var(--line);border-radius:14px;
+background:var(--bg);padding:14px;font-size:15px;line-height:1.7;resize:vertical}
+.chk-pair{border:1px solid var(--line);border-radius:14px;background:var(--bg);
+padding:13px 14px;margin-bottom:12px}
+.chk-pair-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin-bottom:4px}
+.chk-pair-head h3{font-size:16px}
+.chk-status{margin-left:auto}
+.chk-pair .chips{margin:8px 0 4px}
+.chk-pair .field{margin-top:10px}
+.chk-ok{background:var(--good-bg);border:2px solid var(--good);border-radius:14px;
+padding:13px 15px;margin-bottom:12px;font-size:15px;line-height:1.65}
+.chk-ok strong{color:var(--good)}
+textarea.chk-reply{width:100%;min-height:190px;border:1px solid var(--line);border-radius:14px;
+background:var(--bg);padding:14px;font-size:14.5px;line-height:1.75;resize:vertical}
+
 /* 分屏窄版面（約三分一至一半闊）緊湊模式 */
 @media(max-width:760px){
 .wrap{padding:8px 8px 22px}
@@ -538,7 +554,7 @@ footer a{color:var(--brand)}
 
 <!-- ============ SHOPLINE 拆欄 ============ -->
 <section class="section" id="sec-shopline">
-<p class="intro">分屏用：<strong>左邊呢度拆欄，右邊 Chrome 開 SHOPLINE</strong>。貼入客人表格後，撳底部「複製下一欄」逐欄複製，再去右邊逐欄貼上。客人資料只喺呢部機處理，唔儲存、唔傳送；做完清除全部。</p>
+<p class="intro">分屏用：<strong>左邊呢度拆欄，右邊 Chrome 開 SHOPLINE</strong>。貼入客人表格後，撳底部「複製下一欄」逐欄複製，再去右邊逐欄貼上。客人已喺網站落單嘅，就用下面「<strong>訂單核對</strong>」貼訂單商品同備註，自動對手寫糖皮牌同指定時間有冇漏加購／漏寫，唔齊即出回覆俾你複製叫客人補付／補資料。客人資料只喺呢部機處理，唔儲存、唔傳送；做完清除全部。</p>
 <details class="split-help">
 <summary>iPad 分屏點開？左邊拆欄、右邊 SHOPLINE</summary>
 <ol>
@@ -561,6 +577,52 @@ footer a{color:var(--brand)}
 <button class="btn primary" id="slParseBtn" type="button">拆欄</button>
 <button class="btn" id="slExampleBtn" type="button">載入假資料範例試吓</button>
 <button class="btn danger" id="slClearBtn" type="button">清除全部</button>
+</div>
+</div>
+<div class="card" id="chkCard">
+<h2>訂單核對：糖皮牌／指定時間有冇漏</h2>
+<p class="sub">客人已喺網站落單／已付款後，將訂單嘅<strong>商品清單＋訂單備註＋送貨方式／時間</strong>成段貼入嚟，自動對照：有牌面訊息但冇加購手寫糖皮牌（HK$20）、加購咗牌但冇寫訊息、有指定時間但冇加購指定時間費（HK$50）、加購咗指定時間費但冇寫明時間——邊樣唔齊即刻提醒，仲寫好回覆俾你複製叫客人補付／補資料。自動判斷唔啱可以撳下面掣手動改。</p>
+<label for="chkInput" style="font-weight:700;font-size:14px;display:block;margin-bottom:8px">客人訂單內容（商品＋備註＋送貨方式／時間）</label>
+<textarea class="chk-input" id="chkInput" placeholder="例如：&#10;伯爵茶柚子蛋糕 6吋 x 1&#10;手寫糖皮訊息名牌 x 1 HK$20&#10;訂單備註：生日牌寫 Happy Birthday Mum&#10;送貨方式：送貨上門&#10;送貨時間：指定時間 15:30"></textarea>
+<div class="sl-actions">
+<button class="btn primary" id="chkParseBtn" type="button">核對訂單</button>
+<button class="btn" id="chkExampleBtn" type="button">載入假資料範例試吓</button>
+<button class="btn danger" id="chkClearBtn" type="button">清除核對</button>
+</div>
+<div id="chkResults" hidden style="margin-top:16px">
+<div id="chkAlerts"></div>
+<div class="chk-pair">
+<div class="chk-pair-head"><h3>手寫糖皮牌 HK$20</h3><span class="badge chk-status" id="chkPlaqueStatus"></span></div>
+<div class="chips" role="group" aria-label="糖皮牌核對">
+<button type="button" class="chip" id="chkHasMsg" aria-pressed="false">有牌面訊息</button>
+<button type="button" class="chip" id="chkPlaquePaid" aria-pressed="false">已加購手寫糖皮牌</button>
+</div>
+<div class="field">
+<label for="chkMsgInput">牌面訊息（拆到嘅會自動填，可以改；中文上限 10 字、英文上限 25 個字母）</label>
+<input type="text" id="chkMsgInput" placeholder="未拆到訊息，有嘅話喺度填">
+<div class="sl-count" id="chkMsgCount"></div>
+</div>
+</div>
+<div class="chk-pair">
+<div class="chk-pair-head"><h3>指定時間送貨 HK$50</h3><span class="badge chk-status" id="chkTimeStatus"></span></div>
+<div class="chips" role="group" aria-label="指定時間核對">
+<button type="button" class="chip" id="chkWantTime" aria-pressed="false">有指定時間</button>
+<button type="button" class="chip" id="chkTimePaid" aria-pressed="false">已加購指定時間費 $50</button>
+</div>
+<div class="field">
+<label for="chkTimeInput">指定時間（拆到嘅會自動填，可以改，例如 15:30）</label>
+<input type="text" id="chkTimeInput" placeholder="未拆到指定時間，有嘅話喺度填">
+</div>
+</div>
+<div id="chkReplyWrap" hidden>
+<label for="chkReply" style="font-weight:700;font-size:14px;display:block;margin-bottom:8px">俾客人嘅回覆（跟最頂「回覆語言」，可以先改字再複製）</label>
+<textarea class="chk-reply" id="chkReply" aria-label="訂單核對回覆"></textarea>
+<div class="reply-actions">
+<button class="btn primary" id="chkCopyReply" type="button">複製中文回覆</button>
+<button class="btn" id="chkCopyZh" type="button">複製中文</button>
+<button class="btn" id="chkCopyEn" type="button">複製英文</button>
+</div>
+</div>
 </div>
 </div>
 <div id="slResults" hidden>
@@ -2510,6 +2572,7 @@ slState={fields:[],copied:{},plaque:null,plaqueCopied:false,isExample:false,resu
 $("slResults").hidden=true;
 $("slAlerts").innerHTML="";$("slFields").innerHTML="";$("slSummary").innerHTML="";
 $("slPasteHint").hidden=true;
+if(typeof chkClear==="function") chkClear(true);
 slUpdateProgress();
 toast("已清除全部，可以貼下一張單");
 var btn=$("slPasteBtn");
@@ -2540,6 +2603,307 @@ $("slInput").addEventListener("paste",function(){
 setTimeout(function(){
 if($("slInput").value.trim().length>10) slDoParse();
 },60);
+});
+
+/* ================= 訂單核對：糖皮牌／指定時間 ================= */
+var CHK_EXAMPLE=[
+"假資料範例（唔係真客人，俾你試核對用）",
+"商品：標準手工撻12件禮盒 x 2；額外吉盒 x 5",
+"訂單備註：生日牌寫「Happy Birthday 小明」",
+"送貨方式：送貨上門",
+"送貨時間：指定時間 15:30"
+].join("\n");
+var chkState={active:false,hasMsg:false,plaquePaid:false,wantTime:false,timePaid:false,
+plaqueQty:0,extraBox:false,boxStyle:false,pickup:false,delivery:false,
+addressMissing:false,dateMissing:false,tartOnly:false,isExample:false};
+
+function chkCleanMsg(m){
+m=String(m||"").trim().replace(/^[「『"']|[」』"']$/g,"").replace(/[。；;，,]+$/,"").trim();
+if(!m||/^(無|沒有|冇|none|n\/a|-+|未填|待定)$/i.test(m)) return "";
+if(/hk\$|\$\s*\d|x\s*\d+\s*(件|盒|個)/i.test(m)||m.length>60) return "";
+if(/生日牌|糖皮牌|手寫牌|牌面/.test(m)&&!/生日快樂|happy\s*birthday/i.test(m)) return "";
+return m;
+}
+function chkExtractMsg(text){
+var p=slPlaque(text,text);
+if(p&&p.message){var m0=chkCleanMsg(p.message);if(m0) return m0;}
+var lines=text.split("\n"),i,line,m;
+for(i=0;i<lines.length;i++){
+line=lines[i].trim();
+m=line.match(/(?:牌面訊息|生日牌訊息|糖皮牌訊息|手寫牌訊息|訊息|message)\s*[:：]\s*(.+)$/i);
+if(m){var a=chkCleanMsg(m[1]);if(a) return a;}
+m=line.match(/(?:寫住|寫上|寫)\s*[「『"'](.+?)[」』"']/);
+if(m&&/牌|生日|訊息|寫/.test(line)){var b=chkCleanMsg(m[1]);if(b) return b;}
+}
+for(i=0;i<lines.length;i++){
+line=lines[i].trim();
+if(/手寫糖皮(訊息)?名?牌|handwritten fondant plaque/i.test(line)&&/(x\s*\d|hk\$|\$\s*20)/i.test(line)) continue;
+m=line.match(/(happy\s*birthday[^，。；;、]*|生日快樂[^，。；;、]*)/i);
+if(m&&!/x\s*\d|hk\$/i.test(line)){
+var c=chkCleanMsg(m[1].replace(/^(訂單)?備註\s*[:：]\s*/,""));
+if(c) return c;
+}
+}
+return "";
+}
+function chkParse(raw){
+var text=slNormalize(raw);
+var lines=text.split("\n");
+var plaqueNeg=/(唔使|不用|不需要|無需|唔要|不要|冇加|沒有加)[^，。；;\n]{0,6}(生日牌|糖皮牌|手寫牌)/.test(text);
+var plaquePaid=false,plaqueQty=0,timePaid=false;
+lines.forEach(function(line){
+var t=line.trim();
+if(/(手寫糖皮(訊息)?名?牌|handwritten fondant plaque)/i.test(t)
+&&!/(訊息|message)\s*[:：]/i.test(t)&&!plaqueNeg){
+var evidence=/(x\s*\d|×\s*\d|數量|hk\$|\$\s*20|已加購|加購咗)/i.test(t)
+||/^(手寫糖皮(訊息)?名?牌|handwritten fondant plaque)$/i.test(t.replace(/^[▫▪•·\-*\s]+/,""));
+if(evidence){
+plaquePaid=true;
+var q=t.match(/(?:x|×)\s*(\d+)|數量\s*[:：]?\s*(\d+)/i);
+plaqueQty=Math.max(plaqueQty,q?Number(q[1]||q[2]):1);
+}
+}
+if(/(指定時間送貨附加費|designated[-\s]?time delivery surcharge|\$50\s*designated)/i.test(t)
+||(/指定時間/.test(t)&&/(附加費|服務費|surcharge)/i.test(t))
+||/已加購[^，。；;\n]{0,8}指定時間|指定時間[^，。；;\n]{0,8}已加購/.test(t)
+||(/指定時間/.test(t)&&/x\s*\d/i.test(t)&&/(hk\$|\$)\s*50/.test(t))){
+timePaid=true;
+}
+});
+var msg=plaqueNeg?"":chkExtractMsg(text);
+var segs=slSegments(text);
+var timeSeg=slSegValue(segs,"time");
+var pickup=/門市自取|自取/.test(text)&&!/送貨上門/.test(text);
+var delivery=/送貨上門|送貨地址/.test(text);
+var wantTime=false,timeText="";
+var timeNeg=/(唔使|不用|不需要|無需|唔要|不要)[^，。；;\n]{0,4}指定時間|一般時段/.test(text);
+if(!timeNeg){
+lines.forEach(function(line){
+if(/指定時間/.test(line)&&!/(附加費|surcharge)/i.test(line)){
+wantTime=true;
+if(!timeText) timeText=slExtractClock(line);
+}
+});
+if(wantTime&&!timeText) timeText=slExtractClock(timeSeg);
+if(!wantTime&&delivery&&!pickup&&timeSeg&&!/\d{1,2}[:：]\d{2}\s*[-~～至]\s*\d{1,2}[:：]\d{2}/.test(timeSeg)){
+var clock=slExtractClock(timeSeg);
+if(clock&&["09:30","12:00","14:30","17:00"].indexOf(clock)<0){
+wantTime=true;timeText=clock;
+}
+}
+}
+function labelMissing(labelRe,key){
+if(!labelRe.test(text)) return false;
+var v=slSegValue(segs,key).trim();
+return !v||/^(無|沒有|冇|-+|n\/a)$/i.test(v);
+}
+return {
+hasMsg:!!msg,msg:msg,plaquePaid:plaquePaid,plaqueQty:plaqueQty,
+wantTime:wantTime,timeText:timeText,timePaid:timePaid,
+extraBox:/額外吉盒|extra empty box/i.test(text),
+boxStyle:/\d\s*件盒|盒型\s*[:：]?\s*\d|禮盒款式\s*[:：]\s*\S/.test(text),
+pickup:pickup,delivery:delivery,
+addressMissing:delivery&&labelMissing(/送貨地址|收貨地址/,"address"),
+dateMissing:labelMissing(/取甜品日期|取貨日期|送貨日期|取餅日期/,"date"),
+tartOnly:/(手工撻|曲奇)/.test(text)&&!/蛋糕|cake|吋|inch/i.test(text)
+};
+}
+function chkIssues(){
+var msg=$("chkMsgInput").value.trim();
+var timeText=$("chkTimeInput").value.trim();
+var s=chkState,alerts=[],zh=[],en=[],topUp=0;
+var count=slPlaqueCount(msg);
+if(s.hasMsg&&!s.plaquePaid){
+topUp+=20;
+alerts.push({level:"warn",text:"⚠ 有牌面訊息"+(msg?"「"+msg+"」":"")+"，但訂單冇加購手寫糖皮牌——要叫客人補付 HK$20（或者取消訊息）。"});
+zh.push("您備註了手寫糖皮牌訊息"+(msg?"「"+msg+"」":"")+"，但訂單未有加購手寫糖皮牌。手寫糖皮牌需加購 HK$20，麻煩您補付 HK$20（我們會再傳送補付連結給您），確認付款後我們會按訊息為您製作。如不需要手寫牌，請告知我們，我們會取消牌面訊息。");
+en.push("You have noted a handwritten fondant plaque message"+(msg?" \""+msg+"\"":"")+", but the Handwritten Fondant Plaque has not been added to your order. The plaque is HK$20 as an add-on; please kindly top up HK$20 (we will send you a top-up payment link) and we will prepare it with your message once payment is confirmed. If you do not need the plaque, please let us know and we will remove the message.");
+}
+if(!s.hasMsg&&s.plaquePaid){
+alerts.push({level:"warn",text:"⚠ 已加購手寫糖皮牌"+(s.plaqueQty>1?" x "+s.plaqueQty:"")+"，但冇牌面訊息——要叫客人補返想寫咩（中文 10 字／英文 25 個字母）。"});
+zh.push("您已加購手寫糖皮牌（HK$20"+(s.plaqueQty>1?" x "+s.plaqueQty:"")+"），但我們未收到牌面訊息。麻煩您提供想寫的訊息（中文最多 10 字／英文最多 25 個字母），我們會按訊息為您製作。");
+en.push("You have added the Handwritten Fondant Plaque (HK$20"+(s.plaqueQty>1?" x "+s.plaqueQty:"")+"), but we have not received the message for the plaque yet. Please kindly provide the message you would like (up to 10 Chinese characters / 25 English letters) and we will prepare it for you.");
+}
+if(s.hasMsg&&count.over){
+alerts.push({level:"warn",text:"⚠ 牌面訊息超字數：中文 "+count.cjk+" / 10 字、英文 "+count.letters+" / 25 個字母——要叫客人縮短。"});
+zh.push("牌面訊息「"+msg+"」現時為中文 "+count.cjk+" 字／英文 "+count.letters+" 個字母，超出上限（中文 10 字／英文 25 個字母），麻煩您縮短訊息後再告知我們。");
+en.push("The plaque message \""+msg+"\" is currently "+count.cjk+" Chinese characters / "+count.letters+" English letters, which exceeds the limit (10 Chinese characters / 25 English letters). Please kindly shorten the message and let us know.");
+}
+if(s.plaquePaid&&s.plaqueQty>1&&s.hasMsg){
+alerts.push({level:"warn",text:"⚠ 加購咗 "+s.plaqueQty+" 塊手寫糖皮牌，但只拆到一個牌面訊息——要叫客人補其餘訊息。"});
+zh.push("您加購了 "+s.plaqueQty+" 塊手寫糖皮牌，現時只收到一個牌面訊息，麻煩您提供其餘牌面訊息（中文最多 10 字／英文最多 25 個字母）。");
+en.push("You have added "+s.plaqueQty+" Handwritten Fondant Plaques, but we have only received one plaque message so far. Please kindly provide the remaining message(s) (up to 10 Chinese characters / 25 English letters each).");
+}
+if(s.hasMsg&&s.tartOnly){
+alerts.push({level:"info",text:"訂單只見手工撻／曲奇、未見蛋糕，但有牌面訊息——請確認塊牌放喺邊款甜品，或者係咪漏咗蛋糕。"});
+}
+if(s.wantTime&&!s.timePaid&&!s.pickup){
+topUp+=50;
+alerts.push({level:"warn",text:"⚠ 客人指定咗送貨時間"+(timeText?" "+timeText:"")+"，但訂單冇加購指定時間費——要叫客人補付 HK$50（或者改一般時段）。"});
+zh.push("您指定了送貨時間"+(timeText?"（"+timeText+"）":"")+"，但訂單未有加購指定時間送貨服務。指定精確時間送貨需加收 HK$50，麻煩您補付 HK$50（我們會再傳送補付連結給您），確認付款後我們會安排於指定時間送貨。如改選一般送貨時段（9:30am-12:00pm／12:00pm-2:30pm／2:30pm-5:00pm／5:00pm-7:30pm），則無需補付，請告知我們您想選的時段。");
+en.push("You have requested a designated delivery time"+(timeText?" ("+timeText+")":"")+", but the designated-time delivery service has not been added to your order. Delivery at a designated exact time is HK$50 extra; please kindly top up HK$50 (we will send you a top-up payment link) and we will arrange delivery at your designated time once payment is confirmed. Alternatively, you may choose a standard delivery slot (9:30am-12:00pm / 12:00pm-2:30pm / 2:30pm-5:00pm / 5:00pm-7:30pm) with no extra charge — please let us know which slot you prefer.");
+}
+if(!s.wantTime&&s.timePaid&&!s.pickup){
+alerts.push({level:"warn",text:"⚠ 已加購指定時間費 $50，但冇寫明指定咩時間——要叫客人補返精確時間。"});
+zh.push("您已加購指定時間送貨服務（HK$50），但我們未收到您希望的指定時間。麻煩您告知希望送貨的精確時間（例如下午 3:30），我們會盡量為您安排。");
+en.push("You have added the designated-time delivery service (HK$50), but we have not received your designated time yet. Please kindly let us know the exact delivery time you would like (e.g. 3:30pm) and we will do our best to arrange it.");
+}
+if(s.pickup&&s.timePaid){
+alerts.push({level:"info",text:"客人揀咗門市自取但加購咗指定時間費 $50——請確認係咪改送貨定點處理，唔好直接照收。"});
+}
+if(s.pickup&&s.wantTime&&!s.timePaid){
+alerts.push({level:"info",text:"客人自取並寫咗時間"+(timeText?" "+timeText:"")+"——自取唔使收指定時間費，確認取貨時間即可，唔使叫客人補付。"});
+}
+if(s.wantTime&&timeText){
+var clock=slExtractClock(timeText);
+if(clock){
+var hh=Number(clock.slice(0,2)),mm=Number(clock.slice(3,5));
+if(hh*60+mm<570||hh*60+mm>1170){
+alerts.push({level:"info",text:"指定時間 "+clock+" 唔喺一般送貨時間（9:30am-7:30pm）內——請先確認做唔做到，先好答客人。"});
+}
+}
+}
+if(s.extraBox&&!s.boxStyle){
+alerts.push({level:"warn",text:"⚠ 加購咗額外吉盒，但冇寫禮盒款式／盒型——要叫客人補返（例如額外五個 1 件盒／額外一個 6 件盒）。"});
+zh.push("您加購了額外吉盒，但我們未收到禮盒款式。麻煩您告知需要的盒型（例如額外五個 1 件盒／額外一個 6 件盒）。");
+en.push("You have added extra empty box(es), but we have not received the box style yet. Please kindly let us know which box size you need (e.g. five extra 1-piece boxes / one extra 6-piece box).");
+}
+if(s.addressMissing){
+alerts.push({level:"warn",text:"⚠ 送貨訂單未有送貨地址——要叫客人補返完整地址。"});
+zh.push("我們未收到送貨地址，麻煩您提供完整送貨地址，以便安排送貨。");
+en.push("We have not received the delivery address yet. Please kindly provide the full delivery address so that we can arrange delivery.");
+}
+if(s.dateMissing){
+alerts.push({level:"warn",text:"⚠ 未有取甜品日期——要叫客人補返日期。"});
+zh.push("我們未收到取甜品日期，麻煩您告知希望取貨／送貨的日期。");
+en.push("We have not received the pickup / delivery date yet. Please kindly let us know the date you would like.");
+}
+return {alerts:alerts,zh:zh,en:en,topUp:topUp};
+}
+function chkBuildReply(items,lang,topUp){
+if(!items.length) return "";
+var numbered=items.map(function(t,i){return (i+1)+". "+t;}).join("\n\n");
+if(lang==="en"){
+return "Hello, thank you for ordering from Pâtisserie Jane ☺️\n"
++"While checking your order, we would like to confirm the following with you:\n\n"
++numbered
++(topUp>0?"\n\nThe total top-up amount is HK$"+topUp+".":"")
++"\n\nPlease kindly reply to confirm. Thank you!";
+}
+return "您好，感謝您訂購 Pâtisserie Jane ☺️\n"
++"我們核對訂單時，有以下事項想與您確認：\n\n"
++numbered
++(topUp>0?"\n\n以上補付合共 HK$"+topUp+"。":"")
++"\n\n麻煩您回覆確認，謝謝您！";
+}
+function chkSetStatus(el,ok,text){
+el.className="badge chk-status "+(ok?"done":"missing");
+el.textContent=text;
+}
+function chkUpdate(){
+if(!chkState.active) return;
+$("chkHasMsg").setAttribute("aria-pressed",chkState.hasMsg?"true":"false");
+$("chkPlaquePaid").setAttribute("aria-pressed",chkState.plaquePaid?"true":"false");
+$("chkWantTime").setAttribute("aria-pressed",chkState.wantTime?"true":"false");
+$("chkTimePaid").setAttribute("aria-pressed",chkState.timePaid?"true":"false");
+var plaqueOk=chkState.hasMsg===chkState.plaquePaid;
+chkSetStatus($("chkPlaqueStatus"),plaqueOk,
+chkState.hasMsg&&chkState.plaquePaid?"✓ 訊息＋加購齊":
+!chkState.hasMsg&&!chkState.plaquePaid?"✓ 無訊息／無加購":
+chkState.hasMsg?"⚠ 有訊息，未加購牌":"⚠ 已加購牌，未有訊息");
+var timeOk=chkState.pickup?true:(chkState.wantTime===chkState.timePaid);
+chkSetStatus($("chkTimeStatus"),timeOk,
+chkState.pickup?"門市自取，唔使指定時間費":
+chkState.wantTime&&chkState.timePaid?"✓ 指定時間＋加購齊":
+!chkState.wantTime&&!chkState.timePaid?"✓ 無指定時間／無加購":
+chkState.wantTime?"⚠ 有指定時間，未加購 $50":"⚠ 已加購 $50，未寫時間");
+var msg=$("chkMsgInput").value.trim();
+var count=slPlaqueCount(msg);
+$("chkMsgCount").textContent=msg?("中文 "+count.cjk+" / 10 字 · 英文 "+count.letters+" / 25 個字母"
++(count.over?"，超出字數限制":"")):"";
+$("chkMsgCount").classList.toggle("over",count.over);
+var r=chkIssues();
+var html="";
+if(chkState.isExample){
+html+='<div class="sl-alert info"><strong>假資料範例：</strong>以下係假資料，唔係真客人訂單，俾你試核對同回覆用。</div>';
+}
+r.alerts.forEach(function(a){
+html+='<div class="sl-alert'+(a.level==="info"?" info":"")+'"><strong>'+esc(a.text)+'</strong></div>';
+});
+if(!r.alerts.length){
+html+='<div class="chk-ok"><strong>✓ 兩樣都齊：</strong>糖皮牌同指定時間都冇漏加購／漏寫，唔使叫客人補付或補資料。</div>';
+}
+$("chkAlerts").innerHTML=html;
+var zhText=chkBuildReply(r.zh,"zh",r.topUp);
+var enText=chkBuildReply(r.en,"en",r.topUp);
+chkState.replyZh=zhText;chkState.replyEn=enText;
+$("chkReplyWrap").hidden=!zhText;
+if(zhText){
+$("chkReply").value=pickLang(zhText,enText,replyLang);
+$("chkCopyReply").textContent=langCopyLabel();
+}
+}
+function chkDoParse(){
+var input=$("chkInput").value;
+if(!input.trim()){toast("請先貼上客人訂單內容");return;}
+var r=chkParse(input);
+chkState.active=true;
+chkState.hasMsg=r.hasMsg;chkState.plaquePaid=r.plaquePaid;chkState.plaqueQty=r.plaqueQty;
+chkState.wantTime=r.wantTime;chkState.timePaid=r.timePaid;
+chkState.extraBox=r.extraBox;chkState.boxStyle=r.boxStyle;
+chkState.pickup=r.pickup;chkState.delivery=r.delivery;
+chkState.addressMissing=r.addressMissing;chkState.dateMissing=r.dateMissing;
+chkState.tartOnly=r.tartOnly;
+chkState.isExample=(input.trim()===CHK_EXAMPLE.trim());
+$("chkMsgInput").value=r.msg;
+$("chkTimeInput").value=r.timeText;
+$("chkResults").hidden=false;
+chkUpdate();
+var issues=chkIssues();
+toast(issues.alerts.length?("核對完：有 "+issues.alerts.length+" 樣要留意，睇下面提醒")
+:"核對完：兩樣都齊，唔使跟進");
+$("chkAlerts").scrollIntoView({behavior:"instant",block:"center"});
+}
+function chkClear(silent){
+chkState.active=false;chkState.isExample=false;
+$("chkInput").value="";$("chkMsgInput").value="";$("chkTimeInput").value="";
+$("chkResults").hidden=true;$("chkAlerts").innerHTML="";
+if(!silent) toast("已清除訂單核對");
+}
+$("chkParseBtn").addEventListener("click",chkDoParse);
+$("chkExampleBtn").addEventListener("click",function(){
+$("chkInput").value=CHK_EXAMPLE;
+chkDoParse();
+});
+$("chkClearBtn").addEventListener("click",function(){chkClear(false);});
+$("chkInput").addEventListener("paste",function(){
+setTimeout(function(){
+if($("chkInput").value.trim().length>10) chkDoParse();
+},60);
+});
+[["chkHasMsg","hasMsg"],["chkPlaquePaid","plaquePaid"],
+["chkWantTime","wantTime"],["chkTimePaid","timePaid"]].forEach(function(pair){
+$(pair[0]).addEventListener("click",function(){
+chkState[pair[1]]=!chkState[pair[1]];
+chkUpdate();
+});
+});
+$("chkMsgInput").addEventListener("input",function(){
+chkState.hasMsg=!!$("chkMsgInput").value.trim();
+chkUpdate();
+});
+$("chkTimeInput").addEventListener("input",function(){
+if($("chkTimeInput").value.trim()) chkState.wantTime=true;
+chkUpdate();
+});
+$("chkCopyReply").addEventListener("click",function(){
+copyText($("chkReply").value,"已複製回覆，可以貼俾客人");
+});
+$("chkCopyZh").addEventListener("click",function(){
+copyText(chkState.replyZh||"","已複製中文回覆，可以貼俾客人");
+});
+$("chkCopyEn").addEventListener("click",function(){
+copyText(chkState.replyEn||"","已複製英文回覆，可以貼俾客人");
 });
 
 
@@ -3033,6 +3397,7 @@ $("barCopy").textContent=langCopyLabel();
 renderSummary();
 renderTemplates();
 renderEncyc();
+if(typeof chkState!=="undefined"&&chkState.active) chkUpdate();
 if(($("question").value||"").trim()) matchQuestion();
 if(announce) toast(lang==="en"?"回覆語言已轉做 English":lang==="both"?"回覆語言已轉做中英雙語":"回覆語言已轉做中文");
 }
