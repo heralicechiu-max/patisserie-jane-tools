@@ -141,6 +141,29 @@ a.card:hover{border-color:var(--dim)}
 .act .src-link{margin:8px 0 0;font-size:14px}
 .act .src-link a{font-weight:600;text-decoration:none}
 .act .src-link a:hover{text-decoration:underline}
+.curr-tools{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:20px}
+.curr-tools p{margin:0;color:var(--dim);font-size:14px;line-height:1.6}
+.copy-btn{border:1px solid var(--border);background:var(--surface);color:var(--text);
+  border-radius:999px;padding:6px 14px;font-size:13.5px;font-weight:600;min-height:2.1rem;white-space:nowrap}
+.copy-btn:hover{border-color:var(--dim)}
+.copy-btn.all{background:#3949ab;border-color:#3949ab;color:#fff;padding:8px 20px;font-size:15px}
+.copy-btn.done{background:#1f7a6d;border-color:#1f7a6d;color:#fff}
+.curr-theme{margin-top:26px;background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden}
+.curr-theme-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:16px 20px;color:#fff}
+.curr-theme-head h3{margin:0;font-size:clamp(20px,3.4vw,27px);flex:1 1 auto}
+.curr-theme-head .copy-btn{background:rgba(255,255,255,.16);border-color:rgba(255,255,255,.5);color:#fff}
+.curr-theme-head .copy-btn.done{background:#fff;border-color:#fff;color:#1f7a6d}
+.curr-topic{padding:16px 20px 8px}
+.curr-topic+.curr-topic{border-top:1px solid var(--border)}
+.curr-topic-head{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.curr-topic-head h4{margin:0;font-size:18.5px;flex:1 1 auto;line-height:1.45}
+.curr-topic ul{margin:8px 0 10px;padding:0;list-style:none}
+.curr-topic li{display:flex;align-items:center;gap:10px;padding:7px 0;line-height:1.6;font-size:15.5px}
+.curr-topic li+li{border-top:1px dashed var(--border)}
+.curr-topic li .pt{flex:1 1 auto;user-select:text}
+.curr-topic li .copy-btn{flex:0 0 auto;padding:3px 11px;font-size:12.5px;min-height:1.9rem;color:var(--dim)}
+.curr-topic li .copy-btn.done{color:#fff}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .tag{font-size:12.5px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--dim);line-height:1.5}
 .prompt-list{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
@@ -604,6 +627,70 @@ var SECTIONS = [
     ]
   },
   {
+    key:"curriculum", label:"課題總表", subtitle:"三個主題・十個課題・三十三個學習重點・呢版唔會自動轉版，方便複製", accent:"#3949ab",
+    curriculum:[
+      {theme:"主題一「一國兩制」下的香港", color:"#1d4e89", topics:[
+        {name:"課題1「一國兩制」的內涵和實踐", points:[
+          "學習重點1 香港問題的由來與回歸歷程",
+          "學習重點2 國家與香港特別行政區的憲制關係",
+          "學習重點3 香港特別行政區對國家安全的維護",
+          "學習重點4 香港特別行政區的政治體制",
+          "學習重點5 法治精神在香港",
+          "學習重點6 香港居民的權利和義務"
+        ]},
+        {name:"課題2 國家情況與國民身份認同", points:[
+          "學習重點7 當代中國國情概略",
+          "學習重點8 國家的象徵",
+          "學習重點9 近年國家於不同領域取得的成就",
+          "學習重點10 香港參與國家事務的裨益與貢獻"
+        ]},
+        {name:"課題3 香港社會的多元文化特徵", points:[
+          "學習重點11 香港社會文化的特徵和影響",
+          "學習重點12 多元文化對香港社會的積極意義"
+        ]}
+      ]},
+      {theme:"主題二 改革開放以來的國家", color:"#b54434", topics:[
+        {name:"課題1 人民生活的轉變與綜合國力", points:[
+          "學習重點1 改革開放的發展概略",
+          "學習重點2 人民生活素質的轉變與提升",
+          "學習重點3 綜合國力的提升"
+        ]},
+        {name:"課題2 國家的發展與香港融入國家發展大局", points:[
+          "學習重點4 國家在「十四五」規劃下的發展",
+          "學習重點5 香港融入國家發展大局"
+        ]},
+        {name:"課題3 參與國際事務", points:[
+          "學習重點6 國家的全方位外交理念",
+          "學習重點7 國家在外交事務上的行動及倡議",
+          "學習重點8 參與國際事務對國家和香港的機遇"
+        ]}
+      ]},
+      {theme:"主題三 互聯相依的當代世界", color:"#1f7a6d", topics:[
+        {name:"課題1 經濟全球化", points:[
+          "學習重點1 各國經濟體系的互相依存和國際經濟組織合作",
+          "學習重點2 跨國企業的發展、全球勞動及金融市場的融合",
+          "學習重點3 新經濟發展及其影響"
+        ]},
+        {name:"課題2 科技發展與資訊素養", points:[
+          "學習重點4 全球新科技發展概略：人工智能、大數據、雲端儲存",
+          "學習重點5 資訊科技的發展概況和特徵",
+          "學習重點6 建立良好的資訊素養"
+        ]},
+        {name:"課題3 可持續發展", points:[
+          "學習重點7 認識可持續發展",
+          "學習重點8 國家、香港和其他地區在環境保育上的實踐",
+          "學習重點9 不同持份者在推動環境保育的角色和責任"
+        ]},
+        {name:"課題4 公共衞生與人類健康", points:[
+          "學習重點10 公共衞生的概略含義",
+          "學習重點11 世界衞生組織於全球公共衞生事務的角色和功能",
+          "學習重點12 國家和香港對全球公共衞生的貢獻",
+          "學習重點13 個人在維持公共衞生方面的責任"
+        ]}
+      ]}
+    ]
+  },
+  {
     key:"inspire", label:"今日靈感", subtitle:"討論議題與活動點子", accent:"#c07a12",
     items:[
       {source:"課堂討論", date:"「一國兩制」下的香港",
@@ -631,6 +718,13 @@ SECTIONS.forEach(function(s){
   if (s.domains && !s.items){
     s.items = [];
     s.domains.forEach(function(d){ d.items.forEach(function(it){ if (s.items.indexOf(it)<0) s.items.push(it); }); });
+  }
+  if (s.curriculum && !s.items){
+    s.items = [];
+    s.curriculum.forEach(function(th){ th.topics.forEach(function(tp){
+      s.items.push({source:"課題總表", date:th.theme, title:tp.name,
+        snippet:tp.points.join("；"), url:"https://cs.edb.edcity.hk/tc/index_cs.php"});
+    }); });
   }
   if (s.activities && !s.items){
     s.items = [];
@@ -707,6 +801,48 @@ function cardHtml(it, accent, lead){
     + '</a>';
 }
 
+function curriculumText(scope, ti, tpi, pi){
+  var curr = null;
+  SECTIONS.forEach(function(s){ if (s.curriculum) curr = s.curriculum; });
+  if (!curr) return "";
+  function topicText(tp){ return tp.name + "\n" + tp.points.join("\n"); }
+  function themeText(th){ return th.theme + "\n\n" + th.topics.map(topicText).join("\n\n"); }
+  if (scope === "point") return curr[ti].topics[tpi].points[pi];
+  if (scope === "topic") return topicText(curr[ti].topics[tpi]);
+  if (scope === "theme") return themeText(curr[ti]);
+  return curr.map(themeText).join("\n\n");
+}
+
+function copyText(text, btn){
+  function done(){
+    var old = btn.textContent;
+    btn.textContent = "已複製 ✓";
+    btn.classList.add("done");
+    setTimeout(function(){ btn.textContent = old; btn.classList.remove("done"); }, 1600);
+  }
+  function fallback(){
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly","");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); done(); } catch(e) { setNotice("複製唔到，請直接揀文字 copy。"); }
+    document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(done, fallback);
+  } else fallback();
+}
+
+mainEl.addEventListener("click", function(e){
+  var btn = e.target.closest ? e.target.closest("[data-copy]") : null;
+  if (!btn) return;
+  copyText(curriculumText(btn.dataset.copy, Number(btn.dataset.theme||0),
+    Number(btn.dataset.topic||0), Number(btn.dataset.point||0)), btn);
+});
+
 function render(){
   var s = sections[index];
   var html = '<article><div class="sec-head"><h2 class="serif" style="color:'+s.accent+'">'+esc(s.label)+'</h2>'
@@ -782,6 +918,25 @@ function render(){
             : "") + '</div>'
         + '</div></section>';
     }).join("") + '</div>';
+  } else if (s.curriculum){
+    html += '<div class="curr-tools">'
+      + '<button type="button" class="copy-btn all" data-copy="all">複製全部</button>'
+      + '<p>可以成版複製，或者逐個主題、課題、學習重點複製；文字亦可以直接揀嚟 copy。</p></div>'
+      + s.curriculum.map(function(th,ti){
+          return '<section class="curr-theme"><div class="curr-theme-head" style="background:'+th.color+'">'
+            + '<h3 class="serif">'+esc(th.theme)+'</h3>'
+            + '<button type="button" class="copy-btn" data-copy="theme" data-theme="'+ti+'">複製呢個主題</button></div>'
+            + th.topics.map(function(tp,tpi){
+                return '<div class="curr-topic"><div class="curr-topic-head">'
+                  + '<h4 class="serif" style="color:'+th.color+'">'+esc(tp.name)+'</h4>'
+                  + '<button type="button" class="copy-btn" data-copy="topic" data-theme="'+ti+'" data-topic="'+tpi+'">複製課題</button></div>'
+                  + '<ul>' + tp.points.map(function(pt,pi){
+                      return '<li><span class="pt">'+esc(pt)+'</span>'
+                        + '<button type="button" class="copy-btn" data-copy="point" data-theme="'+ti+'" data-topic="'+tpi+'" data-point="'+pi+'" aria-label="複製'+esc(pt)+'">複製</button></li>';
+                    }).join("") + '</ul></div>';
+              }).join("")
+            + '</section>';
+        }).join("");
   } else if (s.items.length){
     html += cardHtml(s.items[0], s.accent, true);
     if (s.items.length>1){
@@ -893,6 +1048,7 @@ document.addEventListener("keydown",function(e){
 
 setInterval(function(){
   if (paused || sections.length<2) return;
+  if (sections[index] && sections[index].key === "curriculum") return;
   elapsed += 0.25;
   if (elapsed >= intervalSecs){ goTo(index+1); return; }
   renderMeta();
