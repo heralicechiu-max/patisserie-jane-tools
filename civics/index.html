@@ -111,10 +111,17 @@ a.card:hover{border-color:var(--dim)}
 .value-tile .rel a{color:inherit;font-weight:600;text-decoration:none}
 .value-tile .rel a:hover{text-decoration:underline}
 .value-tile .rel span{display:block;color:var(--dim);font-size:13px;margin-top:3px}
-.domain-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
-@media (min-width:720px){.domain-grid{grid-template-columns:1fr 1fr}}
+.nse-intro{margin:18px 0 0;color:var(--dim);font-size:15px;line-height:1.65;max-width:820px}
+.domain-group-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin:28px 0 0}
+.domain-group-head h3{margin:0;font-size:24px;font-weight:900}
+.domain-group-head span{color:var(--dim);font-size:14px}
+.domain-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media (min-width:640px){.domain-grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.domain-grid{grid-template-columns:repeat(3,1fr)}}
 .domain{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
-.domain h3{margin:0;font-size:21px}
+.domain h3{margin:0;font-size:21px;display:flex;align-items:center;gap:10px}
+.domain-no{flex:0 0 auto;width:30px;height:30px;border-radius:50%;color:#fff;font-size:15px;font-weight:800;
+  display:inline-flex;align-items:center;justify-content:center;font-variant-numeric:tabular-nums}
 .domain .use{margin:8px 0 0;color:var(--dim);font-size:14px;line-height:1.6}
 .domain ul{margin:12px 0 0;padding:0;list-style:none}
 .domain li{padding:10px 0;border-top:1px solid var(--border);line-height:1.55}
@@ -230,9 +237,9 @@ var SECTIONS = [
     ]
   },
   {
-    key:"nse", label:"國安・國民教育", subtitle:"按國家安全範疇分類・每範疇附教學切入", accent:"#1f7a6d",
+    key:"nse", label:"國安・國民教育", subtitle:"「總體國家安全觀」20 個重點領域・傳統安全 3 個＋非傳統安全 17 個", accent:"#1f7a6d",
     domains:[
-      {name:"政治安全・憲制秩序", use:"切入：憲法、基本法與香港維護國家安全的憲制責任。",
+      {group:"傳統安全", no:1, name:"政治安全", use:"切入：憲法、基本法與香港維護國家安全的憲制責任。",
        items:[
         {source:"香港電台（經新浪香港轉載）", date:"2026年12月24日",
          title:"終院就 47 人案 4 項法律議題批出上訴許可申請　明年 4 月聆訊",
@@ -243,7 +250,17 @@ var SECTIONS = [
          snippet:"教育局局長蔡若蓮表示，挑戰賽內容涵蓋法律、總體國家安全觀、神舟二十三號任務及紅軍長征勝利歷史回顧。",
          url:"https://www.wenweipo.com/a/202612/04/AP6b128039e4b028ec0196c227.html"}
        ]},
-      {name:"文化安全・國民身份認同", use:"切入：中華文化承傳、國家象徵與國民身份認同的建立。",
+      {group:"傳統安全", no:2, name:"軍事安全", use:"切入：國防建設、駐軍與國家主權的保障；可由國防教育活動或軍營開放日談起。", items:[]},
+      {group:"傳統安全", no:3, name:"國土安全", use:"切入：領土完整、邊界管理與口岸協作；可扣連皇崗口岸區等跨境安排。", items:[]},
+      {group:"非傳統安全", no:4, name:"經濟安全", use:"切入：香港融入國家發展大局與經濟安全的關係。",
+       items:[
+        {source:"國務院港澳事務辦公室", date:"2026年12月23日",
+         title:"各政策局將繼續緊密對接「十五五」　推動香港更好融入和服務國家發展大局",
+         snippet:"習近平主席 12 月 21 日會見述職的行政長官李家超；各政策局表示將全力推進香港第一個五年規劃，迎接 2027 年回歸祖國 30 周年。",
+         url:"https://www.hmo.gov.cn/2026/12/23/ARTIwne0q4d7wC1UZvZnb9BF261223.shtml"}
+       ]},
+      {group:"非傳統安全", no:5, name:"金融安全", use:"切入：香港國際金融中心地位、金融監管與防範系統性風險。", items:[]},
+      {group:"非傳統安全", no:6, name:"文化安全", use:"切入：中華文化承傳、國家象徵與國民身份認同的建立。",
        items:[
         {source:"政府新聞處", date:"2026年12月4日",
          title:"全港學界國家安全常識挑戰賽 2026/27 啓動禮舉行",
@@ -254,25 +271,7 @@ var SECTIONS = [
          snippet:"框架按學習階段循序漸進、螺旋向上，資源涵蓋憲法、基本法、國家象徵、中華文化、國家地理及抗日戰爭等主題。",
          url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/nse/nse2025_framework.pdf"}
        ]},
-      {name:"網絡與數據安全", use:"切入：個人資料保護、假資訊與網絡詐騙的防範。",
-       items:[
-        {source:"香港電台（經新浪香港轉載）", date:"2026年12月24日",
-         title:"專家憂聖誕新年期間網購增加騙徒趁機行騙　籲市民勿誤信",
-         snippet:"私隱專員公署過去近兩個月接獲 173 宗「精準詐騙」投訴，涉及損失由約 2,000 元至超過 150 萬元——媒體素養與網絡安全的現成教材。",
-         url:"https://portal.sina.com.hk/news-hongkong/news-realtime/rthk/2026/12/24/2024309/%E3%80%90%E9%87%8D%E6%BA%AB%E3%80%912026%E5%B9%B412%E6%9C%8824%E6%97%A5%E3%80%8A%E7%A4%BE%E8%A9%95%E6%91%98%E8%A6%81%E3%80%8B/"},
-        {source:"教圖《新視野》・試題庫", date:"2026年12月1日",
-         title:"時事模擬試題84：個人資料外洩對市民的影響",
-         snippet:"教圖試題庫最新時事題之一，可作網絡與數據安全的課堂練習。",
-         url:"https://csdsenior-c.hkep.com/home"}
-       ]},
-      {name:"經濟安全・發展大局", use:"切入：香港融入國家發展大局與經濟安全的關係。",
-       items:[
-        {source:"國務院港澳事務辦公室", date:"2026年12月23日",
-         title:"各政策局將繼續緊密對接「十五五」　推動香港更好融入和服務國家發展大局",
-         snippet:"習近平主席 12 月 21 日會見述職的行政長官李家超；各政策局表示將全力推進香港第一個五年規劃，迎接 2027 年回歸祖國 30 周年。",
-         url:"https://www.hmo.gov.cn/2026/12/23/ARTIwne0q4d7wC1UZvZnb9BF261223.shtml"}
-       ]},
-      {name:"社會安全・國際合作", use:"切入：跨境犯罪、國際警務合作與香港的國際角色。",
+      {group:"非傳統安全", no:7, name:"社會安全", use:"切入：跨境犯罪、國際警務合作與香港的國際角色。",
        items:[
         {source:"教圖《新視野》・試題庫", date:"2026年12月15日",
          title:"時事模擬試題85：國際刑警組織第94屆全體大會在香港舉行",
@@ -283,16 +282,42 @@ var SECTIONS = [
          snippet:"啟動禮和比賽精華片段 12 月 6 日至明年 4 月中逢星期日晚上 10 時在 HOY 資訊台《家國天下》播出，設「國安小知識」環節。",
          url:"http://www.news.gov.hk/chi/2026/12/20261204/20261204_143848_625.html"}
        ]},
-      {name:"生態與科技安全", use:"切入：綠色發展、科技自立與國家安全的延伸範疇。",
+      {group:"非傳統安全", no:8, name:"科技安全", use:"切入：科技自立自強、創科發展與國家安全的關係。",
        items:[
-        {source:"聯合國教科文組織香港協會", date:"2026年12月5–6日",
-         title:"「淨零校園」設計比賽：36 間中小學把減碳策略變成校園方案",
-         snippet:"比賽以淨零發電、節能及綠色建築、綠色運輸、減廢四大減碳策略為題，學生作品喺中環街市展出。",
-         url:"https://unescohk.org/web/2026/12/08/ecf-connect-net-zero-school-with-innovation-awards-ceremony/"},
         {source:"大公文匯網", date:"2026年12月12日",
          title:"科普講堂談智慧城市與能源科技：逾 250 師生探索綠色未來",
          snippet:"環保署分享配合「十五五」規劃以 AI 提升污染防治，學生即場搭建太陽能小車。",
          url:"https://www.tkww.hk/a/202612/12/AP6b1d3a38e4b037d4c053a338.html"}
+       ]},
+      {group:"非傳統安全", no:9, name:"網絡安全", use:"切入：網絡詐騙、假資訊與個人在網絡空間的防範責任。",
+       items:[
+        {source:"香港電台（經新浪香港轉載）", date:"2026年12月24日",
+         title:"專家憂聖誕新年期間網購增加騙徒趁機行騙　籲市民勿誤信",
+         snippet:"私隱專員公署過去近兩個月接獲 173 宗「精準詐騙」投訴，涉及損失由約 2,000 元至超過 150 萬元——媒體素養與網絡安全的現成教材。",
+         url:"https://portal.sina.com.hk/news-hongkong/news-realtime/rthk/2026/12/24/2024309/%E3%80%90%E9%87%8D%E6%BA%AB%E3%80%912026%E5%B9%B412%E6%9C%8824%E6%97%A5%E3%80%8A%E7%A4%BE%E8%A9%95%E6%91%98%E8%A6%81%E3%80%8B/"}
+       ]},
+      {group:"非傳統安全", no:10, name:"糧食安全", use:"切入：糧食供應穩定、農業科技與「飯碗端在自己手上」的意義。", items:[]},
+      {group:"非傳統安全", no:11, name:"生態安全", use:"切入：綠色發展、減碳與生態環境保護。",
+       items:[
+        {source:"聯合國教科文組織香港協會", date:"2026年12月5–6日",
+         title:"「淨零校園」設計比賽：36 間中小學把減碳策略變成校園方案",
+         snippet:"比賽以淨零發電、節能及綠色建築、綠色運輸、減廢四大減碳策略為題，學生作品喺中環街市展出。",
+         url:"https://unescohk.org/web/2026/12/08/ecf-connect-net-zero-school-with-innovation-awards-ceremony/"}
+       ]},
+      {group:"非傳統安全", no:12, name:"資源安全", use:"切入：能源、水資源供應保障與節約資源的生活實踐。", items:[]},
+      {group:"非傳統安全", no:13, name:"核安全", use:"切入：核能和平利用、核安全監管與應急準備的基本認識。", items:[]},
+      {group:"非傳統安全", no:14, name:"海外利益安全", use:"切入：海外公民與企業利益的保護、領事保護與撤僑行動。", items:[]},
+      {group:"非傳統安全", no:15, name:"太空安全", use:"切入：航天成就、太空探索與和平利用外層空間。", items:[]},
+      {group:"非傳統安全", no:16, name:"深海安全", use:"切入：深海探測、海洋權益與海洋生態保護。", items:[]},
+      {group:"非傳統安全", no:17, name:"極地安全", use:"切入：極地科考、氣候變化與國際極地事務參與。", items:[]},
+      {group:"非傳統安全", no:18, name:"生物安全", use:"切入：傳染病防控、生物多樣性與公共衞生安全。", items:[]},
+      {group:"非傳統安全", no:19, name:"人工智能安全", use:"切入：AI 發展機遇與風險、AI 素養與負責任使用。", items:[]},
+      {group:"非傳統安全", no:20, name:"數據安全", use:"切入：個人資料保護與數據跨境流動的規管。",
+       items:[
+        {source:"教圖《新視野》・試題庫", date:"2026年12月1日",
+         title:"時事模擬試題84：個人資料外洩對市民的影響",
+         snippet:"教圖試題庫最新時事題之一，可作數據安全的課堂練習。",
+         url:"https://csdsenior-c.hkep.com/home"}
        ]}
     ]
   },
@@ -551,15 +576,23 @@ function render(){
   var html = '<article><div class="sec-head"><h2 class="serif" style="color:'+s.accent+'">'+esc(s.label)+'</h2>'
     + '<p>'+esc(s.subtitle)+'</p></div><div class="rule" style="background:'+s.accent+'"></div>';
   if (s.domains){
-    html += '<div class="domain-grid">' + s.domains.map(function(d){
-      return '<section class="domain"><h3 class="serif" style="color:'+s.accent+'">'+esc(d.name)+'</h3>'
-        + '<p class="use">'+esc(d.use)+'</p><ul>'
-        + d.items.map(function(it){
-            return '<li><a href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'+esc(it.title)+'</a>'
-              + '<span>'+esc(it.source)+(it.date?"・"+esc(it.date):"")+'</span></li>';
-          }).join("")
-        + '</ul></section>';
-    }).join("") + '</div>';
+    html += '<p class="nse-intro">按香港特區「全民國家安全教育日」官方分類：「總體國家安全觀」涵蓋 20 個重點領域，'
+      + '分傳統安全（3 個）與非傳統安全（17 個，含新興領域）。有相關快照材料嘅領域會附連結，其餘先列教學切入。</p>';
+    ["傳統安全","非傳統安全"].forEach(function(g){
+      var list = s.domains.filter(function(d){ return d.group===g; });
+      html += '<div class="domain-group-head"><h3 class="serif" style="color:'+s.accent+'">'+g+'</h3>'
+        + '<span>'+list.length+' 個領域</span></div>'
+        + '<div class="domain-grid">' + list.map(function(d){
+          return '<section class="domain"><h3 class="serif" style="color:'+s.accent+'">'
+            + '<span class="domain-no" style="background:'+s.accent+'">'+d.no+'</span>'+esc(d.name)+'</h3>'
+            + '<p class="use">'+esc(d.use)+'</p>'
+            + (d.items.length ? '<ul>' + d.items.map(function(it){
+                return '<li><a href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'+esc(it.title)+'</a>'
+                  + '<span>'+esc(it.source)+(it.date?"・"+esc(it.date):"")+'</span></li>';
+              }).join("") + '</ul>' : '')
+            + '</section>';
+        }).join("") + '</div>';
+    });
   } else if (s.values){
     html += '<h3 class="ve-head serif" style="color:'+s.accent+'">官方消息</h3>'
       + '<ul class="official-list">' + s.values.official.map(function(it){
