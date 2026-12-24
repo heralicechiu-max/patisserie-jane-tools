@@ -43,6 +43,11 @@
   .topbar{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:2px 2px 8px;flex-wrap:wrap}
   .version{color:var(--muted);font-size:.72rem;font-weight:700}
   .clock{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.82rem;font-weight:700}
+  .tabbar{display:flex;gap:7px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:2px 2px 10px;max-width:100%}
+  .tabbar::-webkit-scrollbar{display:none}
+  .tab-btn{flex:0 0 auto;white-space:nowrap;min-height:42px;padding:8px 15px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--muted);font:inherit;font-weight:800;cursor:pointer;font-size:.92rem}
+  .tab-btn[aria-selected="true"]{background:var(--teal);border-color:var(--teal);color:var(--teal-ink)}
+  .tab-panel{min-width:0}
   .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:12px;margin:0 0 10px;box-shadow:var(--shadow)}
   .card .sub{margin-bottom:8px}
 
@@ -315,7 +320,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v4.1 預計走時間版</span></h1>
+    <h1>收工助手 <span class="version">v5.0 分頁版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -325,6 +330,15 @@
     <button class="btn btn-small" id="bannerDismiss" type="button">知道啦</button>
   </div>
 
+  <nav class="tabbar" role="tablist" aria-label="收工助手分頁">
+    <button class="tab-btn" type="button" role="tab" data-tab="today" aria-selected="true">今日・清單</button>
+    <button class="tab-btn" type="button" role="tab" data-tab="ot" aria-selected="false">OT・補鐘</button>
+    <button class="tab-btn" type="button" role="tab" data-tab="records" aria-selected="false">紀錄</button>
+    <button class="tab-btn" type="button" role="tab" data-tab="pay" aria-selected="false">糧期・計錢</button>
+    <button class="tab-btn" type="button" role="tab" data-tab="holiday" aria-selected="false">假期・AL/SL</button>
+    <button class="tab-btn" type="button" role="tab" data-tab="settings" aria-selected="false">提醒・說明</button>
+  </nav>
+  <div class="tab-panel" data-panel="today">
   <!-- 1. 今日幾點走 -->
   <section class="card hero" aria-labelledby="h-today">
     <h2 id="h-today" style="color:var(--hero-ink)">今日幾點走？</h2>
@@ -381,6 +395,258 @@
     </div>
   </section>
 
+  <!-- 4b. 預計走時間 -->
+  <section class="card" aria-labelledby="h-planned">
+    <h2 id="h-planned">預計幾點走？</h2>
+    <p class="sub">入你大約預計走嘅時間：差唔多到嗰陣（前 15 分鐘同到時，頁面開住）會提你做收工清單，仲即刻計俾你睇嗰個時間走要補幾多鐘、或者有幾多 OT（連同一糧期 OT 抵銷欠鐘）。</p>
+    <div class="row">
+      <div>
+        <label class="field" for="plannedLeave">預計走時間</label>
+        <input type="time" id="plannedLeave">
+      </div>
+      <div style="align-self:end">
+        <button class="btn btn-small" id="plannedClear" type="button">清除預計時間</button>
+      </div>
+    </div>
+    <div id="plannedResult" aria-live="polite"></div>
+  </section>
+
+  <!-- 5. 收工清單 -->
+  <section class="card" id="checklistCard" aria-labelledby="h-checklist">
+    <h2 id="h-checklist">收工清單</h2>
+    <p class="sub">揀今日係邊種情況，逐樣剔晒先走。 <span id="checkProgressText"></span></p>
+    <div class="scenario-row" role="group" aria-label="收工情況">
+      <button class="scenario-chip" type="button" data-scenario="1" aria-pressed="true">唔係最後走</button>
+      <button class="scenario-chip" type="button" data-scenario="2" aria-pressed="false">房最後一個</button>
+      <button class="scenario-chip" type="button" data-scenario="3" aria-pressed="false">公司最後一個</button>
+    </div>
+    <p class="sub" id="scenarioHint"></p>
+    <div class="progress" aria-hidden="true"><div id="checkProgressBar"></div></div>
+    <div id="checklist"></div>
+    <div class="all-done" id="allDone">全部搞掂，可以走啦！</div>
+    <div class="add-row">
+      <input type="text" id="newCheckItem" placeholder="加自己嘅項目，例如：鎖房門" aria-label="新清單項目">
+      <button class="btn btn-primary" id="addCheckItem" type="button">加入</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-small" id="resetChecklist" type="button">重新嚟過（取消所有剔）</button>
+    </div>
+  </section>
+
+  </div>
+  <div class="tab-panel" data-panel="ot" hidden>
+  <!-- 3. 補鐘 -->
+  <section class="card" aria-labelledby="h-makeup">
+    <h2 id="h-makeup">補鐘點計？</h2>
+    <p class="sub">遲咗返，可以今日留返，或者聽日補。</p>
+    <div class="segmented" role="group" aria-label="補鐘方式">
+      <button type="button" id="modeToday" aria-pressed="true">今日補返<br><span style="font-weight:500;font-size:.8rem">留到應走時間</span></button>
+      <button type="button" id="modeTomorrow" aria-pressed="false">聽日補<br><span style="font-weight:500;font-size:.8rem" id="modeTomorrowSub">今日 17:45 走先</span></button>
+    </div>
+    <div id="makeupResult" aria-live="polite"></div>
+    <div class="note" id="makeupAssumption"></div>
+    <details>
+      <summary>改補鐘計法</summary>
+      <div class="settings-grid">
+        <div>
+          <label class="field" for="minMakeup">聽日最少補（分鐘）</label>
+          <input type="number" id="minMakeup" value="15" min="0" step="5" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="makeupStep">每級（分鐘）</label>
+          <input type="number" id="makeupStep" value="15" min="1" step="5" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="tomorrowArrival">聽日預計幾點返？</label>
+          <input type="time" id="tomorrowArrival" value="09:00">
+        </div>
+      </div>
+    </details>
+  </section>
+
+  <!-- 4. OT -->
+  <section class="card" aria-labelledby="h-ot">
+    <h2 id="h-ot">OT 計錢 <span class="ot-badge">按時間自動計OT（未申請）</span></h2>
+    <p class="sub">按實際時間自動估算，未申請唔代表公司會出；留多 30 分鐘先計，之後每 15 分鐘一級。</p>
+    <div>
+      <label class="field" for="actualLeave">實際幾點走？</label>
+      <input type="time" id="actualLeave">
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-small" id="leaveNow" type="button">而家走</button>
+      <button class="btn btn-small" id="leaveClear" type="button">清除走時間</button>
+    </div>
+    <div id="otResult" aria-live="polite"></div>
+    <details>
+      <summary>時薪、月薪同強積金設定</summary>
+      <div class="settings-grid">
+        <div>
+          <label class="field" for="hourly">OT 時薪（HK$，未申請估算用）</label>
+          <input type="number" id="hourly" value="120" min="0" step="1" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="salary">月薪（HK$）</label>
+          <input type="number" id="salary" value="24000" min="0" step="100" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="mpfRate">強積金供款（%）</label>
+          <input type="number" id="mpfRate" value="5" min="0" max="100" step="0.5" inputmode="decimal">
+        </div>
+      </div>
+      <p class="sub" style="margin:6px 0 0">公司要申請咗先計正式 OT；呢度唔跟公司表嘅 O.T. Hours 欄，只按實際返工／走時間估算。強積金按有關入息上限 HK$30,000 計：月薪 HK$24,000 未超上限，按時間自動計OT（未申請）嗰部分僱員、僱主各供 5%（直至月薪加 OT 達 HK$30,000 為止）。</p>
+    </details>
+  </section>
+
+  </div>
+  <div class="tab-panel" data-panel="records" hidden>
+  <!-- 6. 紀錄（可補入之前日子） -->
+  <section class="card" id="recordsCard" aria-labelledby="h-records">
+    <h2 id="h-records">每日紀錄（可補入之前日子） <span class="ot-badge">按時間自動計OT（未申請）</span></h2>
+    <p class="sub">揀日期、入返工同實際走時間，按時間自動計應走時間、OT（未申請）同強積金。紀錄存喺呢部機嘅瀏覽器，閂咗再開都仲喺度；換機或清瀏覽器資料前，記得匯出 CSV 備份。</p>
+    <div class="import-box">
+      <h3>匯入 Excel 考勤表</h3>
+      <p class="sub">公司 Attendance Report（.xlsx / .xls）直接入嚟計：自動讀日期、In / Out（Manual In / Out 有值會優先），Remarks 寫住冬至、平安夜、除夕或提早下班會自動當特別放工。<strong>唔會讀公司表嘅 O.T. Hours 欄</strong>（嗰欄係申請咗先計嘅正式 OT，就算寫 0 都唔跟）；OT 一律按實際 In / Out 時間自動計，標示做「按時間自動計OT（未申請）」。檔案只喺呢部機解析，唔會上傳；入之前會俾你預覽確認。</p>
+      <label class="btn btn-primary" for="importExcelFile" style="cursor:pointer">揀 Excel 檔案</label>
+      <input type="file" id="importExcelFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
+      <div class="import-preview" id="importPreview" aria-live="polite"></div>
+    </div>
+    <div class="row3">
+      <div>
+        <label class="field" for="recDate">日期</label>
+        <input type="date" id="recDate">
+      </div>
+      <div>
+        <label class="field" for="recArrival">返工時間</label>
+        <input type="time" id="recArrival" value="09:00">
+      </div>
+      <div>
+        <label class="field" for="recLeave">實際走時間</label>
+        <input type="time" id="recLeave">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <div>
+        <label class="field" for="recSpecial">嗰日放工安排</label>
+        <select id="recSpecial">
+          <option value="none" selected>普通日 17:45</option>
+          <option value="dongzhi">冬至 16:30</option>
+          <option value="christmasEve">平安夜 16:30</option>
+          <option value="newYearEve">除夕 16:30</option>
+          <option value="custom">自訂時間</option>
+        </select>
+      </div>
+      <div id="recCustomWrap" hidden>
+        <label class="field" for="recCustomTime">自訂放工時間</label>
+        <input type="time" id="recCustomTime" value="16:30">
+      </div>
+      <div id="recLateAddsWrap" hidden>
+        <label class="field" for="recLateAdds">遲到照加？</label>
+        <select id="recLateAdds">
+          <option value="yes" selected>照加</option>
+          <option value="no">唔加</option>
+        </select>
+      </div>
+    </div>
+    <div class="preview" id="recPreview" aria-live="polite"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="addRecord" type="button">加入紀錄</button>
+      <button class="btn" id="cancelEdit" type="button" hidden>取消修改</button>
+      <button class="btn btn-small" id="fillFromToday" type="button">用上面今日時間填入</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-small" id="exportCsv" type="button">匯出 CSV</button>
+      <label class="btn btn-small" for="importCsvFile" style="cursor:pointer">匯入 CSV</label>
+      <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden>
+      <button class="btn btn-small" id="copySummary" type="button">複製呢期糧期總結</button>
+    </div>
+    <div class="status" id="recordStatus" aria-live="polite"></div>
+    <div id="recordList"></div>
+  </section>
+
+  </div>
+  <div class="tab-panel" data-panel="pay" hidden>
+  <!-- 2. 糧期 -->
+  <section class="card" aria-labelledby="h-pay">
+    <div class="pay-head">
+      <h2 id="h-pay">糧期 <span class="ot-badge">OT：按時間自動計（未申請）</span></h2>
+      <div class="pay-nav">
+        <button class="mini-btn" id="periodPrev" type="button">‹ 上一期</button>
+        <button class="mini-btn" id="periodCurrent" type="button">今期</button>
+        <button class="mini-btn" id="periodNext" type="button">下一期 ›</button>
+      </div>
+    </div>
+    <div id="paySummary" aria-live="polite"></div>
+    <div id="doublePayBox"></div>
+    <details>
+      <summary>改糧期日期設定</summary>
+      <div class="settings-grid">
+        <div>
+          <label class="field" for="normalCutoffDay">平時每月幾號截數</label>
+          <input type="number" id="normalCutoffDay" value="18" min="1" max="31" step="1" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="paydayDay">出糧日（截數後下個月幾號）</label>
+          <input type="number" id="paydayDay" value="7" min="1" max="31" step="1" inputmode="numeric">
+        </div>
+        <div>
+          <label class="field" for="specialCutoff1">特別截數日 1</label>
+          <input type="date" id="specialCutoff1" value="2026-12-11">
+        </div>
+        <div>
+          <label class="field" for="specialCutoff2">特別截數日 2</label>
+          <input type="date" id="specialCutoff2" value="2027-01-18">
+        </div>
+        <div>
+          <label class="field" for="specialCutoff3">特別截數日 3（可留空）</label>
+          <input type="date" id="specialCutoff3" value="">
+        </div>
+        <div>
+          <label class="field" for="specialPayday1Cutoff">特別出糧日 1：邊期截數日</label>
+          <input type="date" id="specialPayday1Cutoff" value="2027-01-18">
+        </div>
+        <div>
+          <label class="field" for="specialPayday1Date">特別出糧日 1：出糧日期</label>
+          <input type="date" id="specialPayday1Date" value="2027-01-27">
+        </div>
+        <div>
+          <label class="field" for="specialPayday2Cutoff">特別出糧日 2：邊期截數日（可留空）</label>
+          <input type="date" id="specialPayday2Cutoff" value="">
+        </div>
+        <div>
+          <label class="field" for="specialPayday2Date">特別出糧日 2：出糧日期（可留空）</label>
+          <input type="date" id="specialPayday2Date" value="">
+        </div>
+        <div>
+          <label class="field" for="doublePayDate">年終雙糧日期</label>
+          <input type="date" id="doublePayDate" value="2026-12-31">
+        </div>
+        <div>
+          <label class="field" for="doublePayAmount">雙糧全額（足一年，HK$）</label>
+          <input type="number" id="doublePayAmount" value="24000" min="0" step="100" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="doubleProMonths">雙糧按比例月數</label>
+          <input type="number" id="doubleProMonths" value="6" min="0" max="12" step="0.5" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="doubleProTotal">雙糧全年總月數</label>
+          <input type="number" id="doubleProTotal" value="12" min="1" step="1" inputmode="decimal">
+        </div>
+        <div>
+          <label class="field" for="doubleMpfMode">雙糧強積金計法</label>
+          <select id="doubleMpfMode">
+            <option value="capped" selected>計入有關入息，受每月上限封頂</option>
+            <option value="none">雙糧唔扣強積金</option>
+            <option value="full">雙糧全額扣 5%，無上限</option>
+          </select>
+        </div>
+      </div>
+      <p class="sub" style="margin:6px 0 0">特別截數日會取代嗰個月嘅平時截數日（例：2026 年 12 月 11 號截糧，下一期由 12 月 12 號去到 2027 年 1 月 18 號截數、1 月 27 號出糧；2 月起恢復每月 18 號截數）。特別出糧日嗰期唔跟「截數後下個月出糧」嘅平時規則，上面可改。改完即刻生效，設定會存喺呢部機。</p>
+    </details>
+  </section>
+
+  </div>
+  <div class="tab-panel" data-panel="holiday" hidden>
   <!-- 公眾假期 -->
   <section class="card" id="holidayCard" aria-labelledby="h-holiday">
     <h2 id="h-holiday">香港公眾假期</h2>
@@ -472,250 +738,8 @@
     </details>
   </section>
 
-  <!-- 2. 糧期 -->
-  <section class="card" aria-labelledby="h-pay">
-    <div class="pay-head">
-      <h2 id="h-pay">糧期 <span class="ot-badge">OT：按時間自動計（未申請）</span></h2>
-      <div class="pay-nav">
-        <button class="mini-btn" id="periodPrev" type="button">‹ 上一期</button>
-        <button class="mini-btn" id="periodCurrent" type="button">今期</button>
-        <button class="mini-btn" id="periodNext" type="button">下一期 ›</button>
-      </div>
-    </div>
-    <div id="paySummary" aria-live="polite"></div>
-    <div id="doublePayBox"></div>
-    <details>
-      <summary>改糧期日期設定</summary>
-      <div class="settings-grid">
-        <div>
-          <label class="field" for="normalCutoffDay">平時每月幾號截數</label>
-          <input type="number" id="normalCutoffDay" value="18" min="1" max="31" step="1" inputmode="numeric">
-        </div>
-        <div>
-          <label class="field" for="paydayDay">出糧日（截數後下個月幾號）</label>
-          <input type="number" id="paydayDay" value="7" min="1" max="31" step="1" inputmode="numeric">
-        </div>
-        <div>
-          <label class="field" for="specialCutoff1">特別截數日 1</label>
-          <input type="date" id="specialCutoff1" value="2026-12-11">
-        </div>
-        <div>
-          <label class="field" for="specialCutoff2">特別截數日 2</label>
-          <input type="date" id="specialCutoff2" value="2027-01-18">
-        </div>
-        <div>
-          <label class="field" for="specialCutoff3">特別截數日 3（可留空）</label>
-          <input type="date" id="specialCutoff3" value="">
-        </div>
-        <div>
-          <label class="field" for="specialPayday1Cutoff">特別出糧日 1：邊期截數日</label>
-          <input type="date" id="specialPayday1Cutoff" value="2027-01-18">
-        </div>
-        <div>
-          <label class="field" for="specialPayday1Date">特別出糧日 1：出糧日期</label>
-          <input type="date" id="specialPayday1Date" value="2027-01-27">
-        </div>
-        <div>
-          <label class="field" for="specialPayday2Cutoff">特別出糧日 2：邊期截數日（可留空）</label>
-          <input type="date" id="specialPayday2Cutoff" value="">
-        </div>
-        <div>
-          <label class="field" for="specialPayday2Date">特別出糧日 2：出糧日期（可留空）</label>
-          <input type="date" id="specialPayday2Date" value="">
-        </div>
-        <div>
-          <label class="field" for="doublePayDate">年終雙糧日期</label>
-          <input type="date" id="doublePayDate" value="2026-12-31">
-        </div>
-        <div>
-          <label class="field" for="doublePayAmount">雙糧全額（足一年，HK$）</label>
-          <input type="number" id="doublePayAmount" value="24000" min="0" step="100" inputmode="decimal">
-        </div>
-        <div>
-          <label class="field" for="doubleProMonths">雙糧按比例月數</label>
-          <input type="number" id="doubleProMonths" value="6" min="0" max="12" step="0.5" inputmode="decimal">
-        </div>
-        <div>
-          <label class="field" for="doubleProTotal">雙糧全年總月數</label>
-          <input type="number" id="doubleProTotal" value="12" min="1" step="1" inputmode="decimal">
-        </div>
-        <div>
-          <label class="field" for="doubleMpfMode">雙糧強積金計法</label>
-          <select id="doubleMpfMode">
-            <option value="capped" selected>計入有關入息，受每月上限封頂</option>
-            <option value="none">雙糧唔扣強積金</option>
-            <option value="full">雙糧全額扣 5%，無上限</option>
-          </select>
-        </div>
-      </div>
-      <p class="sub" style="margin:6px 0 0">特別截數日會取代嗰個月嘅平時截數日（例：2026 年 12 月 11 號截糧，下一期由 12 月 12 號去到 2027 年 1 月 18 號截數、1 月 27 號出糧；2 月起恢復每月 18 號截數）。特別出糧日嗰期唔跟「截數後下個月出糧」嘅平時規則，上面可改。改完即刻生效，設定會存喺呢部機。</p>
-    </details>
-  </section>
-
-  <!-- 3. 補鐘 -->
-  <section class="card" aria-labelledby="h-makeup">
-    <h2 id="h-makeup">補鐘點計？</h2>
-    <p class="sub">遲咗返，可以今日留返，或者聽日補。</p>
-    <div class="segmented" role="group" aria-label="補鐘方式">
-      <button type="button" id="modeToday" aria-pressed="true">今日補返<br><span style="font-weight:500;font-size:.8rem">留到應走時間</span></button>
-      <button type="button" id="modeTomorrow" aria-pressed="false">聽日補<br><span style="font-weight:500;font-size:.8rem" id="modeTomorrowSub">今日 17:45 走先</span></button>
-    </div>
-    <div id="makeupResult" aria-live="polite"></div>
-    <div class="note" id="makeupAssumption"></div>
-    <details>
-      <summary>改補鐘計法</summary>
-      <div class="settings-grid">
-        <div>
-          <label class="field" for="minMakeup">聽日最少補（分鐘）</label>
-          <input type="number" id="minMakeup" value="15" min="0" step="5" inputmode="numeric">
-        </div>
-        <div>
-          <label class="field" for="makeupStep">每級（分鐘）</label>
-          <input type="number" id="makeupStep" value="15" min="1" step="5" inputmode="numeric">
-        </div>
-        <div>
-          <label class="field" for="tomorrowArrival">聽日預計幾點返？</label>
-          <input type="time" id="tomorrowArrival" value="09:00">
-        </div>
-      </div>
-    </details>
-  </section>
-
-  <!-- 4. OT -->
-  <section class="card" aria-labelledby="h-ot">
-    <h2 id="h-ot">OT 計錢 <span class="ot-badge">按時間自動計OT（未申請）</span></h2>
-    <p class="sub">按實際時間自動估算，未申請唔代表公司會出；留多 30 分鐘先計，之後每 15 分鐘一級。</p>
-    <div>
-      <label class="field" for="actualLeave">實際幾點走？</label>
-      <input type="time" id="actualLeave">
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-small" id="leaveNow" type="button">而家走</button>
-      <button class="btn btn-small" id="leaveClear" type="button">清除走時間</button>
-    </div>
-    <div id="otResult" aria-live="polite"></div>
-    <details>
-      <summary>時薪、月薪同強積金設定</summary>
-      <div class="settings-grid">
-        <div>
-          <label class="field" for="hourly">OT 時薪（HK$，未申請估算用）</label>
-          <input type="number" id="hourly" value="120" min="0" step="1" inputmode="decimal">
-        </div>
-        <div>
-          <label class="field" for="salary">月薪（HK$）</label>
-          <input type="number" id="salary" value="24000" min="0" step="100" inputmode="decimal">
-        </div>
-        <div>
-          <label class="field" for="mpfRate">強積金供款（%）</label>
-          <input type="number" id="mpfRate" value="5" min="0" max="100" step="0.5" inputmode="decimal">
-        </div>
-      </div>
-      <p class="sub" style="margin:6px 0 0">公司要申請咗先計正式 OT；呢度唔跟公司表嘅 O.T. Hours 欄，只按實際返工／走時間估算。強積金按有關入息上限 HK$30,000 計：月薪 HK$24,000 未超上限，按時間自動計OT（未申請）嗰部分僱員、僱主各供 5%（直至月薪加 OT 達 HK$30,000 為止）。</p>
-    </details>
-  </section>
-
-  <!-- 4b. 預計走時間 -->
-  <section class="card" aria-labelledby="h-planned">
-    <h2 id="h-planned">預計幾點走？</h2>
-    <p class="sub">入你大約預計走嘅時間：差唔多到嗰陣（前 15 分鐘同到時，頁面開住）會提你做收工清單，仲即刻計俾你睇嗰個時間走要補幾多鐘、或者有幾多 OT（連同一糧期 OT 抵銷欠鐘）。</p>
-    <div class="row">
-      <div>
-        <label class="field" for="plannedLeave">預計走時間</label>
-        <input type="time" id="plannedLeave">
-      </div>
-      <div style="align-self:end">
-        <button class="btn btn-small" id="plannedClear" type="button">清除預計時間</button>
-      </div>
-    </div>
-    <div id="plannedResult" aria-live="polite"></div>
-  </section>
-
-  <!-- 5. 收工清單 -->
-  <section class="card" id="checklistCard" aria-labelledby="h-checklist">
-    <h2 id="h-checklist">收工清單</h2>
-    <p class="sub">揀今日係邊種情況，逐樣剔晒先走。 <span id="checkProgressText"></span></p>
-    <div class="scenario-row" role="group" aria-label="收工情況">
-      <button class="scenario-chip" type="button" data-scenario="1" aria-pressed="true">唔係最後走</button>
-      <button class="scenario-chip" type="button" data-scenario="2" aria-pressed="false">房最後一個</button>
-      <button class="scenario-chip" type="button" data-scenario="3" aria-pressed="false">公司最後一個</button>
-    </div>
-    <p class="sub" id="scenarioHint"></p>
-    <div class="progress" aria-hidden="true"><div id="checkProgressBar"></div></div>
-    <div id="checklist"></div>
-    <div class="all-done" id="allDone">全部搞掂，可以走啦！</div>
-    <div class="add-row">
-      <input type="text" id="newCheckItem" placeholder="加自己嘅項目，例如：鎖房門" aria-label="新清單項目">
-      <button class="btn btn-primary" id="addCheckItem" type="button">加入</button>
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-small" id="resetChecklist" type="button">重新嚟過（取消所有剔）</button>
-    </div>
-  </section>
-
-  <!-- 6. 紀錄（可補入之前日子） -->
-  <section class="card" id="recordsCard" aria-labelledby="h-records">
-    <h2 id="h-records">每日紀錄（可補入之前日子） <span class="ot-badge">按時間自動計OT（未申請）</span></h2>
-    <p class="sub">揀日期、入返工同實際走時間，按時間自動計應走時間、OT（未申請）同強積金。紀錄存喺呢部機嘅瀏覽器，閂咗再開都仲喺度；換機或清瀏覽器資料前，記得匯出 CSV 備份。</p>
-    <div class="import-box">
-      <h3>匯入 Excel 考勤表</h3>
-      <p class="sub">公司 Attendance Report（.xlsx / .xls）直接入嚟計：自動讀日期、In / Out（Manual In / Out 有值會優先），Remarks 寫住冬至、平安夜、除夕或提早下班會自動當特別放工。<strong>唔會讀公司表嘅 O.T. Hours 欄</strong>（嗰欄係申請咗先計嘅正式 OT，就算寫 0 都唔跟）；OT 一律按實際 In / Out 時間自動計，標示做「按時間自動計OT（未申請）」。檔案只喺呢部機解析，唔會上傳；入之前會俾你預覽確認。</p>
-      <label class="btn btn-primary" for="importExcelFile" style="cursor:pointer">揀 Excel 檔案</label>
-      <input type="file" id="importExcelFile" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
-      <div class="import-preview" id="importPreview" aria-live="polite"></div>
-    </div>
-    <div class="row3">
-      <div>
-        <label class="field" for="recDate">日期</label>
-        <input type="date" id="recDate">
-      </div>
-      <div>
-        <label class="field" for="recArrival">返工時間</label>
-        <input type="time" id="recArrival" value="09:00">
-      </div>
-      <div>
-        <label class="field" for="recLeave">實際走時間</label>
-        <input type="time" id="recLeave">
-      </div>
-    </div>
-    <div class="row" style="margin-top:10px">
-      <div>
-        <label class="field" for="recSpecial">嗰日放工安排</label>
-        <select id="recSpecial">
-          <option value="none" selected>普通日 17:45</option>
-          <option value="dongzhi">冬至 16:30</option>
-          <option value="christmasEve">平安夜 16:30</option>
-          <option value="newYearEve">除夕 16:30</option>
-          <option value="custom">自訂時間</option>
-        </select>
-      </div>
-      <div id="recCustomWrap" hidden>
-        <label class="field" for="recCustomTime">自訂放工時間</label>
-        <input type="time" id="recCustomTime" value="16:30">
-      </div>
-      <div id="recLateAddsWrap" hidden>
-        <label class="field" for="recLateAdds">遲到照加？</label>
-        <select id="recLateAdds">
-          <option value="yes" selected>照加</option>
-          <option value="no">唔加</option>
-        </select>
-      </div>
-    </div>
-    <div class="preview" id="recPreview" aria-live="polite"></div>
-    <div class="btn-row">
-      <button class="btn btn-primary" id="addRecord" type="button">加入紀錄</button>
-      <button class="btn" id="cancelEdit" type="button" hidden>取消修改</button>
-      <button class="btn btn-small" id="fillFromToday" type="button">用上面今日時間填入</button>
-    </div>
-    <div class="btn-row">
-      <button class="btn btn-small" id="exportCsv" type="button">匯出 CSV</button>
-      <label class="btn btn-small" for="importCsvFile" style="cursor:pointer">匯入 CSV</label>
-      <input type="file" id="importCsvFile" accept=".csv,text/csv" hidden>
-      <button class="btn btn-small" id="copySummary" type="button">複製呢期糧期總結</button>
-    </div>
-    <div class="status" id="recordStatus" aria-live="polite"></div>
-    <div id="recordList"></div>
-  </section>
-
+  </div>
+  <div class="tab-panel" data-panel="settings" hidden>
   <!-- 7. 提醒 -->
   <section class="card" aria-labelledby="h-remind">
     <h2 id="h-remind">收工提醒</h2>
@@ -726,6 +750,8 @@
     </div>
     <div class="status" id="notifyStatus" aria-live="polite"></div>
   </section>
+  <section class="card"><h2>點樣計？說明</h2><p class="sub" style="margin-bottom:6px">・官方 09:00 返工、17:45 放工；遲幾多返，遲幾多走，早到都係 17:45 走。<br>・冬至／平安夜／除夕 16:30 提早放工（遲到照加可開關）。<br>・OT：留多至少 30 分鐘先計，之後每 15 分鐘一級，HK$120／小時，扣 MPF 5% 估算；公司正式 OT 要申請，呢度係按時間自動計（未申請）。<br>・補鐘：欠鐘先用同一糧期累積 OT 抵銷（抵銷咗唔計錢），唔夠要補，最少 15 分鐘一級；唔補會按月薪÷當月日數÷7.75 扣薪估算。<br>・糧期：通常每月 18 號截數、翌月 7 號出糧（特別糧期喺「糧期」頁設定入面改）。<br>・紀錄同設定只存喺呢部機嘅瀏覽器，唔會上載；換機前記得喺「紀錄」頁匯出 CSV 備份。</p></section>
+  </div>
 </main>
 
 <div class="bottombar">
@@ -1748,7 +1774,7 @@
     $("cancelEdit").hidden = false;
     renderRecordPreview();
     setRecordStatus("編輯緊 "+r.date+" 嘅紀錄，改完撳「保存修改」。", false);
-    $("recordsCard").scrollIntoView({behavior:"smooth", block:"start"});
+    if(window.__showTab)window.__showTab("records"); $("recordsCard").scrollIntoView({behavior:"smooth", block:"start"});
   }
   function cancelEdit(){
     state.editingDate = null;
@@ -2044,7 +2070,7 @@
     $("cancelLeaveEdit").hidden = false;
     renderLeave();
     $("leaveStatus").textContent = "編輯緊 "+r.date+" "+LEAVE_TYPES[r.type]+"，改完撳「保存假期修改」。";
-    $("leaveCard").scrollIntoView({behavior:"smooth", block:"start"});
+    if(window.__showTab)window.__showTab("holiday"); $("leaveCard").scrollIntoView({behavior:"smooth", block:"start"});
   }
 
   function renderAll(){
@@ -2558,7 +2584,7 @@
     renderAll();
     setRecordStatus("Excel 匯入完成：新增 "+added+" 日"+(overwritten?"、覆蓋 "+overwritten+" 日":"")+
       "。呢批"+OT_LABEL+" "+fmtDur(otMins)+"，估算實收 "+fmtMoney(net)+"（唔跟公司 O.T. Hours 欄，申請獲批先係正式 OT）；糧期已切去嗰期，上面睇到總數。", false);
-    $("recordsCard").scrollIntoView({behavior:"smooth", block:"start"});
+    if(window.__showTab)window.__showTab("records"); $("recordsCard").scrollIntoView({behavior:"smooth", block:"start"});
   }
 
   /* ---------- events ---------- */
@@ -2874,7 +2900,7 @@
   $("bannerDismiss").addEventListener("click", function(){ $("banner").className="banner"; });
   function goChecklist(){
     $("banner").className="banner";
-    $("checklistCard").scrollIntoView({behavior:"smooth", block:"start"});
+    if(window.__showTab)window.__showTab("today"); $("checklistCard").scrollIntoView({behavior:"smooth", block:"start"});
   }
   $("bannerChecklist").addEventListener("click", goChecklist);
   $("barChecklist").addEventListener("click", goChecklist);
@@ -2897,6 +2923,25 @@
   renderAll();
   notifyStatusText();
   setInterval(tick, 1000);
+})();
+</script>
+<script>
+(function(){
+  var KEY="shou-gong-zhu-shou-tab";
+  function show(name, scroll){
+    var ok=false;
+    document.querySelectorAll("[data-panel]").forEach(function(el){ var on=el.getAttribute("data-panel")===name; el.hidden=!on; if(on)ok=true; });
+    if(!ok){ name="today"; document.querySelectorAll("[data-panel]").forEach(function(el){ el.hidden=el.getAttribute("data-panel")!=="today"; }); }
+    document.querySelectorAll(".tab-btn").forEach(function(b){ b.setAttribute("aria-selected", b.getAttribute("data-tab")===name ? "true":"false"); });
+    try{ localStorage.setItem(KEY,name); }catch(e){}
+    if(scroll) window.scrollTo({top:0,behavior:"smooth"});
+  }
+  window.__showTab=function(name){ show(name,false); };
+  document.querySelectorAll(".tab-btn").forEach(function(b){ b.addEventListener("click",function(){ show(b.getAttribute("data-tab"),true); }); });
+  var start="today";
+  try{ start=localStorage.getItem(KEY)||"today"; }catch(e){}
+  if(location.hash){ var h=location.hash.slice(1); if(document.querySelector('[data-panel="'+h+'"]')) start=h; }
+  show(start,false);
 })();
 </script>
 </body>
