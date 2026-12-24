@@ -74,6 +74,18 @@ a.card:hover{border-color:var(--dim)}
 @media (min-width:720px){.grid{grid-template-columns:1fr 1fr}}
 .grid h3{font-size:19px}
 .grid p.snip{font-size:14.5px}
+.pub-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+@media (min-width:900px){.pub-grid{grid-template-columns:repeat(3,1fr)}}
+.pub{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.pub h3{margin:0;font-size:21px}
+.pub h3 a{color:inherit;text-decoration:none}
+.pub h3 a:hover{text-decoration:underline}
+.pub .kind{margin:16px 0 6px;font-size:13px;font-weight:800;letter-spacing:.08em}
+.pub ul{margin:0;padding:0;list-style:none}
+.pub li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--border);line-height:1.55;font-size:15px}
+.pub li:first-child{border-top:none}
+.pub time{flex:0 0 auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;padding-top:2px}
+.pub .none{color:var(--dim)}
 .prompt-list{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
 @media (min-width:720px){.prompt-list{grid-template-columns:1fr 1fr}}
 .prompt-list li{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
@@ -221,31 +233,53 @@ var SECTIONS = [
     ]
   },
   {
-    key:"publishers", label:"出版社動態", subtitle:"跟教圖、現代、齡記學科網站「最新消息」・2026年12月24日查閱", accent:"#9c3d54",
+    key:"publishers", label:"出版社動態", subtitle:"分開講工作紙同試題庫・跟教圖、現代、齡記官網「最新消息」・2026年12月24日查閱・不包括重印兼訂正、勘誤表等非日常更新", accent:"#9c3d54",
+    publishers:[
+      {name:"教圖《新視野》", url:"https://csdsenior-c.hkep.com/home",
+       questionBank:[
+         ["12月15日","時事模擬試題85：國際刑警組織第94屆全體大會在香港舉行"],
+         ["12月4日","模擬試卷44（中六級）"],
+         ["12月3日","模擬試卷43（中五級）"],
+         ["12月2日","模擬試卷42（中四級）"],
+         ["12月1日","時事模擬試題84：個人資料外洩對市民的影響"],
+         ["11月16日","時事模擬試題83：進口博覽會體現香港超級聯繫人角色"],
+         ["11月2日","時事模擬試題82：法治精神與香港的法治實踐"]
+       ],
+       worksheets:[
+         ["近期","未見新工作紙，最新消息全係試題庫"],
+         ["4月14日","增潤練習：「十五五」規劃補充資料、國家安全補充資料"]
+       ]},
+      {name:"現代教育研究社", url:"https://www.mers.hk/platform/csd/news.php",
+       questionBank:[
+         ["12月22日","主題1、主題2模擬試卷005：英文版新增、中文版更新（中文版11月25日已新增）"],
+         ["11月11日","主題3模擬試卷005：英文版新增、中文版更新（中文版11月3日已新增）"],
+         ["9月28日","文憑試模擬試卷（2027年）001、002中文版新增；英文版10月2日、8日新增"]
+       ],
+       worksheets:[
+         ["11月18日","主題影片工作紙（主題1課題1第2–6章）：中英文版各新增20個檔案"],
+         ["3月25日","3分鐘動畫工作紙（主題1至3）：新增20個檔案"]
+       ]},
+      {name:"齡記《新里程》", url:"https://csd.lingkee.com/",
+       questionBank:[
+         ["10月30日","中六應試資源—跨主題模擬試卷（2026/27學年第1份）：香港世界大學排名、中國鐵路發展、智能手機及跨國企業"],
+         ["9月30日","評估資源—資料回應題 主題1、2、3（2026/27學年第1批）：皇崗口岸區港方口岸區正式成立／中國航天事業及香港參與／金磚國家20周年"]
+       ],
+       worksheets:[
+         ["9月11日","課堂資源—課本資訊更新補充資料：「十五五」規劃"]
+       ]}
+    ],
     items:[
-      {source:"現代教育研究社・最新消息", date:"2026年12月22日",
-       title:"現代：主題1、主題2模擬試卷005更新，中英文版檔案齊上載",
-       snippet:"12月22日新增 Theme 1、Theme 2 Mock Examination Paper 005 檔案8個，並更新主題1、主題2模擬試卷005檔案8個；中文版主題1、2模擬試卷005已於11月25日先行上載。",
-       url:"https://www.mers.hk/platform/csd/news.php"},
-      {source:"教圖《新視野》・最新消息", date:"2026年12月15日",
-       title:"教圖：時事模擬試題85「國際刑警組織第94屆全體大會在香港舉行」",
-       snippet:"試題庫12月連出：1日試題84「個人資料外洩對市民的影響」，2至4日模擬試卷42（中四級）、43（中五級）、44（中六級），15日再加試題85。",
+      {source:"教圖《新視野》・試題庫", date:"2026年12月15日",
+       title:"教圖試題庫：時事模擬試題85、模擬試卷42至44",
+       snippet:"試題庫：12月15日時事模擬試題85「國際刑警組織第94屆全體大會在香港舉行」，12月1至4日時事試題84及模擬試卷42（中四）、43（中五）、44（中六）。工作紙：近期未見新工作紙。",
        url:"https://csdsenior-c.hkep.com/home"},
-      {source:"齡記《新里程》・最新消息", date:"2026年11月26日",
-       title:"齡記：《新里程公民與社會發展》勘誤表已經上載",
-       snippet:"齡記學科網站最新消息首項為11月26日上載勘誤表；另提醒主題1至3地圖繪製以自然資源部監製的「中國地圖」為標準。",
-       url:"https://csd.lingkee.com/"},
-      {source:"現代教育研究社・最新消息", date:"2026年11月18至19日",
-       title:"現代：重印兼訂正資料更新及勘誤表上載，電子課本同步更新",
-       snippet:"11月18日新增重印兼訂正《現代公民與社會發展》主題1至3資料更新及勘誤表（中、英文各3個檔案）及主題1課題1主題影片工作紙；19日更新主題3課題2互動電子課本。",
+      {source:"現代教育研究社・試題庫／工作紙", date:"2026年12月22日",
+       title:"現代試題庫：主題1至3模擬試卷005；工作紙：主題影片工作紙",
+       snippet:"試題庫：主題1、2模擬試卷005英文版12月22日新增，主題3模擬試卷005英文版11月11日新增。工作紙：11月18日新增主題影片工作紙（主題1課題1第2–6章）中英文各20個檔案。",
        url:"https://www.mers.hk/platform/csd/news.php"},
-      {source:"教圖《新視野》・最新消息", date:"2026年11月2至16日",
-       title:"教圖：試題83講進口博覽會、試題82講法治精神",
-       snippet:"11月16日時事模擬試題83「進口博覽會體現香港超級聯繫人角色」，11月2日試題82「法治精神與香港的法治實踐」；10月2日試題80講香港五年規劃與「一國兩制」實踐。",
-       url:"https://csdsenior-c.hkep.com/home"},
-      {source:"齡記《新里程》・最新消息", date:"2026年9至10月",
-       title:"齡記：中六跨主題模擬試卷上載，另有「十五五」規劃補充教材",
-       snippet:"10月30日新增「中六應試資源—跨主題模擬試卷」（2026/27學年第1份），涵蓋香港世界大學排名、中國鐵路發展、智能手機及跨國企業；9月30日加資料回應題主題1至3第1批，9月11日新增「十五五」規劃課本資訊更新補充資料。",
+      {source:"齡記《新里程》・試題庫／課堂資源", date:"2026年10月30日",
+       title:"齡記試題庫：中六跨主題模擬試卷、資料回應題第1批",
+       snippet:"試題庫：10月30日中六跨主題模擬試卷（2026/27第1份），9月30日資料回應題主題1至3第1批。工作紙／課堂資源：9月11日「十五五」規劃補充資料。",
        url:"https://csd.lingkee.com/"}
     ]
   },
@@ -342,7 +376,19 @@ function render(){
   var s = sections[index];
   var html = '<article><div class="sec-head"><h2 class="serif" style="color:'+s.accent+'">'+esc(s.label)+'</h2>'
     + '<p>'+esc(s.subtitle)+'</p></div><div class="rule" style="background:'+s.accent+'"></div>';
-  if (s.items.length){
+  if (s.publishers){
+    html += '<div class="pub-grid">' + s.publishers.map(function(pub){
+      function list(rows){
+        return '<ul>' + rows.map(function(r){
+          return '<li><time>'+esc(r[0])+'</time><span'+(r[0]==="近期"?' class="none"':"")+'>'+esc(r[1])+'</span></li>';
+        }).join("") + '</ul>';
+      }
+      return '<section class="pub"><h3 class="serif"><a href="'+esc(pub.url)+'" target="_blank" rel="noreferrer">'+esc(pub.name)+' ↗</a></h3>'
+        + '<p class="kind" style="color:'+s.accent+'">試題庫</p>' + list(pub.questionBank)
+        + '<p class="kind" style="color:'+s.accent+'">工作紙</p>' + list(pub.worksheets)
+        + '</section>';
+    }).join("") + '</div>';
+  } else if (s.items.length){
     html += cardHtml(s.items[0], s.accent, true);
     if (s.items.length>1){
       html += '<div class="grid">' + s.items.slice(1).map(function(it){return cardHtml(it,s.accent,false);}).join("") + '</div>';
