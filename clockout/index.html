@@ -315,7 +315,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v4.0 三種收工情況版</span></h1>
+    <h1>收工助手 <span class="version">v4.1 預計走時間版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -614,6 +614,22 @@
     </details>
   </section>
 
+  <!-- 4b. 預計走時間 -->
+  <section class="card" aria-labelledby="h-planned">
+    <h2 id="h-planned">預計幾點走？</h2>
+    <p class="sub">入你大約預計走嘅時間：差唔多到嗰陣（前 15 分鐘同到時，頁面開住）會提你做收工清單，仲即刻計俾你睇嗰個時間走要補幾多鐘、或者有幾多 OT（連同一糧期 OT 抵銷欠鐘）。</p>
+    <div class="row">
+      <div>
+        <label class="field" for="plannedLeave">預計走時間</label>
+        <input type="time" id="plannedLeave">
+      </div>
+      <div style="align-self:end">
+        <button class="btn btn-small" id="plannedClear" type="button">清除預計時間</button>
+      </div>
+    </div>
+    <div id="plannedResult" aria-live="polite"></div>
+  </section>
+
   <!-- 5. 收工清單 -->
   <section class="card" id="checklistCard" aria-labelledby="h-checklist">
     <h2 id="h-checklist">收工清單</h2>
@@ -900,6 +916,8 @@
         leaveRecords: state.leaveRecords,
         checklist: state.checklist,
         checkScenario: state.checkScenario,
+        plannedLeave: $("plannedLeave") ? $("plannedLeave").value : "",
+        plannedDate: todayStr(),
         checklistDate: todayStr(),
         settings: settings
       }));
@@ -923,6 +941,7 @@
           days:Math.round(Number(r.days)*2)/2, note:String(r.note||"")};
       });
       if([1,2,3].indexOf(data.checkScenario)!==-1) state.checkScenario = data.checkScenario;
+      if(data.plannedLeave && data.plannedDate===todayStr() && $("plannedLeave")) $("plannedLeave").value = data.plannedLeave;
       if(Array.isArray(data.checklist) && data.checklist.length){
         var sameDay = data.checklistDate === todayStr();
         var saved = data.checklist.filter(function(i){ return i && i.text; });
@@ -1419,6 +1438,55 @@
       '<div class="kv"><span class="k">僱主強積金供款（參考，唔扣你錢）</span><span class="v">'+fmtMoney(m.mpfEmployer)+'</span></div>'+
       '<div class="kv"><span class="k">下一級</span><span class="v">留到 '+fmtTime(c.due+nextTier)+' 就按時間自動計 '+fmtDur(nextTier)+' OT（未申請）</span></div>')+
       '</div>';
+  }
+
+  /* ---------- rendering: planned leaving time ---------- */
+  function renderPlanned(c){
+    var box = $("plannedResult");
+    var planned = parseTime($("plannedLeave").value);
+    if(planned===null){
+      box.innerHTML = '<p class="sub" style="margin-top:8px">未入預計時間。入咗就會計：嗰個時間走，之後要補幾多鐘（用同一糧期 OT 抵銷之後），或者賺到幾多 OT。</p>';
+      return;
+    }
+    if(c.isOff){ box.innerHTML = '<div class="good-note">今日放假，預計 '+fmtTime(planned)+' 走唔會計補鐘／OT。</div>'; return; }
+    if(c.arrival===null){ box.innerHTML = '<div class="note"><strong>入埋返工時間</strong>先計到補鐘／OT。</div>'; return; }
+    var calc = calcRecord(c.arrival, planned, state.special, $("customSpecial").value, state.lateAdds, c.date);
+    var period = periodForDate(c.date);
+    var sim = recordsInPeriod(period).filter(function(r){ return r.date!==c.date; })
+      .concat([{date:c.date, owedMins:calc.owedMins, otMins:calc.otMins}]);
+    var off = offsetCalc(sim, period);
+    var diff = planned - c.due;
+    var head, rows = "";
+    rows += '<div class="kv"><span class="k">應走時間</span><span class="v">'+fmtTime(c.due)+'</span></div>';
+    rows += '<div class="kv"><span class="k">預計走</span><span class="v">'+fmtTime(planned)+'</span></div>';
+    if(diff < 0){
+      head = fmtTime(planned)+' 走：早走 '+fmtDur(-diff);
+      rows += '<div class="kv"><span class="k">今日欠鐘</span><span class="v">'+fmtDur(calc.owedMins)+'</span></div>';
+      rows += '<div class="kv"><span class="k">同一糧期累積 OT 抵銷（唔計錢）</span><span class="v">'+fmtDur(off.offset)+'</span></div>';
+      if(off.stillOwe>0){
+        rows += '<div class="kv total"><span class="k">抵銷之後仲欠，要補</span><span class="v">'+fmtDur(off.stillOwe)+'（補 '+fmtDur(off.required)+'，最少15分鐘一級）</span></div>';
+        rows += '<div class="kv"><span class="k">截數前唔補會扣薪約</span><span class="v">'+fmtMoney(off.deduction)+'</span></div>';
+      } else {
+        rows += '<div class="kv total"><span class="k">抵銷之後</span><span class="v">唔使補鐘</span></div>';
+      }
+      if(off.paidOt>0) rows += '<div class="kv"><span class="k">抵銷後剩計錢 OT（未申請）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+'</span></div>';
+    } else if(diff===0){
+      head = fmtTime(planned)+' 走：啱啱夠鐘';
+      rows += '<div class="kv total"><span class="k">補鐘／OT</span><span class="v">今日唔欠鐘、冇 OT</span></div>';
+      if(off.stillOwe>0) rows += '<div class="kv"><span class="k">同一糧期之前仲欠（抵銷後）</span><span class="v">'+fmtDur(off.stillOwe)+'，要補 '+fmtDur(off.required)+'</span></div>';
+    } else {
+      head = fmtTime(planned)+' 走：留多 '+fmtDur(diff);
+      if(calc.otMins===0){
+        rows += '<div class="kv total"><span class="k">OT（未申請）</span><span class="v">未夠30分鐘，暫時冇；留到 '+fmtTime(c.due+OT_THRESHOLD)+' 先開始計</span></div>';
+      } else {
+        rows += '<div class="kv"><span class="k">今日 OT（按時間自動計，未申請）</span><span class="v">'+fmtDur(calc.otMins)+'</span></div>';
+        if(off.offset>0) rows += '<div class="kv"><span class="k">用嚟抵銷同一糧期欠鐘（唔計錢）</span><span class="v">'+fmtDur(off.offset)+'</span></div>';
+        rows += '<div class="kv total"><span class="k">剩計錢 OT（未申請）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+'</span></div>';
+        if(off.stillOwe>0) rows += '<div class="kv"><span class="k">抵銷後仲欠，要補</span><span class="v">'+fmtDur(off.stillOwe)+'（補 '+fmtDur(off.required)+'）</span></div>';
+      }
+    }
+    box.innerHTML = '<div class="result"><div class="big">'+head+'</div>'+rows+
+      '<p class="sub" style="margin-top:7px">提醒：頁面開住嘅話，'+fmtTime(Math.max(0,planned-15))+' 同 '+fmtTime(planned)+' 會彈提示提你做收工清單（未剔嘅項目會列出嚟）。OT 係按時間自動計（未申請），申請獲批先係正式 OT。</p></div>';
   }
 
   /* ---------- rendering: pay period + double pay ---------- */
@@ -1985,6 +2053,7 @@
     renderPay();
     renderMakeup(c);
     renderOT(c);
+    renderPlanned(c);
     renderRecords();
     renderHolidays();
     renderLeave();
@@ -2036,9 +2105,20 @@
       cdValue.textContent = fmtDur(over);
       barSub.textContent = ot>0 ? "按時間自動計OT（未申請） "+fmtDur(ot) : "留多 "+fmtDur(OT_THRESHOLD-over)+" 先按時間自動計OT（未申請）";
     }
-    [["before15", c.due-15, "仲有 15 分鐘就到應走時間（"+fmtTime(c.due)+"），準備收工，記得睇清單！"],
-     ["due", c.due, "到應走時間啦（"+fmtTime(c.due)+"）！走之前逐樣剔收工清單。"]].forEach(function(r){
-      var key = c.date+"|"+c.due+"|"+r[0];
+    var planned = parseTime($("plannedLeave").value);
+    var reminders = [["before15", c.due-15, "仲有 15 分鐘就到應走時間（"+fmtTime(c.due)+"），準備收工，記得睇清單！"],
+     ["due", c.due, "到應走時間啦（"+fmtTime(c.due)+"）！走之前逐樣剔收工清單。"]];
+    if(planned!==null){
+      var todo = visibleChecklist().filter(function(i){ return !i.done; }).map(function(i){ return i.text; });
+      var todoText = todo.length ? "仲未做："+todo.join("、")+"。" : "清單全部剔晒，可以走啦！";
+      reminders = reminders.concat([
+        ["plannedBefore15", planned-15, "仲有 15 分鐘就到你預計走嘅時間（"+fmtTime(planned)+"），準備收工啦。"+todoText],
+        ["planned", planned, "到你預計走嘅時間啦（"+fmtTime(planned)+"）！"+todoText]
+      ]);
+      if(planned===c.due) reminders = reminders.filter(function(r){ return r[0]==="plannedBefore15"||r[0]==="planned"; });
+    }
+    reminders.forEach(function(r){
+      var key = c.date+"|"+c.due+"|"+($("plannedLeave").value||"")+"|"+r[0];
       if(nowMins >= r[1] && nowMins < r[1]+2 && !state.firedReminders[key]){
         state.firedReminders[key] = true;
         showBanner(r[2]);
@@ -2482,7 +2562,7 @@
   }
 
   /* ---------- events ---------- */
-  ["workDate","arrival","actualLeave","customSpecial"].forEach(function(id){
+  ["workDate","arrival","actualLeave","customSpecial","plannedLeave"].forEach(function(id){
     $(id).addEventListener("input", renderAll);
     $(id).addEventListener("change", renderAll);
   });
@@ -2503,6 +2583,8 @@
   $("arrivalNow").addEventListener("click", function(){ setNow("arrival"); });
   $("leaveNow").addEventListener("click", function(){ setNow("actualLeave"); });
   $("leaveClear").addEventListener("click", function(){ $("actualLeave").value=""; renderAll(); });
+  $("plannedLeave").addEventListener("change", saveStore);
+  $("plannedClear").addEventListener("click", function(){ $("plannedLeave").value=""; saveStore(); renderAll(); });
   $("example916").addEventListener("click", function(){
     $("arrival").value = "09:16";
     renderAll();
