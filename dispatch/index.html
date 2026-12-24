@@ -280,6 +280,7 @@
                 <li><strong>冇寫價錢：</strong>步行範圍外冇寫價錢嘅送貨單會自動派車隊。</li>
                 <li><strong>匯出檔名：</strong>按 Excel 入面嘅「到貨日期」命名（全部單 日期_a、車隊單 日期_d、步兵單 日期_w），唔係用出單日或者今日。</li>
                 <li><strong>訂單核對：</strong>匯入後會逐張對照加購齊唔齊——有手寫糖皮牌訊息但冇加購手寫牌（HK$20）、加購咗手寫牌但冇訊息、指定咗送貨時間但冇加購指定時間送貨（HK$50）、加購咗指定時間但冇寫明時間，都會喺單卡提醒，仲有合併好嘅回覆俾你複製（中文／英文／雙語）叫客人補付款／補訊息／補時間；兩樣都要補付會自動計合共金額。</li>
+                <li><strong>唔會睇漏欄位：</strong>Excel 有多個備註／留言／自訂訊息欄、第二個選項欄或者加購商品欄，全部會收埋入單卡貨品／備註（複製文字同列印版都有）；同一張單續行冇單號嗰啲貨會併返主單；匯出合併行會填返後面行先有嘅訊息欄。時間寫 12:00PM 即係中午 12 點，唔會當超出營業時間（1:00PM＝13:00，12:00AM＝凌晨）。</li>
                 <li><strong>其他特別問題：</strong>牌面超字數（中文 10 字／英文 25 字母）、多塊牌只得一個訊息、額外吉盒冇加購／冇寫款式、送貨冇地址／冇電話、自取誤加指定時間費、時間超出 09:00–19:30、備註提到取消／改期／改地址／退款／急單／唔好打電話，都會一齊提。判斷唔啱可以喺單卡撳「唔使提」忽略。</li>
                 <li><strong>唔儲存訂單：</strong>呢個公開網頁版唔會儲存訂單，重新整理頁面會清除，記得先匯出報表先離開。</li>
               </ul>
@@ -1121,6 +1122,18 @@
       function addonQty(o, re) {
         return addonItems(o, re).reduce(function (sum, it) { return sum + (it.qty || 1); }, 0);
       }
+      /* 未對應欄位入面同訂單內容有關嘅（備註／留言／訊息／自訂欄／加購等）
+         要顯示返出嚟，唔好淨係用嚟核對就收埋，費事睇漏 message／商品 */
+      function displayExtraText(o) {
+        var note = o.note || "", goods = o.goodsDisplay || "";
+        return String(o.extraText || "").split("；").filter(function (seg) {
+          if (!seg) return false;
+          var head = seg.split("：")[0];
+          if (!/備註|備注|留言|訊息|信息|message|remark|note|祝福|賀詞|牌面|名牌|糖皮|自訂|custom|instruction|要求|request|選項|option|商品|產品|貨品|product|item|加購|額外|吉盒|蠟燭|指定/i.test(head)) return false;
+          var value = seg.slice(head.length + 1);
+          return value && note.indexOf(value) < 0 && goods.indexOf(value) < 0;
+        }).join("；");
+      }
       function checkSourceText(o) {
         return [o.note || "", o.extraText || ""].filter(Boolean).join("；");
       }
@@ -1132,7 +1145,9 @@
           .replace(/[。．.，,、；;：:\s]+$/g, "")
           .trim();
         if (!t || /^(唔使|不用|不需要|冇|無|none|no|是|yes|要|加購|手寫|糖皮|指定時間|送貨|自取)$/i.test(t)) return "";
-        if (/指定時間|送貨地址|收件人|電話/.test(t)) return "";
+        if (/^(指定時間|送貨地址|收件人|電話)/.test(t)) return "";
+        t = t.replace(/\s*(指定時間|送貨|自取)\s*[:：].*$/, "").trim();
+        if (!t) return "";
         return t;
       }
       function plaqueInfo(o) {
@@ -1142,9 +1157,14 @@
           /(唔使|不用|不需要|唔要|不要|冇需要|無需要|no need)[^；;。]{0,8}(牌|名牌|message)/i.test(text) ||
           /(牌面|名牌|message)\s*[:：]\s*(唔使|不用|冇|無|none|no)(\s|；|;|$)/i.test(text);
         var message = "", m;
-        var labelled = (text + "；" + goods).match(
-          /(?:牌面(?:訊息|信息|文字)?|名牌(?:訊息|信息)?|糖皮牌(?:訊息|信息)?|手寫(?:糖皮)?牌(?:訊息|信息)?|plaque message|message)\s*[:：]\s*([^；;。\n|]+)/i);
-        if (labelled) message = cleanPlaqueMessage(labelled[1]);
+        /* 牌面訊息欄名寫法好多（牌面內容／祝福語／賀詞／手寫糖皮訊息名牌／
+           plaque text 等）全部認；逐個標籤試，唔好俾第一個空／唔使嘅標籤
+           遮住後面真訊息；訊息入面有句號都唔截斷，只停喺；／換行 */
+        var labelRe = /(?:牌面(?:訊息|信息|內容|文字)?|名牌(?:訊息|信息|內容)?|糖皮(?:訊息)?名牌|糖皮牌(?:訊息|信息|內容)?|手寫糖皮訊息名牌|手寫(?:糖皮)?牌(?:訊息|信息|內容)?|蛋糕牌(?:訊息|信息|內容)?|祝福語|賀詞|訊息內容|自訂訊息|plaque\s*(?:message|text|wording)|message\s*on\s*(?:the\s*)?(?:plaque|cake)|custom\s*message|message)\s*[:：]\s*([^；;\n|]+)/gi;
+        var labelSource = text + "；" + goods, lm;
+        while (!message && (lm = labelRe.exec(labelSource)) !== null) {
+          message = cleanPlaqueMessage(lm[1]);
+        }
         if (!message && (m = text.match(/(?:寫上|寫住|寫|write|print)\s*[:：]?\s*[「『“"]([^」』”"]+)[」』”"]/i))) {
           message = cleanPlaqueMessage(m[1]);
         }
@@ -1182,27 +1202,78 @@
         return { addonQty: Math.max(addonQty(o, PLAQUE_ITEM_RE), feeInExtra ? 1 : 0),
                  message: message, explicitNone: explicitNone, wants: wants };
       }
+      /* 時間解析：AM/PM 可以寫喺時間後面（12:00PM＝中午12點，唔係凌晨，
+         亦唔會超出營業時間；1:00PM＝13:00）或者前面（PM 12:00／下午12點）；
+         12:00AM＝凌晨00:00。時段寫法「9:00AM-12:00PM」逐個時間各自睇
+         自己嘅 AM/PM，唔會俾前一個時間嘅 AM 污染到後面嘅 12:00PM；
+         「11:00-12:00PM」「12:00-1:00PM」呢啲得一個 AM/PM 嘅時段，
+         會按先後推返另一個係上午定下午。 */
+      function meridiemOf(word) {
+        if (!word) return null;
+        var w = String(word).toLowerCase().replace(/\./g, "");
+        if (w === "pm" || /下午|晚上|夜晚|中午/.test(word)) return "pm";
+        if (w === "am" || /上午|早上|清晨|凌晨/.test(word)) return "am";
+        return null;
+      }
+      function applyMeridiem(h, meridiem) {
+        if (meridiem === "pm") return (h % 12) + 12;
+        if (meridiem === "am") return h % 12;
+        return h;
+      }
       function exactTimesIn(text) {
         var t = String(text || ""), out = [], m;
-        var re = /(\d{1,2})\s*[:：]\s*(\d{2})/g;
+        var re = /(\d{1,2})\s*[:：]\s*(\d{2})(\s*(?:a\.?m\.?|p\.?m\.?))?/gi;
         while ((m = re.exec(t)) !== null) {
           var h = Number(m[1]), min = Number(m[2]);
-          var before = t.slice(Math.max(0, m.index - 4), m.index);
-          if (/下午|晚上|夜晚|pm/i.test(before) && h < 12) h += 12;
-          if (/上午|早上|am/i.test(before) && h === 12) h = 0;
-          if (h <= 23 && min <= 59) out.push({ label: pad2(h) + ":" + pad2(min), minutes: h * 60 + min });
+          var meridiem = meridiemOf(m[3]);
+          if (!meridiem) {
+            var before = t.slice(Math.max(0, m.index - 8), m.index);
+            var bm = before.match(/(上午|早上|清晨|凌晨|中午|下午|晚上|夜晚|a\.?m\.?|p\.?m\.?)\s*[:：]?\s*$/i);
+            if (bm) meridiem = meridiemOf(bm[1]);
+          }
+          if (h <= 23 && min <= 59) {
+            out.push({ rawHour: h, minute: min, meridiem: meridiem,
+                       minutes: applyMeridiem(h, meridiem) * 60 + min });
+          }
         }
         if (!out.length) {
-          var re2 = /(\d{1,2})\s*點\s*(半|(\d{1,2})\s*分?)?/g;
+          var re2 = /(\d{1,2})\s*點\s*(半|(\d{1,2})\s*分?)?(\s*(?:a\.?m\.?|p\.?m\.?))?/gi;
           while ((m = re2.exec(t)) !== null) {
             var h2 = Number(m[1]);
             var min2 = m[2] === "半" ? 30 : (m[3] ? Number(m[3]) : 0);
-            var before2 = t.slice(Math.max(0, m.index - 4), m.index);
-            if (/下午|晚上|夜晚|pm/i.test(before2) && h2 < 12) h2 += 12;
-            if (h2 <= 23 && min2 <= 59) out.push({ label: pad2(h2) + ":" + pad2(min2), minutes: h2 * 60 + min2 });
+            var meridiem2 = meridiemOf(m[4]);
+            if (!meridiem2) {
+              var before2 = t.slice(Math.max(0, m.index - 8), m.index);
+              var bm2 = before2.match(/(上午|早上|清晨|凌晨|中午|下午|晚上|夜晚|a\.?m\.?|p\.?m\.?)\s*[:：]?\s*$/i);
+              if (bm2) meridiem2 = meridiemOf(bm2[1]);
+            }
+            if (h2 <= 23 && min2 <= 59) {
+              out.push({ rawHour: h2, minute: min2, meridiem: meridiem2,
+                         minutes: applyMeridiem(h2, meridiem2) * 60 + min2 });
+            }
           }
         }
-        return out;
+        /* 時段得一邊寫 AM/PM：推返另一邊，令開始唔遲過結束 */
+        if (out.length >= 2) {
+          var first = out[0], second = out[1];
+          var candidates = function (x) {
+            return [null, "am", "pm"].map(function (mer) {
+              return applyMeridiem(x.rawHour, mer) * 60 + x.minute;
+            }).filter(function (v, i, arr) { return arr.indexOf(v) === i; })
+              .sort(function (a, b) { return a - b; });
+          };
+          if (!first.meridiem && second.meridiem) {
+            var okFirst = candidates(first).filter(function (v) { return v <= second.minutes; });
+            if (okFirst.length) first.minutes = okFirst[okFirst.length - 1];
+          } else if (first.meridiem && !second.meridiem) {
+            var okSecond = candidates(second).filter(function (v) { return v >= first.minutes; });
+            if (okSecond.length) second.minutes = okSecond[0];
+          }
+        }
+        return out.map(function (x) {
+          return { label: pad2(Math.floor(x.minutes / 60)) + ":" + pad2(x.minutes % 60),
+                   minutes: x.minutes };
+        });
       }
       function specifiedTimeInfo(o) {
         var text = checkSourceText(o);
@@ -1627,7 +1698,7 @@
         qty: ["數量", "件數", "qty", "quantity"],
         recipient: ["收件人", "客人", "顧客", "姓名", "聯絡人", "name", "customer"],
         phone: ["電話", "手機", "聯絡電話", "phone", "tel", "mobile"],
-        note: ["備註", "備注", "remark", "note", "留言"]
+        note: ["備註", "備注", "remark", "note", "留言", "訊息", "message", "祝福", "賀詞", "牌面"]
       };
       function detectHeaderRow(rows) {
         var best = 0, bestScore = -1;
@@ -1690,23 +1761,10 @@
           if (n >= 0 && n <= 23) return n * 60;
           return null;
         }
-        var meridiem = /下午|晚上|夜晚|pm/i.test(t) ? 12 : (/上午|早上|清晨|am/i.test(t) ? 0 : null);
-        var hm = t.match(/(\d{1,2})\s*[:：]\s*(\d{2})/);
-        if (hm) {
-          var h = Number(hm[1]), m = Number(hm[2]);
-          if (meridiem === 12 && h < 12) h += 12;
-          if (meridiem === 0 && h === 12) h = 0;
-          return h <= 23 && m <= 59 ? h * 60 + m : null;
-        }
-        var dot = t.match(/(\d{1,2})\s*[點时時]\s*(半|(\d{1,2})\s*分?)?/);
-        if (dot) {
-          var h2 = Number(dot[1]);
-          var m2 = dot[2] === "半" ? 30 : (dot[3] ? Number(dot[3]) : 0);
-          if (meridiem === 12 && h2 < 12) h2 += 12;
-          if (meridiem === 0 && h2 === 12) h2 = 0;
-          if (h2 <= 23 && m2 <= 59) return h2 * 60 + m2;
-        }
-        return null;
+        /* 逐個時間睇自己嘅 AM/PM（12:00PM＝中午12點）；時段拎開始時間排序，
+           唔再用成格文字有冇 pm 去推第一個時間（9:00AM-12:00PM 唔會變夜晚9點） */
+        var times = exactTimesIn(t);
+        return times.length ? times[0].minutes : null;
       }
       function prettyTimeLabel(raw, minutes) {
         var t = String(raw || "").trim();
@@ -2506,6 +2564,7 @@
             ? '<p class="order-goods">貨品：' + esc(o.goodsDisplay) + "</p>"
             : '<p class="order-goods" style="color:var(--dim)">貨品：未有商品詳情</p>') +
           (meta ? '<p class="order-meta">' + esc(meta) + "</p>" : "") +
+          (displayExtraText(o) ? '<p class="order-meta">其他欄位：' + esc(displayExtraText(o)) + "</p>" : "") +
           routeHtml +
           '<p class="order-reason" style="color:' + style.color + '">' + esc(x.reasons.join("；")) + "</p>" +
           orderCheckHtml(o, checkIssues, anyPhone) +
@@ -2531,7 +2590,24 @@
         Object.keys(mapping).forEach(function (k) {
           if (mapping[k] >= 0) mappedCols[mapping[k]] = true;
         });
+        /* 一個欄位只對應一欄，但 Excel 經常有第二個備註／留言／自訂訊息欄、
+           第二個選項欄、加購商品欄：以前呢啲欄只入 extraText 用嚟核對，
+           單卡／複製／列印都唔顯示，匯出合併行又只留第一行，所以有時會
+           睇漏商品或者 message。而家同類欄全部收埋入貨品／備註顯示。 */
+        var extraCols = { note: [], spec: [], product: [] };
+        headerRowCells.forEach(function (h, idx) {
+          if (mappedCols[idx]) return;
+          var head = String(h == null ? "" : h).trim();
+          if (!head) return;
+          if (/備註|備注|留言|訊息|信息|message|remark|note|祝福|賀詞|牌面|自訂|custom|instruction/i.test(head) &&
+              !/金額|費用|價錢/.test(head)) extraCols.note.push(idx);
+          else if (/選項|規格|款式|option|variant/i.test(head) &&
+                   !/金額|數量|價錢/.test(head)) extraCols.spec.push(idx);
+          else if (/商品|產品|貨品|product|item/i.test(head) &&
+                   !/金額|總額|價錢|數量|編號|sku|運費|折扣|選項|規格|費用/i.test(head)) extraCols.product.push(idx);
+        });
         var rawOrders = [];
+        var prevRawOrder = null;
         for (var i = importState.headerRow + 1; i < sheet.rows.length; i++) {
           var row = sheet.rows[i] || [];
           var get = function (f) {
@@ -2539,22 +2615,44 @@
             return idx >= 0 ? String(row[idx] == null ? "" : row[idx]).trim() : "";
           };
           var orderNo = get("orderNo"), address = get("address");
-          if (!orderNo && !address && !get("recipient") && !get("productDetail")) continue;
+          var extraNoteSegs = extraCols.note.map(function (idx) {
+            var v = String(row[idx] == null ? "" : row[idx]).trim();
+            var head = String(headerRowCells[idx] || "").trim();
+            return v ? (head ? head + "：" + v : v) : "";
+          }).filter(Boolean);
+          var extraSpecSegs = extraCols.spec.map(function (idx) {
+            return String(row[idx] == null ? "" : row[idx]).trim();
+          }).filter(Boolean);
+          var extraProductSegs = extraCols.product.map(function (idx) {
+            return String(row[idx] == null ? "" : row[idx]).trim();
+          }).filter(Boolean);
+          if (!orderNo && !address && !get("recipient") && !get("productDetail") &&
+              !get("productSpec") && !get("note") && !extraNoteSegs.length &&
+              !extraSpecSegs.length && !extraProductSegs.length) continue;
           if (/合計|總計|total/i.test(orderNo) || /合計|總計/.test(address)) continue;
+          /* 續行：同一張單第二件貨嗰行經常冇單號／地址／收件人，
+             以前會變成另一張冇頭冇尾嘅單，主單就寫少咗嗰件商品／message；
+             而家當續行併返上一張單 */
+          var isContinuation = !orderNo && !address && !get("recipient") && !!prevRawOrder;
           var rawTime = get("timeLabel");
           var sortMinutes = parseTimeMinutes(rawTime);
           var qtyRaw = get("qty");
           var qtyNum = /^\d+(\.\d+)?$/.test(qtyRaw) && Number(qtyRaw) > 0
             ? Math.round(Number(qtyRaw)) : null;
           var productText = get("productDetail");
-          var specText = get("productSpec");
+          var specText = [get("productSpec")].concat(extraSpecSegs.filter(function (v) {
+            return v && get("productSpec").indexOf(v) < 0 && productText.indexOf(v) < 0;
+          })).filter(Boolean).join("；");
+          var noteText = [get("note")].concat(extraNoteSegs.filter(function (seg) {
+            return get("note").indexOf(seg.split("：").slice(1).join("：")) < 0;
+          })).filter(Boolean).join("；");
           var itemText = productText && specText && productText.indexOf(specText) < 0
             ? productText + " " + specText : (productText || specText);
           var order = {
             orderNo: orderNo, address: address, amount: parseAmount(get("amount")),
             orderType: parseOrderType(get("orderType"), importState.defaultType),
             timeLabel: prettyTimeLabel(rawTime, sortMinutes), sortMinutes: sortMinutes,
-            recipient: get("recipient"), phone: get("phone"), note: get("note"),
+            recipient: get("recipient"), phone: get("phone"), note: noteText,
             rawRow: row.slice(), specText: specText,
             /* 未對應欄位（例如手寫牌訊息／指定時間自訂欄）留返俾訂單核對睇，
                連欄名一齊記，唔會影響匯出原表欄位 */
@@ -2579,12 +2677,31 @@
           } else {
             items = parseGoodsItems(itemText, qtyNum);
           }
-          setOrderGoods(order, items, mapping.productDetail >= 0);
+          extraProductSegs.forEach(function (seg) {
+            if (productText.indexOf(seg) >= 0) return;
+            items = items.concat(parseGoodsItems(seg, null));
+          });
+          setOrderGoods(order, items, mapping.productDetail >= 0 || extraProductSegs.length > 0);
+          if (isContinuation) {
+            order.orderNo = prevRawOrder.orderNo;
+            if (!order.address) order.address = prevRawOrder.address;
+            if (!order.recipient) order.recipient = prevRawOrder.recipient;
+            if (!order.phone) order.phone = prevRawOrder.phone;
+            if (!order.timeLabel) {
+              order.timeLabel = prevRawOrder.timeLabel;
+              order.sortMinutes = prevRawOrder.sortMinutes;
+            }
+            order.orderType = prevRawOrder.orderType;
+          }
           rawOrders.push(order);
+          if (order.orderNo) prevRawOrder = order;
         }
         var merged = [], byKey = {};
         rawOrders.forEach(function (o) {
-          var key = o.orderNo ? o.orderNo.replace(/^#/, "").trim().toLowerCase() : "";
+          var key = o.orderNo ? o.orderNo.replace(/[０-９]/g, function (c) {
+            return String.fromCharCode(c.charCodeAt(0) - 0xFEE0);
+          }).replace(/^#/, "").replace(/\s+/g, "").replace(/\.0$/, "").toLowerCase() : "";
+          if (/^\d+$/.test(key)) key = key.replace(/^0+(?=\d)/, "");
           if (!key || !byKey[key]) {
             o.amountsSeen = o.amount == null ? [] : [o.amount];
             o.specsSeen = o.specText ? [o.specText] : [];
@@ -2595,6 +2712,22 @@
           }
           var base = byKey[key];
           base.mergedRowCount++;
+          /* 匯出合併行唔好淨係留第一行：後面行先有嘅欄（例如牌面訊息欄
+             喺手寫牌嗰行先有值）要填返入去，備註／訊息類欄有唔同內容就接埋 */
+          if (base.rawRow && o.rawRow) {
+            o.rawRow.forEach(function (value, idx) {
+              var v = String(value == null ? "" : value).trim();
+              if (!v) return;
+              var cur = String(base.rawRow[idx] == null ? "" : base.rawRow[idx]).trim();
+              if (!cur) { base.rawRow[idx] = value; return; }
+              var head = String(headerRowCells[idx] || "");
+              if (cur.indexOf(v) < 0 &&
+                  /備註|備注|留言|訊息|信息|message|remark|note|祝福|賀詞|牌面|自訂|custom/i.test(head) &&
+                  idx !== mapping.productDetail && idx !== mapping.productSpec) {
+                base.rawRow[idx] = cur + "；" + v;
+              }
+            });
+          }
           setOrderGoods(base, base.productItems.concat(o.productItems), base.hasProductColumn);
           if (o.amount != null) base.amountsSeen.push(o.amount);
           if (o.specText && base.specsSeen.indexOf(o.specText) < 0) base.specsSeen.push(o.specText);
@@ -2629,8 +2762,11 @@
              一次，唔會重複計。 */
           if (o.rawRow) {
             if (mapping.productDetail >= 0) o.rawRow[mapping.productDetail] = o.productDetail;
-            if (mapping.productSpec >= 0 && o.productItems.length) {
+            if (mapping.productDetail >= 0 && mapping.productSpec >= 0 && o.productItems.length) {
               o.rawRow[mapping.productSpec] = "";
+            } else if (mapping.productDetail < 0 && mapping.productSpec >= 0 && o.productDetail) {
+              /* 冇商品名稱欄時，合併商品清單寫入選項欄，唔好清走晒啲貨 */
+              o.rawRow[mapping.productSpec] = o.productDetail;
             }
             if (mapping.qty >= 0 && o.productItems.length) o.rawRow[mapping.qty] = o.totalQty;
             if (mapping.amount >= 0 && o.amount != null) o.rawRow[mapping.amount] = o.amount;
@@ -3084,7 +3220,8 @@
         set("orderType", TYPE_LABEL[o.orderType]);
         set("shipmentDate", shipmentDate);
         set("timeLabel", o.timeLabel || "");
-        set("productDetail", o.productDetail || "");
+        if (sourceMapping.productDetail >= 0) set("productDetail", o.productDetail || "");
+        else set("productSpec", o.productDetail || "");
         if (o.productItems && o.productItems.length) set("qty", o.totalQty);
         set("recipient", o.recipient);
         set("phone", o.phone);
@@ -3112,8 +3249,10 @@
           order.rawRow[sourceMapping.qty] = data.totalQty;
         }
         /* 選項已併入商品名稱欄，編輯後選項欄保持留空，唔重複 */
-        if (sourceMapping.productSpec >= 0 && data.productDetail) {
+        if (sourceMapping.productDetail >= 0 && sourceMapping.productSpec >= 0 && data.productDetail) {
           order.rawRow[sourceMapping.productSpec] = "";
+        } else if (sourceMapping.productDetail < 0 && sourceMapping.productSpec >= 0 && data.productDetail) {
+          order.rawRow[sourceMapping.productSpec] = data.productDetail;
         }
       }
       function rawRowForOrder(o, colCount, dupStars) {
@@ -3130,7 +3269,10 @@
           set("address", o.address);
           set("amount", o.amount == null ? "" : o.amount);
           set("timeLabel", o.timeLabel || "");
-          if (o.productDetail) set("productDetail", o.productDetail);
+          if (o.productDetail) {
+            if (sourceMapping.productDetail >= 0) set("productDetail", o.productDetail);
+            else if (sourceMapping.productSpec >= 0) set("productSpec", o.productDetail);
+          }
           if (o.productItems && o.productItems.length) set("qty", o.totalQty);
           if (o.manualEntry) set("shipmentDate", shipmentDate);
           set("recipient", o.recipient);
@@ -3294,7 +3436,11 @@
             (o.orderNo ? " #" + displayOrderNo(o, dupStars) : "") + " " + (o.address || "門市自取") + " " + amountLabel(o.amount) +
             (x.directWalk ? "（步行直達約 " + x.directWalk.minutes + " 分鐘）"
               : est && o.orderType !== "pickup" ? "（總預計約 " + est.total + " 分鐘）" : "") +
-            (o.goodsDisplay ? "\n 貨品：" + o.goodsDisplay : "") +
+            (o.goodsDisplay ? "\n 貨品：" + o.goodsDisplay : "\n 貨品：未有商品詳情") +
+            ([o.recipient, o.phone].filter(Boolean).length
+              ? "\n 收件人：" + [o.recipient, o.phone].filter(Boolean).join("・") : "") +
+            (o.note ? "\n 備註：" + o.note : "") +
+            (displayExtraText(o) ? "\n 其他欄位：" + displayExtraText(o) : "") +
             (x.directWalk
               ? "\n 路線：由成業工業大廈步行前往，唔使搭車，步行" + settings.directWalkCap + "分鐘內，優先步兵"
               : est ? "\n 路線：" + est.route + "，" + est.station + "站步行約 " + est.walk + " 分鐘" : "") +
@@ -3333,7 +3479,9 @@
               "<td>" + TYPE_LABEL[o.orderType] + "<br>" + esc(fmtTimeLabel(o)) + "</td>" +
               "<td>" + (o.orderNo ? "<strong>#" + orderNoHtml(o, dupStars) + "</strong> " : "") + esc(o.address || "門市自取") +
               (o.goodsDisplay ? "<div><strong>貨品：" + esc(o.goodsDisplay) + "</strong></div>" : "") +
-              (o.recipient || o.phone ? '<div style="color:#555">' + esc([o.recipient, o.phone].filter(Boolean).join("・")) + "</div>" : "") + "</td>" +
+              (o.recipient || o.phone ? '<div style="color:#555">' + esc([o.recipient, o.phone].filter(Boolean).join("・")) + "</div>" : "") +
+              (o.note ? '<div>備註：' + esc(o.note) + "</div>" : "") +
+              (displayExtraText(o) ? '<div>其他欄位：' + esc(displayExtraText(o)) + "</div>" : "") + "</td>" +
               "<td>" + amountLabel(o.amount) + "</td>" +
               "<td>" + (x.directWalk ? "<div>步行直達約 " + x.directWalk.minutes + " 分鐘</div>"
                 : est && o.orderType !== "pickup" ? "<div>總預計約 " + est.total + " 分鐘</div>" : "") +
