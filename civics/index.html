@@ -30,8 +30,6 @@ header{background:var(--navy);color:#fff;padding:14px 20px 12px}
 .head-row h1{margin:0;font-size:clamp(18px,3vw,26px);letter-spacing:.04em}
 .head-sub{margin:3px 0 0;font-size:12.5px;color:rgba(255,255,255,.72)}
 .clock{font-size:clamp(28px,5vw,48px);font-weight:900;font-variant-numeric:tabular-nums;line-height:1}
-.progress{max-width:1100px;margin:12px auto 0;height:3px;background:rgba(255,255,255,.16);border-radius:2px;overflow:hidden}
-.progress>div{height:100%;background:var(--gold);width:0%}
 nav.tabs{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 4px;max-width:1140px;margin:0 auto;width:100%;scrollbar-width:none}
 nav.tabs::-webkit-scrollbar{display:none}
 .tab{flex:0 0 auto;border:1px solid var(--border);background:var(--surface);color:var(--dim);
@@ -74,12 +72,15 @@ a.card:hover{border-color:var(--dim)}
 @media (min-width:720px){.grid{grid-template-columns:1fr 1fr}}
 .grid h3{font-size:19px}
 .grid p.snip{font-size:14.5px}
-.pub-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
-@media (min-width:900px){.pub-grid{grid-template-columns:repeat(3,1fr)}}
-.pub{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
-.pub h3{margin:0;font-size:21px}
-.pub h3 a{color:inherit;text-decoration:none}
-.pub h3 a:hover{text-decoration:underline}
+.pub-list{display:grid;gap:16px;margin-top:22px}
+.pub{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.pub-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:16px 20px;color:#fff}
+.pub-head h3{margin:0;font-size:24px}
+.pub-head h3 a{color:inherit;text-decoration:none}
+.pub-head h3 a:hover{text-decoration:underline}
+.pub-head span{font-size:13px;opacity:.85}
+.pub-cols{display:grid;grid-template-columns:1fr;gap:4px 28px;padding:6px 20px 18px}
+@media (min-width:860px){.pub-cols{grid-template-columns:1.25fr 1fr 1fr}}
 .pub .kind{margin:16px 0 6px;font-size:13px;font-weight:800;letter-spacing:.08em}
 .pub ul{margin:0;padding:0;list-style:none}
 .pub li{display:flex;gap:10px;padding:7px 0;border-top:1px solid var(--border);line-height:1.55;font-size:15px}
@@ -87,6 +88,34 @@ a.card:hover{border-color:var(--dim)}
 .pub time{flex:0 0 auto;color:var(--dim);font-size:13px;font-variant-numeric:tabular-nums;padding-top:2px}
 .pub .none{color:var(--dim)}
 .ve-head{margin:26px 0 0;font-size:21px;font-weight:900}
+.official-list{margin:12px 0 0;padding:0;list-style:none;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius)}
+.official-list li+li{border-top:1px solid var(--border)}
+.official-list a{display:block;padding:14px 20px;color:inherit;text-decoration:none;line-height:1.55}
+.official-list a:hover{background:var(--bg)}
+.official-list .src{font-size:12.5px;font-weight:600;letter-spacing:.05em}
+.official-list strong{display:block;font-size:17px;margin-top:2px}
+.official-list small{color:var(--dim);font-size:14px}
+.value-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+@media (min-width:640px){.value-grid{grid-template-columns:1fr 1fr}}
+@media (min-width:1000px){.value-grid{grid-template-columns:repeat(3,1fr)}}
+.value-tile{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.value-tile h4{margin:0;font-size:22px}
+.value-tile .idea{margin:10px 0 0;line-height:1.65;font-size:15px}
+.value-tile .idea b{font-size:12.5px;letter-spacing:.06em}
+.value-tile .rel{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--border);font-size:14px;line-height:1.6}
+.value-tile .rel a{color:inherit;font-weight:600;text-decoration:none}
+.value-tile .rel a:hover{text-decoration:underline}
+.value-tile .rel span{display:block;color:var(--dim);font-size:13px;margin-top:3px}
+.domain-grid{display:grid;grid-template-columns:1fr;gap:12px;margin-top:22px}
+@media (min-width:720px){.domain-grid{grid-template-columns:1fr 1fr}}
+.domain{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px}
+.domain h3{margin:0;font-size:21px}
+.domain .use{margin:8px 0 0;color:var(--dim);font-size:14px;line-height:1.6}
+.domain ul{margin:12px 0 0;padding:0;list-style:none}
+.domain li{padding:10px 0;border-top:1px solid var(--border);line-height:1.55}
+.domain li a{color:inherit;font-weight:600;text-decoration:none;font-size:16px}
+.domain li a:hover{text-decoration:underline}
+.domain li span{display:block;color:var(--dim);font-size:13px;margin-top:3px}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
 .tag{font-size:12.5px;border:1px solid var(--border);border-radius:999px;padding:3px 10px;color:var(--dim);line-height:1.5}
 .prompt-list{margin:22px 0 0;padding:0;list-style:none;display:grid;gap:12px}
@@ -115,7 +144,6 @@ footer{border-top:1px solid var(--border);background:var(--surface);padding:0 20
     </div>
     <div class="clock serif" id="hkClock" aria-label="香港時間">--:--:--</div>
   </div>
-  <div class="progress"><div id="progressBar"></div></div>
 </header>
 
 <nav class="tabs" id="tabs" aria-label="資訊版面"></nav>
@@ -194,24 +222,70 @@ var SECTIONS = [
     ]
   },
   {
-    key:"nse", label:"國安・國民教育", subtitle:"國家安全與國民身份認同", accent:"#1f7a6d",
-    items:[
-      {source:"政府新聞處", date:"2026年12月4日",
-       title:"全港學界國家安全常識挑戰賽 2026/27 啓動禮舉行",
-       snippet:"律政司、保安局、教育局及善德基金會合辦，675 間中小學共 14.5 萬名學生參與；總決賽將於 2027 年 4 月 15 日全民國家安全教育日舉行。",
-       url:"https://www.info.gov.hk/gia/general/202612/04/P2026120300679.htm"},
-      {source:"香港文匯報", date:"2026年12月4日",
-       title:"本屆國安挑戰賽加入「十五五」規劃綱要與國安白皮書內容",
-       snippet:"教育局局長蔡若蓮表示，挑戰賽內容涵蓋法律、總體國家安全觀、神舟二十三號任務及紅軍長征勝利歷史回顧。",
-       url:"https://www.wenweipo.com/a/202612/04/AP6b128039e4b028ec0196c227.html"},
-      {source:"香港政府新聞網", date:"2026年12月4日",
-       title:"學界國安常識挑戰賽啟動禮舉行",
-       snippet:"啟動禮和比賽精華片段 12 月 6 日至明年 4 月中逢星期日晚上 10 時在 HOY 資訊台《家國天下》播出，設「國安小知識」環節。",
-       url:"http://www.news.gov.hk/chi/2026/12/20261204/20261204_143848_625.html"},
-      {source:"教育局", date:"課程文件",
-       title:"香港國家安全教育課程框架（2025）：由小培養國家觀念與國民身份認同",
-       snippet:"框架按學習階段循序漸進、螺旋向上，資源涵蓋憲法、基本法、國家象徵、中華文化、國家地理及抗日戰爭等主題。",
-       url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/nse/nse2025_framework.pdf"}
+    key:"nse", label:"國安・國民教育", subtitle:"按國家安全範疇分類・每範疇附教學切入", accent:"#1f7a6d",
+    domains:[
+      {name:"政治安全・憲制秩序", use:"切入：憲法、基本法與香港維護國家安全的憲制責任。",
+       items:[
+        {source:"香港電台（經新浪香港轉載）", date:"2026年12月24日",
+         title:"終院就 47 人案 4 項法律議題批出上訴許可申請　明年 4 月聆訊",
+         snippet:"47 人顛覆國家政權案中的 11 名被告申請終極上訴許可，終審法院在 5 個法律議題中批出其中 4 項。",
+         url:"https://portal.sina.com.hk/news-hongkong/news-realtime/rthk/2026/12/23/2023658/%E5%B0%87%E8%BB%8D%E6%BE%B3%E7%99%BE%E5%8B%9D%E8%A7%92%E8%B7%AF%E5%9C%B0%E7%9B%A4%E7%94%B7%E5%B7%A5%E8%A2%AB%E5%9B%B0%E9%87%8D%E5%9E%8B%E6%A9%9F%E5%99%A8%E7%95%B6%E5%A0%B4%E6%AD%BB%E4%BA%A1/"},
+        {source:"香港文匯報", date:"2026年12月4日",
+         title:"本屆國安挑戰賽加入「十五五」規劃綱要與國安白皮書內容",
+         snippet:"教育局局長蔡若蓮表示，挑戰賽內容涵蓋法律、總體國家安全觀、神舟二十三號任務及紅軍長征勝利歷史回顧。",
+         url:"https://www.wenweipo.com/a/202612/04/AP6b128039e4b028ec0196c227.html"}
+       ]},
+      {name:"文化安全・國民身份認同", use:"切入：中華文化承傳、國家象徵與國民身份認同的建立。",
+       items:[
+        {source:"政府新聞處", date:"2026年12月4日",
+         title:"全港學界國家安全常識挑戰賽 2026/27 啓動禮舉行",
+         snippet:"律政司、保安局、教育局及善德基金會合辦，675 間中小學共 14.5 萬名學生參與；總決賽將於 2027 年 4 月 15 日全民國家安全教育日舉行。",
+         url:"https://www.info.gov.hk/gia/general/202612/04/P2026120300679.htm"},
+        {source:"教育局", date:"課程文件",
+         title:"香港國家安全教育課程框架（2025）：由小培養國家觀念與國民身份認同",
+         snippet:"框架按學習階段循序漸進、螺旋向上，資源涵蓋憲法、基本法、國家象徵、中華文化、國家地理及抗日戰爭等主題。",
+         url:"https://www.edb.gov.hk/attachment/tc/curriculum-development/4-key-tasks/moral-civic/nse/nse2025_framework.pdf"}
+       ]},
+      {name:"網絡與數據安全", use:"切入：個人資料保護、假資訊與網絡詐騙的防範。",
+       items:[
+        {source:"香港電台（經新浪香港轉載）", date:"2026年12月24日",
+         title:"專家憂聖誕新年期間網購增加騙徒趁機行騙　籲市民勿誤信",
+         snippet:"私隱專員公署過去近兩個月接獲 173 宗「精準詐騙」投訴，涉及損失由約 2,000 元至超過 150 萬元——媒體素養與網絡安全的現成教材。",
+         url:"https://portal.sina.com.hk/news-hongkong/news-realtime/rthk/2026/12/24/2024309/%E3%80%90%E9%87%8D%E6%BA%AB%E3%80%912026%E5%B9%B412%E6%9C%8824%E6%97%A5%E3%80%8A%E7%A4%BE%E8%A9%95%E6%91%98%E8%A6%81%E3%80%8B/"},
+        {source:"教圖《新視野》・試題庫", date:"2026年12月1日",
+         title:"時事模擬試題84：個人資料外洩對市民的影響",
+         snippet:"教圖試題庫最新時事題之一，可作網絡與數據安全的課堂練習。",
+         url:"https://csdsenior-c.hkep.com/home"}
+       ]},
+      {name:"經濟安全・發展大局", use:"切入：香港融入國家發展大局與經濟安全的關係。",
+       items:[
+        {source:"國務院港澳事務辦公室", date:"2026年12月23日",
+         title:"各政策局將繼續緊密對接「十五五」　推動香港更好融入和服務國家發展大局",
+         snippet:"習近平主席 12 月 21 日會見述職的行政長官李家超；各政策局表示將全力推進香港第一個五年規劃，迎接 2027 年回歸祖國 30 周年。",
+         url:"https://www.hmo.gov.cn/2026/12/23/ARTIwne0q4d7wC1UZvZnb9BF261223.shtml"}
+       ]},
+      {name:"社會安全・國際合作", use:"切入：跨境犯罪、國際警務合作與香港的國際角色。",
+       items:[
+        {source:"教圖《新視野》・試題庫", date:"2026年12月15日",
+         title:"時事模擬試題85：國際刑警組織第94屆全體大會在香港舉行",
+         snippet:"教圖試題庫最新一題，以國際刑警大會在港舉行為題，扣連社會安全與國際合作。",
+         url:"https://csdsenior-c.hkep.com/home"},
+        {source:"香港政府新聞網", date:"2026年12月4日",
+         title:"學界國安常識挑戰賽啟動禮舉行",
+         snippet:"啟動禮和比賽精華片段 12 月 6 日至明年 4 月中逢星期日晚上 10 時在 HOY 資訊台《家國天下》播出，設「國安小知識」環節。",
+         url:"http://www.news.gov.hk/chi/2026/12/20261204/20261204_143848_625.html"}
+       ]},
+      {name:"生態與科技安全", use:"切入：綠色發展、科技自立與國家安全的延伸範疇。",
+       items:[
+        {source:"聯合國教科文組織香港協會", date:"2026年12月5–6日",
+         title:"「淨零校園」設計比賽：36 間中小學把減碳策略變成校園方案",
+         snippet:"比賽以淨零發電、節能及綠色建築、綠色運輸、減廢四大減碳策略為題，學生作品喺中環街市展出。",
+         url:"https://unescohk.org/web/2026/12/08/ecf-connect-net-zero-school-with-innovation-awards-ceremony/"},
+        {source:"大公文匯網", date:"2026年12月12日",
+         title:"科普講堂談智慧城市與能源科技：逾 250 師生探索綠色未來",
+         snippet:"環保署分享配合「十五五」規劃以 AI 提升污染防治，學生即場搭建太陽能小車。",
+         url:"https://www.tkww.hk/a/202612/12/AP6b1d3a38e4b037d4c053a338.html"}
+       ]}
     ]
   },
   {
@@ -236,9 +310,9 @@ var SECTIONS = [
     ]
   },
   {
-    key:"publishers", label:"出版社動態", subtitle:"分開講工作紙同試題庫・重印兼訂正、勘誤表等非日常更新另開一欄・跟教圖、現代、齡記官網「最新消息」・2026年12月24日查閱", accent:"#9c3d54",
+    key:"publishers", label:"出版社動態", subtitle:"逐間出版社分開列・每間再分試題庫、工作紙、非日常更新・2026年12月24日查閱", accent:"#9c3d54",
     publishers:[
-      {name:"教圖《新視野》", url:"https://csdsenior-c.hkep.com/home",
+      {name:"教圖《新視野》", color:"#1d4e89", note:"香港教育圖書公司・官網「最新消息」", url:"https://csdsenior-c.hkep.com/home",
        questionBank:[
          ["12月15日","時事模擬試題85：國際刑警組織第94屆全體大會在香港舉行"],
          ["12月4日","模擬試卷44（中六級）"],
@@ -256,7 +330,7 @@ var SECTIONS = [
          ["8月21日","課本資源（重印兼訂正）：《一國兩制》下的香港、改革開放以來的國家、互聯相依的當代世界三冊"],
          ["9月25日","電子資源：答案核對 PDF"]
        ]},
-      {name:"現代教育研究社", url:"https://www.mers.hk/platform/csd/news.php",
+      {name:"現代教育研究社", color:"#1f7a6d", note:"現代教育研究社・公民科平台「最新消息」", url:"https://www.mers.hk/platform/csd/news.php",
        questionBank:[
          ["12月22日","主題1、主題2模擬試卷005：英文版新增、中文版更新（中文版11月25日已新增）"],
          ["11月11日","主題3模擬試卷005：英文版新增、中文版更新（中文版11月3日已新增）"],
@@ -271,7 +345,7 @@ var SECTIONS = [
          ["11月18日","重印兼訂正：資料更新及勘誤表（主題1至3）中英文版各3個檔案"],
          ["10月8日","重印兼訂正：備課手冊、主題影片工作紙、翻轉教室工作紙（主題1至3）"]
        ]},
-      {name:"齡記《新里程》", url:"https://csd.lingkee.com/",
+      {name:"齡記《新里程》", color:"#9c3d54", note:"齡記出版・公民科網站「最新消息」", url:"https://csd.lingkee.com/",
        questionBank:[
          ["10月30日","中六應試資源—跨主題模擬試卷（2026/27學年第1份）：香港世界大學排名、中國鐵路發展、智能手機及跨國企業"],
          ["9月30日","評估資源—資料回應題 主題1、2、3（2026/27學年第1批）：皇崗口岸區港方口岸區正式成立／中國航天事業及香港參與／金磚國家20周年"]
@@ -299,7 +373,7 @@ var SECTIONS = [
     ]
   },
   {
-    key:"values", label:"價值觀教育", subtitle:"官方消息＋啱用新聞・新聞對照公民科主題、課題與學習重點・2026年12月24日查閱", accent:"#558b2f",
+    key:"values", label:"價值觀教育", subtitle:"官方消息＋按十二種首要價值觀分類嘅靈感與啱用新聞・2026年12月24日查閱", accent:"#558b2f",
     values:{
       official:[
         {source:"教育局・課程架構全文（PDF）", date:"2026年4月16日公布",
@@ -350,6 +424,20 @@ var SECTIONS = [
          snippet:"創新科技科普講堂第三場喺聖方濟各大學舉行，環保署分享配合「十五五」規劃以 AI 提升污染防治，學生即場搭建太陽能小車。啱用嚟扣連國家科技成就同香港融入發展大局。",
          url:"https://www.tkww.hk/a/202612/12/AP6b1d3a38e4b037d4c053a338.html",
          tags:["價值觀：勤勞・承擔精神","主題二・課題1 人民生活的轉變與綜合國力","學習重點3 綜合國力的提升"]}
+      ],
+      groups:[
+        {value:"堅毅", idea:"用內地考察專題研習做例子：定一個「做到先停」嘅小目標，記錄中途想放棄嘅一刻同點樣捱過去，寫成反思卡貼喺課室。", news:null},
+        {value:"尊重他人", idea:"陀螺總決賽有少數族裔參加者同場競技——俾學生訪問／介紹一位背景唔同嘅同學嘅節日或飲食文化，練習聆聽同欣賞差異。", news:3},
+        {value:"責任感", idea:"跟「淨零校園」四大減碳策略，俾每組認領課室一個減廢／節能崗位，一星期後匯報成效同遇到的困難。", news:2},
+        {value:"國民身份認同", idea:"睇內地考察得獎作品點樣呈現國家成就，再俾學生揀一個最有感嘅國家象徵或成就，用一分鐘講俾同桌聽。", news:4},
+        {value:"承擔精神", idea:"由科普講堂嘅太陽能小車出發：俾學生為學校或社區一個小問題（例如浪費、噪音）提出方案，並講明自己願意承擔邊一步。", news:5},
+        {value:"誠信", idea:"跟「資訊守護先鋒」誓詞做課堂版：轉發消息前「停一停、查一查」，俾學生即場核查一則熱傳訊息嘅出處。", news:0},
+        {value:"仁愛", idea:"快樂指數創新高但欺凌加劇——俾學生寫一張「善意紙條」俾一位同學，討論小小善意點樣改變校園氣氛。", news:1},
+        {value:"守法", idea:"由資訊守護延伸到網絡言論：俾學生分辨「表達意見」同「散播假消息／起底」嘅界線，列出相關法例同後果。", news:0},
+        {value:"同理心", idea:"用學童壓力調查做起點：俾學生代入一位壓力大嘅同學寫日記，再交換閱讀，練習站在對方角度回應。", news:1},
+        {value:"勤勞", idea:"科普講堂學生即場動手搭建——俾學生記錄自己一星期為目標付出嘅時間同成果，體會「一分耕耘」唔係口號。", news:5},
+        {value:"孝親", idea:"配合中華文化主題：俾學生訪問長輩一個年輕時嘅故事，整理成小卡或短片，喺課堂分享並講一句感謝說話。", news:null},
+        {value:"團結", idea:"陀螺比賽跨年齡、跨族裔組隊——俾學生以小組合作完成一個要分工嘅任務，事後檢討邊個環節最需要互相配合。", news:3}
       ]
     }
   },
@@ -378,6 +466,10 @@ var SECTIONS = [
 
 SECTIONS.forEach(function(s){
   if (s.values && !s.items) s.items = s.values.official.concat(s.values.news);
+  if (s.domains && !s.items){
+    s.items = [];
+    s.domains.forEach(function(d){ d.items.forEach(function(it){ if (s.items.indexOf(it)<0) s.items.push(it); }); });
+  }
 });
 
 var TOPIC_SUGGESTIONS = ["價值觀教育","十五五規劃","內地考察專題研習","國安教育活動","出版社更新","文憑試公民科備試","愛國主義教育","大灣區發展","中華文化傳承"];
@@ -450,33 +542,53 @@ function render(){
   var s = sections[index];
   var html = '<article><div class="sec-head"><h2 class="serif" style="color:'+s.accent+'">'+esc(s.label)+'</h2>'
     + '<p>'+esc(s.subtitle)+'</p></div><div class="rule" style="background:'+s.accent+'"></div>';
-  if (s.values){
-    function veCard(it){
-      return '<a class="card" href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'
-        + '<p class="src" style="color:'+s.accent+'">'+esc(it.source)+(it.date?"・"+esc(it.date):"")+'</p>'
-        + '<h3 class="serif">'+esc(it.title)+'</h3>'
-        + '<p class="snip">'+esc(it.snippet)+'</p>'
-        + (it.tags ? '<p class="tags">'+it.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</p>' : "")
-        + '</a>';
-    }
+  if (s.domains){
+    html += '<div class="domain-grid">' + s.domains.map(function(d){
+      return '<section class="domain"><h3 class="serif" style="color:'+s.accent+'">'+esc(d.name)+'</h3>'
+        + '<p class="use">'+esc(d.use)+'</p><ul>'
+        + d.items.map(function(it){
+            return '<li><a href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'+esc(it.title)+'</a>'
+              + '<span>'+esc(it.source)+(it.date?"・"+esc(it.date):"")+'</span></li>';
+          }).join("")
+        + '</ul></section>';
+    }).join("") + '</div>';
+  } else if (s.values){
     html += '<h3 class="ve-head serif" style="color:'+s.accent+'">官方消息</h3>'
-      + '<div class="grid">' + s.values.official.map(veCard).join("") + '</div>'
-      + '<h3 class="ve-head serif" style="color:'+s.accent+'">啱用新聞・對照公民科課題</h3>'
-      + '<div class="grid">' + s.values.news.map(veCard).join("") + '</div>';
+      + '<ul class="official-list">' + s.values.official.map(function(it){
+          return '<li><a href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'
+            + '<span class="src" style="color:'+s.accent+'">'+esc(it.source)+(it.date?"・"+esc(it.date):"")+'</span>'
+            + '<strong class="serif">'+esc(it.title)+'</strong>'
+            + '<small>'+esc(it.snippet)+'</small></a></li>';
+        }).join("") + '</ul>'
+      + '<h3 class="ve-head serif" style="color:'+s.accent+'">按價值觀分類・靈感</h3>'
+      + '<div class="value-grid">' + s.values.groups.map(function(g){
+          var rel = "";
+          if (g.news !== null && s.values.news[g.news]){
+            var it = s.values.news[g.news];
+            rel = '<p class="rel">啱用新聞：<a href="'+esc(it.url)+'" target="_blank" rel="noreferrer">'+esc(it.title)+'</a>'
+              + '<span>'+esc(it.source)+(it.date?"・"+esc(it.date):"")
+              + (it.tags ? "・"+esc(it.tags.slice(1).join("・")) : "") + '</span></p>';
+          }
+          return '<section class="value-tile"><h4 class="serif" style="color:'+s.accent+'">'+esc(g.value)+'</h4>'
+            + '<p class="idea"><b style="color:'+s.accent+'">靈感　</b>'+esc(g.idea)+'</p>' + rel + '</section>';
+        }).join("") + '</div>';
   } else if (s.publishers){
-    html += '<div class="pub-grid">' + s.publishers.map(function(pub){
+    html += '<div class="pub-list">' + s.publishers.map(function(pub){
       function list(rows){
         return '<ul>' + rows.map(function(r){
           return '<li><time>'+esc(r[0])+'</time><span'+(r[0]==="近期"?' class="none"':"")+'>'+esc(r[1])+'</span></li>';
         }).join("") + '</ul>';
       }
-      return '<section class="pub"><h3 class="serif"><a href="'+esc(pub.url)+'" target="_blank" rel="noreferrer">'+esc(pub.name)+' ↗</a></h3>'
-        + '<p class="kind" style="color:'+s.accent+'">試題庫</p>' + list(pub.questionBank)
-        + '<p class="kind" style="color:'+s.accent+'">工作紙</p>' + list(pub.worksheets)
-        + (pub.other && pub.other.length
+      return '<section class="pub"><div class="pub-head" style="background:'+pub.color+'">'
+        + '<h3 class="serif"><a href="'+esc(pub.url)+'" target="_blank" rel="noreferrer">'+esc(pub.name)+' ↗</a></h3>'
+        + '<span>'+esc(pub.note)+'</span></div>'
+        + '<div class="pub-cols">'
+        + '<div><p class="kind" style="color:'+pub.color+'">試題庫</p>' + list(pub.questionBank) + '</div>'
+        + '<div><p class="kind" style="color:'+pub.color+'">工作紙</p>' + list(pub.worksheets) + '</div>'
+        + '<div>' + (pub.other && pub.other.length
             ? '<p class="kind" style="color:var(--dim)">非日常更新（重印兼訂正／勘誤表）</p>' + list(pub.other)
-            : "")
-        + '</section>';
+            : "") + '</div>'
+        + '</div></section>';
     }).join("") + '</div>';
   } else if (s.items.length){
     html += cardHtml(s.items[0], s.accent, true);
@@ -502,10 +614,8 @@ function render(){
 }
 
 function renderMeta(){
-  var remain = Math.max(0, Math.ceil(intervalSecs - elapsed));
   document.getElementById("footMeta").textContent =
-    (index+1)+" / "+sections.length + (paused ? "・已暫停" : "・"+remain+" 秒後轉版");
-  document.getElementById("progressBar").style.width = Math.min(100, elapsed/intervalSecs*100)+"%";
+    (index+1)+" / "+sections.length + (paused ? "・已暫停" : "");
   var pb = document.getElementById("pauseBtn");
   pb.textContent = paused ? "▶ 繼續" : "⏸ 暫停";
   pb.setAttribute("aria-pressed", String(paused));
