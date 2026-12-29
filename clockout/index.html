@@ -342,7 +342,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v5.3 OT取整版</span></h1>
+    <h1>收工助手 <span class="version">v5.4 OT零頭唔計錢版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -1305,12 +1305,15 @@
   }
 
   /* 欠鐘先用同一糧期累積 OT 抵銷：抵銷咗嘅 OT 唔計錢，
-     剩低 OT 先計錢；OT 唔夠抵，剩低欠鐘要補，唔補就扣薪。 */
+     剩低 OT 只計滿15分鐘嗰啲，未滿一格嘅零頭唔計錢（例剩9分鐘=計錢0分鐘）；
+     OT 唔夠抵，剩低欠鐘要補，唔補就扣薪。 */
   function offsetCalc(recs, period){
     var tot = totalsOf(recs);
     var owed = tot.owed, ot = tot.otMins;
     var offset = Math.min(owed, ot);
-    var paidOt = ot - offset;
+    var paidOtRaw = ot - offset;
+    var paidOt = Math.floor(paidOtRaw/OT_STEP)*OT_STEP;
+    var paidOtRemainder = paidOtRaw - paidOt;
     var stillOwe = owed - offset;
     var minMakeup = Math.max(0, num("minMakeup",15));
     var step = Math.max(1, num("makeupStep",15));
@@ -1326,7 +1329,7 @@
         if(left>0) deduction += left/60 * deductionRates(r.date).hourly;
       });
     var money = otMoney(paidOt);
-    return {owed:owed, ot:ot, offset:offset, paidOt:paidOt, stillOwe:stillOwe,
+    return {owed:owed, ot:ot, offset:offset, paidOt:paidOt, paidOtRemainder:paidOtRemainder, stillOwe:stillOwe,
       required:required, deduction:deduction,
       gross:money.gross, mpf:money.mpfEmployee, net:money.net};
   }
@@ -1533,7 +1536,7 @@
         rows += '<div class="kv"><span class="k">今日 OT（最少30分鐘，之後每滿15分鐘一級，未申請）</span><span class="v">'+fmtDur(calc.otMins)+'</span></div>';
         if(diff-calc.otMins>0) rows += '<div class="kv"><span class="k">未滿15分鐘嘅剩餘</span><span class="v">'+fmtDur(diff-calc.otMins)+'，唔計錢</span></div>';
         if(off.offset>0) rows += '<div class="kv"><span class="k">用嚟抵銷同一糧期欠鐘（唔計錢）</span><span class="v">'+fmtDur(off.offset)+'</span></div>';
-        rows += '<div class="kv total"><span class="k">剩計錢 OT（未申請）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+'</span></div>';
+        rows += '<div class="kv total"><span class="k">剩計錢 OT（未申請）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+(off.paidOtRemainder>0?'（零頭 '+fmtDur(off.paidOtRemainder)+' 未滿15分鐘，唔計錢）':'')+'</span></div>';
         if(off.stillOwe>0) rows += '<div class="kv"><span class="k">抵銷後仲欠，要補</span><span class="v">'+fmtDur(off.stillOwe)+'（補 '+fmtDur(off.required)+'）</span></div>';
       }
     }
@@ -1572,7 +1575,7 @@
       '<div class="kv"><span class="k">呢期總欠鐘</span><span class="v">'+fmtDur(off.owed)+'</span></div>'+
       '<div class="kv"><span class="k">OT 抵銷欠鐘（唔計錢）</span><span class="v">'+fmtDur(off.offset)+'</span></div>'+
       '<div class="kv"><span class="k">仲要補</span><span class="v">'+(off.stillOwe>0 ? fmtDur(off.required)+'（欠 '+fmtDur(off.stillOwe)+'，最少補 '+Math.max(0,num("minMakeup",15))+' 分鐘、'+Math.max(1,num("makeupStep",15))+' 分鐘一級向上取整；唔補扣約 '+fmtMoney(off.deduction)+'）' : '0 分鐘，唔使補')+'</span></div>'+
-      '<div class="kv"><span class="k">剩低計錢 OT（'+OT_LABEL+'）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+'</span></div>'+
+      '<div class="kv"><span class="k">剩低計錢 OT（'+OT_LABEL+'）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+(off.paidOtRemainder>0?'（零頭 '+fmtDur(off.paidOtRemainder)+' 未滿15分鐘，唔計錢）':'')+'</span></div>'+
       (unpaidPeriod.amount>0 ? '<div class="kv"><span class="k">無薪假扣薪（'+fmtDays(unpaidPeriod.days)+'）</span><span class="v">− '+fmtMoney(unpaidPeriod.amount)+'</span></div>' : '')+
       (tot.otMins>40*60 ? '<div class="note"><strong>OT 超過每月 40 小時上限：</strong>呢期已計 '+fmtDur(tot.otMins)+'，超出部分如未經公司事先批准，可能冇 OT 津貼。</div>' : '')+
       '<div class="kv total"><span class="k">預計出糧約（假設計錢 OT 申請獲批'+(off.deduction>0?'、未補欠鐘扣薪':'')+'）</span><span class="v">'+fmtMoney(estTakeHome)+'</span></div>'+
@@ -2840,13 +2843,14 @@
           }
           var offCsv = dayOffInfo(date);
           var extra = (offCsv.off || actual===null) ? 0 : actual-due;
-          var otMins = offCsv.off ? 0 : colNum(4, calcOT(extra));
+          /* 匯入 OT 一樣要取整：最少30分鐘、之後每滿15分鐘一級，零頭唔計錢 */
+          var otMins = offCsv.off ? 0 : calcOT(actual===null ? colNum(4,0) : extra);
           var m = otMoney(otMins);
           var rec = {
             date:date, arrival:arrival, due:due, actual:actual, baseEnd:baseEnd,
             specialLabel:specialLabel, specialKey:specialKey, lateAdds:lateAdds,
-            otMins:otMins, gross:offCsv.off?0:colNum(6,m.gross), mpfEmployee:offCsv.off?0:colNum(7,m.mpfEmployee),
-            mpfEmployer:offCsv.off?0:colNum(8,m.mpfEmployer), net:offCsv.off?0:colNum(9,m.net),
+            otMins:otMins, gross:offCsv.off?0:m.gross, mpfEmployee:offCsv.off?0:m.mpfEmployee,
+            mpfEmployer:offCsv.off?0:m.mpfEmployer, net:offCsv.off?0:m.net,
             owedMins:offCsv.off?0:colNum(10, Math.max(0,-extra))
           };
           var existing = state.records.findIndex(function(x){ return x.date===date; });
