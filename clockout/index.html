@@ -342,7 +342,7 @@
 <body>
 <main>
   <div class="topbar">
-    <h1>收工助手 <span class="version">v5.2 分頁版</span></h1>
+    <h1>收工助手 <span class="version">v5.3 OT取整版</span></h1>
     <div class="clock" id="clock" aria-label="而家時間"></div>
   </div>
 
@@ -769,7 +769,7 @@
     </div>
     <div class="status" id="notifyStatus" aria-live="polite"></div>
   </section>
-  <section class="card"><h2>點樣計？說明</h2><p class="sub" style="margin-bottom:6px">・官方 09:00 返工、17:45 放工；遲幾多返，遲幾多走，早到都係 17:45 走。<br>・冬至／平安夜／除夕 16:30 提早放工（遲到照加可開關）。<br>・OT：留多至少 30 分鐘先計，之後每 15 分鐘一級，HK$120／小時，扣 MPF 5% 估算；公司正式 OT 要申請，呢度係按時間自動計（未申請）。<br>・補鐘：欠鐘先用同一糧期累積 OT 抵銷（抵銷咗唔計錢），唔夠要補，最少 15 分鐘一級；唔補會按月薪÷當月日數÷7.75 扣薪估算。<br>・糧期：通常每月 18 號截數、翌月 7 號出糧（特別糧期喺「糧期」頁設定入面改）。<br>・紀錄同設定只存喺呢部機嘅瀏覽器，唔會上載；換機前記得喺「紀錄」頁匯出 CSV 備份。</p></section>
+  <section class="card"><h2>點樣計？說明</h2><p class="sub" style="margin-bottom:6px">・官方 09:00 返工、17:45 放工；遲幾多返，遲幾多走，早到都係 17:45 走。<br>・冬至／平安夜／除夕 16:30 提早放工（遲到照加可開關）。<br>・OT：留多至少 30 分鐘先開始計，之後每滿 15 分鐘先計一級（30、45、60 分鐘咁上），未滿 15 分鐘嘅剩餘時間唔計錢；例留多 38 分鐘只計 30 分鐘 OT，剩 8 分鐘唔計錢。HK$120／小時，扣 MPF 5% 估算；公司正式 OT 要申請，呢度係按時間自動計（未申請）。<br>・補鐘：欠鐘先用同一糧期累積 OT 抵銷（抵銷咗唔計錢），唔夠要補，最少 15 分鐘一級；唔補會按月薪÷當月日數÷7.75 扣薪估算。<br>・糧期：通常每月 18 號截數、翌月 7 號出糧（特別糧期喺「糧期」頁設定入面改）。<br>・紀錄同設定只存喺呢部機嘅瀏覽器，唔會上載；換機前記得喺「紀錄」頁匯出 CSV 備份。</p></section>
   </div>
 </main>
 
@@ -1027,6 +1027,9 @@
     if(arrivalMins===null || lateAdds===false) return baseEnd;
     return baseEnd + Math.max(0, arrivalMins - OFFICIAL_START);
   }
+  /* OT 規則（Chiu 2026-12-29 再確認）：留多最少30分鐘先開始計，
+     之後每滿15分鐘先計一級；未滿15分鐘嘅剩餘唔計錢。
+     例：留多29分鐘=0、30=30、38=30（剩8唔計錢）、44=30、45=45、53=45。 */
   function calcOT(extraMins){
     if(extraMins < OT_THRESHOLD) return 0;
     return Math.floor(extraMins/OT_STEP)*OT_STEP;
@@ -1476,7 +1479,8 @@
       '<div class="result"><div class="big">'+OT_LABEL+' '+fmtDur(ot)+' · 估算實收 '+fmtMoney(m.net)+'</div>'+
       moneyDetails("ot",
       '<div class="kv"><span class="k">應走 → 實際走</span><span class="v">'+fmtTime(c.due)+' → '+fmtTime(c.actual)+'（留多 '+fmtDur(extra)+'）</span></div>'+
-      '<div class="kv"><span class="k">'+OT_LABEL+'時間（向下取整到 15 分鐘）</span><span class="v">'+fmtDur(ot)+'（'+(ot/60)+' 小時）</span></div>'+
+      '<div class="kv"><span class="k">'+OT_LABEL+'時間（最少30分鐘，之後每滿15分鐘一級）</span><span class="v">'+fmtDur(ot)+'（'+(ot/60)+' 小時）</span></div>'+
+      (extra-ot>0 ? '<div class="kv"><span class="k">未滿15分鐘嘅剩餘</span><span class="v">'+fmtDur(extra-ot)+'，唔計錢</span></div>' : '')+
       '<div class="kv"><span class="k">OT 毛額估算（未申請，時薪 '+fmtMoney(Math.max(0,num("hourly",120)))+'）</span><span class="v">'+fmtMoney(m.gross)+'</span></div>'+
       '<div class="kv"><span class="k">扣僱員強積金 '+num("mpfRate",5)+'%</span><span class="v">− '+fmtMoney(m.mpfEmployee)+'</span></div>'+
       '<div class="kv total"><span class="k">估算實收（未申請，申請獲批先出）</span><span class="v">'+fmtMoney(m.net)+'</span></div>'+
@@ -1526,7 +1530,8 @@
       if(calc.otMins===0){
         rows += '<div class="kv total"><span class="k">OT（未申請）</span><span class="v">未夠30分鐘，暫時冇；留到 '+fmtTime(c.due+OT_THRESHOLD)+' 先開始計</span></div>';
       } else {
-        rows += '<div class="kv"><span class="k">今日 OT（按時間自動計，未申請）</span><span class="v">'+fmtDur(calc.otMins)+'</span></div>';
+        rows += '<div class="kv"><span class="k">今日 OT（最少30分鐘，之後每滿15分鐘一級，未申請）</span><span class="v">'+fmtDur(calc.otMins)+'</span></div>';
+        if(diff-calc.otMins>0) rows += '<div class="kv"><span class="k">未滿15分鐘嘅剩餘</span><span class="v">'+fmtDur(diff-calc.otMins)+'，唔計錢</span></div>';
         if(off.offset>0) rows += '<div class="kv"><span class="k">用嚟抵銷同一糧期欠鐘（唔計錢）</span><span class="v">'+fmtDur(off.offset)+'</span></div>';
         rows += '<div class="kv total"><span class="k">剩計錢 OT（未申請）</span><span class="v">'+fmtDur(off.paidOt)+' · 估算實收 '+fmtMoney(off.net)+'</span></div>';
         if(off.stillOwe>0) rows += '<div class="kv"><span class="k">抵銷後仲欠，要補</span><span class="v">'+fmtDur(off.stillOwe)+'（補 '+fmtDur(off.required)+'）</span></div>';
