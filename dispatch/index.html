@@ -354,7 +354,7 @@
               <li>之後喺主畫面撳個圖示，就會好似 App 咁直接開呢頁。</li>
             </ol>
             <ul class="note-list">
-              <li><strong>iPad 匯出 Excel：</strong>會開 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad；用 Chrome 開而分享選單冇彈出時，撳匯出掣下面嘅「撳呢度儲存」連結一樣得。</li>
+              <li><strong>iPad 匯出 Excel：</strong>一撳匯出即刻彈 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad；只有分享選單彈唔出時，匯出掣下面先會出現「撳呢度儲存」後備連結。</li>
               <li><strong>匯出欄位：</strong>匯出嘅 Excel 會跟返你原本張表嘅欄位同項目，唔會另外加分類、路線等欄；訂單號碼欄跟你揀嘅「單號輸出版本」出（全號+星號／只尾4位／尾4位+星號）。</li>
               <li><strong>欄寬：</strong>開檔時欄寬已經自動調整好。</li>
               <li><strong>匯出檔名：</strong>按 Excel 入面嘅到貨日期命名（唔係出單日或者今日）：全部單 <strong>日期_a.xlsx</strong>、車隊單 <strong>日期_d.xlsx</strong>、步兵單 <strong>日期_w.xlsx</strong>。</li>
@@ -2672,7 +2672,7 @@
           "<li><strong>單號輸出版本：</strong>而家揀咗「" + orderNoModeLabel() + "」，單卡、複製文字、列印版同匯出 Excel／CSV 嘅訂單號碼欄全部跟呢個版本；撞尾4位先加星，冇撞唔加。</li>" +
           "<li><strong>合併行：</strong>同一訂單號碼已合併成一行，商品名稱欄逐件列出合併後商品清單（連選項同數量），選項欄留空唔重複。</li>" +
           "<li><strong>Excel 格式：</strong>開檔時欄寬已自動調整好，步兵單行以綠色標示。</li>" +
-          "<li><strong>iPad 匯出：</strong>撳匯出會開分享選單，揀「儲存到檔案」即可；如果分享選單冇彈出，匯出掣下面會有一條「撳呢度儲存」連結，撳佢一樣儲存到。</li>";
+          "<li><strong>iPad 匯出：</strong>一撳匯出即刻彈分享選單，揀「儲存到檔案」即可；只有分享選單彈唔出時，匯出掣下面先會出現「撳呢度儲存」後備連結。</li>";
         if (rows.length === 0) {
           $("report-body").innerHTML = '<div class="card empty"><p class="big">' +
             (all.length === 0 ? "未有訂單" : "呢份報表暫時冇訂單") + "</p><p>" +
@@ -3520,56 +3520,52 @@
         var text = "\uFEFF" + table.map(function (row) { return row.map(escCsv).join(","); }).join("\r\n");
         return new File([text], name, { type: "text/csv;charset=utf-8" });
       }
-      /* iPad（Safari／Chrome 都係 WebKit）匯出：優先開系統分享選單揀
-         「儲存到檔案」；但 iPad Chrome 有時 canShare 會話唔支援 .xlsx，
-         或者 share 靜靜雞 reject，以前咁就會撳咗好似冇反應（後備連結
-         出咗喺頁面頂嘅 notice，用戶根本睇唔到）。而家無論邊條路，
-         匯出狀態同可撳嘅儲存連結都直接出喺匯出掣下面，唔會再冇反應。 */
+      /* iPad（Safari／Chrome 都係 WebKit）匯出：分享優先。一撳匯出就
+         即刻用 navigator.share 分享檔案，彈系統分享選單俾用戶揀
+         「儲存到檔案」，一撳就搞掂，唔使再撳多一下後備連結。
+         唔好用 navigator.canShare 做門檻：iPad Chrome 有時 canShare
+         對 .xlsx 話唔支援，但直接 share 其實彈到選單；之前加咗
+         canShare 檢查、自動下載同預先出後備連結，先變成要用戶再撳
+         「撳呢度儲存」。分享真係唔支援／失敗（或用戶取消）先至喺
+         匯出掣下面顯示後備儲存連結，唔會撳咗冇反應。
+         非 Apple 裝置維持直接下載，下載唔到先試分享／後備連結。 */
       function setExportStatus(html) {
         var box = $("export-status");
         if (!box) { setNotice(html); return; }
         box.innerHTML = html ? '<div class="export-status" role="status">' + html + "</div>" : "";
         if (html) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
       }
-      function deliverFile(file) {
-        var isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      function isAppleTouchDevice() {
+        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-        var canShareFile = false;
+      }
+      function tryShareFile(file) {
+        if (typeof navigator.share !== "function") return Promise.resolve("unsupported");
         try {
-          canShareFile = typeof navigator.share === "function" &&
-            typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
-        } catch (e) { canShareFile = false; }
-        function tryShare() {
-          try {
-            return navigator.share({ files: [file], title: file.name }).then(
-              function () { return "shared"; },
-              function (e) { return e && e.name === "AbortError" ? "cancelled" : "blocked"; }
-            );
-          } catch (e) { return Promise.resolve("blocked"); }
-        }
-        function tryDownload() {
-          try {
-            var url = URL.createObjectURL(file);
-            var a = document.createElement("a");
-            a.href = url;
-            a.download = file.name;
-            a.rel = "noreferrer";
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
-            setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-            return "downloaded";
-          } catch (e) { return "blocked"; }
-        }
-        if (isAppleTouch) {
-          if (!canShareFile) return Promise.resolve(tryDownload());
-          return tryShare().then(function (outcome) {
-            return outcome === "blocked" ? tryDownload() : outcome;
-          });
-        }
-        var outcome = tryDownload();
-        if (outcome === "downloaded") return Promise.resolve(outcome);
-        return canShareFile ? tryShare() : Promise.resolve("blocked");
+          return navigator.share({ files: [file] }).then(
+            function () { return "shared"; },
+            function (e) { return e && e.name === "AbortError" ? "cancelled" : "blocked"; }
+          );
+        } catch (e) { return Promise.resolve("blocked"); }
+      }
+      function tryDownloadFile(file) {
+        try {
+          var url = URL.createObjectURL(file);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = file.name;
+          a.rel = "noreferrer";
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
+          return "downloaded";
+        } catch (e) { return "blocked"; }
+      }
+      function deliverFile(file) {
+        if (isAppleTouchDevice()) return tryShareFile(file);
+        if (tryDownloadFile(file) === "downloaded") return Promise.resolve("downloaded");
+        return tryShareFile(file);
       }
       function handleExport(kind) {
         if (exportLink) { URL.revokeObjectURL(exportLink.url); exportLink = null; }
@@ -3581,28 +3577,32 @@
             "），請再試一次，或者用「複製文字」。</p>");
           return;
         }
-        /* 儲存連結即刻出喺掣下面：分享選單彈唔出／下載冇反應時，
-           用戶撳呢條連結就儲存到，唔使搵。 */
-        exportLink = { url: URL.createObjectURL(file), name: file.name };
-        var linkHtml = '<a class="btn btn-accent" href="' + exportLink.url +
-          '" download="' + esc(file.name) + '" rel="noreferrer">撳呢度儲存 ' +
-          esc(file.name) + "</a>";
-        setExportStatus("<p>準備緊 " + esc(file.name) + "（單號版本：" +
-          orderNoModeLabel() + "）…</p>" + linkHtml);
+        /* 唔好喺 share 之前寫 DOM、scroll 或者預先出後備連結：
+           即刻彈分享選單，保住用戶撳掣嗰下嘅 gesture，
+           iPad 先會一撳就彈「儲存到檔案」。 */
         var done = function (outcome) {
-          var msg;
           if (outcome === "shared") {
-            msg = "已開啟分享選單：揀「儲存到檔案」或者 Excel，即可儲存 " + file.name + "。";
-          } else if (outcome === "downloaded") {
-            msg = "已開始下載 " + file.name +
-              "，請喺瀏覽器下載清單或者「檔案」App 查看；如果冇下載到，撳下面條連結儲存。";
-          } else if (outcome === "cancelled") {
-            msg = "已取消分享，未有儲存檔案；想儲存就撳下面條連結，或者再撳「匯出 Excel」。";
-          } else {
-            msg = "呢個瀏覽器阻擋咗自動下載／分享，請撳下面條連結儲存 " + file.name +
-              "，再揀「儲存到檔案」。";
+            setExportStatus("<p>已完成分享 " + esc(file.name) +
+              "：如果你揀咗「儲存到檔案」，檔案已經儲存到「檔案」App。（單號版本：" +
+              orderNoModeLabel() + "）</p>");
+            return;
           }
-          setExportStatus("<p>" + esc(msg) + "（單號版本：" + orderNoModeLabel() + "）</p>" + linkHtml);
+          if (outcome === "downloaded") {
+            setExportStatus("<p>已開始下載 " + esc(file.name) +
+              "，請喺瀏覽器下載清單查看；如果冇下載到，請再撳一次匯出。（單號版本：" +
+              orderNoModeLabel() + "）</p>");
+            return;
+          }
+          /* 分享唔支援／失敗／用戶取消：先至出後備儲存連結 */
+          exportLink = { url: URL.createObjectURL(file), name: file.name };
+          var msg = outcome === "cancelled"
+            ? "已取消分享，未有儲存檔案；想儲存就撳下面條連結，或者再撳一次匯出，彈分享選單揀「儲存到檔案」。"
+            : "呢個瀏覽器開唔到分享選單，請撳下面條連結儲存 " + file.name +
+              "，再揀「儲存到檔案」。";
+          setExportStatus("<p>" + esc(msg) + "（單號版本：" + orderNoModeLabel() + "）</p>" +
+            '<a class="btn btn-accent" href="' + exportLink.url +
+            '" download="' + esc(file.name) + '" rel="noreferrer">撳呢度儲存 ' +
+            esc(file.name) + "</a>");
         };
         try {
           deliverFile(file).then(done, function () { done("blocked"); });
