@@ -116,10 +116,6 @@
       .notice { margin-top: .75rem; font-size: .95rem; }
       .notice p { margin: 0; }
       .notice .btn { margin-top: .5rem; }
-      .export-status { margin-top: .75rem; padding: .8rem 1rem; border-radius: .8rem;
-        background: var(--foot-bg); color: var(--ink); font-size: .98rem; }
-      .export-status p { margin: 0; }
-      .export-status .btn { margin-top: .55rem; min-height: 2.9rem; font-size: 1rem; }
       .toolbar { margin-top: 1rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
       .toolbar label, .field label { font-size: .9rem; }
       select, textarea, input[type="text"], input[type="date"], input:not([type]) {
@@ -219,31 +215,6 @@
       .reply-row .btn { min-height: 2.5rem; padding: .2rem .8rem; }
       .check-dismissed { margin-top: .5rem; font-size: .88rem; color: var(--dim); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
       .check-dismissed .btn { min-height: 2.5rem; padding: .2rem .8rem; font-size: .9rem; }
-      .badge-road { background: var(--danger); color: #fff; }
-      .road-alert {
-        margin-top: 1rem; border-radius: var(--radius); background: var(--review-bg);
-        outline: 2px solid var(--danger); padding: .85rem 1rem; font-size: .98rem; line-height: 1.6;
-      }
-      .road-alert .road-title { margin: 0; font-weight: 800; color: var(--danger); font-size: 1.08rem; }
-      .road-alert p { margin: .35rem 0 0; overflow-wrap: anywhere; }
-      .road-zones { margin: .55rem 0 0; padding: 0; list-style: none; display: grid; gap: .35rem; }
-      @media (min-width: 640px) { .road-zones { grid-template-columns: 1fr 1fr; } }
-      .road-zones li { background: var(--surface); border-radius: .6rem; padding: .4rem .65rem; }
-      .road-zones strong { color: var(--danger); }
-      .road-alert .goto-row { margin-top: .55rem; display: flex; flex-wrap: wrap; gap: .4rem; }
-      .road-alert .goto-row .btn { min-height: 2.5rem; padding: .2rem .8rem; font-size: .92rem; }
-      .road-alert details { margin-top: .55rem; }
-      .road-alert details summary { cursor: pointer; font-weight: 700; color: var(--accent); min-height: 2.5rem; display: flex; align-items: center; }
-      .road-alert pre.reply-preview {
-        margin: .3rem 0 0; background: var(--surface); border-radius: .6rem; padding: .6rem .75rem;
-        font: inherit; font-size: .93rem; line-height: 1.6; white-space: pre-wrap; overflow-wrap: anywhere;
-      }
-      .order-road {
-        margin-top: .6rem; background: var(--review-bg); outline: 2px solid var(--danger);
-        border-radius: .8rem; padding: .7rem .85rem; line-height: 1.6; font-size: .96rem;
-      }
-      .order-road .road-order-title { margin: 0; font-weight: 800; color: var(--danger); font-size: 1rem; }
-      .order-road p { margin: .25rem 0 0; overflow-wrap: anywhere; }
       .order-actions { margin-top: .6rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; font-size: .92rem; }
       .order-actions .btn { min-height: 2.5rem; padding: .2rem .8rem; }
       .order-actions select { min-height: 2.5rem; }
@@ -311,7 +282,6 @@
                 <li><strong>訂單核對：</strong>匯入後會逐張對照加購齊唔齊——有手寫糖皮牌訊息但冇加購手寫牌（HK$20）、加購咗手寫牌但冇訊息、指定咗送貨時間但冇加購指定時間送貨（HK$50）、加購咗指定時間但冇寫明時間，都會喺單卡提醒，仲有合併好嘅回覆俾你複製（中文／英文／雙語）叫客人補付款／補訊息／補時間；兩樣都要補付會自動計合共金額。</li>
                 <li><strong>唔會睇漏欄位：</strong>Excel 有多個備註／留言／自訂訊息欄、第二個選項欄或者加購商品欄，全部會收埋入單卡貨品／備註（複製文字同列印版都有）；同一張單續行冇單號嗰啲貨會併返主單；匯出合併行會填返後面行先有嘅訊息欄。時間寫 12:00PM 即係中午 12 點，唔會當超出營業時間（1:00PM＝13:00，12:00AM＝凌晨）。</li>
                 <li><strong>其他特別問題：</strong>牌面超字數（中文 10 字／英文 25 字母）、多塊牌只得一個訊息、額外吉盒冇加購／冇寫款式、送貨冇地址／冇電話、自取誤加指定時間費、時間超出 09:00–19:30、備註提到取消／改期／改地址／退款／急單／唔好打電話，都會一齊提。判斷唔啱可以喺單卡撳「唔使提」忽略。</li>
-                <li><strong>12月31日除夕封路：</strong>到貨日期係12月31日時，會按除夕煙花封路安排自動標示受影響嘅車隊單（東岸公園一帶16:45、紅磡新海濱17:00後不開放、尖沙咀・尖東18:00、金紫荊廣場19:00、西九文化區20:00、中環海濱21:30；地址喺呢啲地區而且送貨時間接近或遲於封路時間先標），單卡同車隊清單會有警告，仲有一段可複製俾車隊嘅通知。封路標示唔會改變原本派單分類同匯出欄位。</li>
                 <li><strong>唔儲存訂單：</strong>呢個公開網頁版唔會儲存訂單，重新整理頁面會清除，記得先匯出報表先離開。</li>
               </ul>
             </details>
@@ -331,12 +301,10 @@
         <div id="edit-panel"></div>
 
         <section aria-label="報表">
-          <div id="road-closure-alert"></div>
           <div id="orderno-mode"></div>
           <div id="dup-alert"></div>
           <div id="check-alert"></div>
           <div class="tabs" role="tablist" aria-label="報表切換" id="report-tabs"></div>
-          <div id="export-status" aria-live="polite"></div>
           <details class="fold">
             <summary>匯出說明（撳開睇）</summary>
             <ul class="note-list" id="report-note"></ul>
@@ -354,7 +322,7 @@
               <li>之後喺主畫面撳個圖示，就會好似 App 咁直接開呢頁。</li>
             </ol>
             <ul class="note-list">
-              <li><strong>iPad 匯出 Excel：</strong>一撳匯出即刻彈 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad；只有分享選單彈唔出時，匯出掣下面先會出現「撳呢度儲存」後備連結。</li>
+              <li><strong>iPad 匯出 Excel：</strong>會開 iPad 分享選單，揀「儲存到檔案」或者 Excel App，就可以儲存到 iPad。</li>
               <li><strong>匯出欄位：</strong>匯出嘅 Excel 會跟返你原本張表嘅欄位同項目，唔會另外加分類、路線等欄；訂單號碼欄跟你揀嘅「單號輸出版本」出（全號+星號／只尾4位／尾4位+星號）。</li>
               <li><strong>欄寬：</strong>開檔時欄寬已經自動調整好。</li>
               <li><strong>匯出檔名：</strong>按 Excel 入面嘅到貨日期命名（唔係出單日或者今日）：全部單 <strong>日期_a.xlsx</strong>、車隊單 <strong>日期_d.xlsx</strong>、步兵單 <strong>日期_w.xlsx</strong>。</li>
@@ -1586,145 +1554,6 @@
           }).join("") + "</div></div>";
       }
 
-
-      /* ================= 12月31日除夕煙花封路（車隊注意） =================
-         資料來自用戶附圖：警方及運輸署12月28日公布，以現場指示為準。
-         以下係各區最早一輪車路封閉時間。到貨日期係12月31日時，地址喺
-         受影響地區、而且送貨時間接近（封路前60分鐘內）或遲於封路時間
-         嘅車隊單（連待確認暫列車隊）會自動標示，建議提早出車／預留時間。
-         未寫送貨時間嘅同區車隊單會標「請確認時間」。封路標示只係提醒，
-         唔改變原本派單分類，匯出 Excel 亦保持原表欄位。 */
-      var ROAD_CLOSURES = [
-        { zone: "紅磡新海濱", time: "17:00", minutes: 17 * 60, label: "17:00 後不開放",
-          keywords: ["紅磡新海濱", "紅磡海濱", "紅磡碼頭", "海濱南岸", "hung hom waterfront", "hung hom promenade", "hung hom pier"] },
-        { zone: "金紫荊廣場", time: "19:00", minutes: 19 * 60, label: "19:00 起封路",
-          keywords: ["金紫荊", "灣仔海濱", "會展海濱", "golden bauhinia", "wan chai waterfront", "wan chai promenade"] },
-        { zone: "中環海濱", time: "21:30", minutes: 21 * 60 + 30, label: "21:30 起封路",
-          keywords: ["中環海濱", "中環碼頭", "central harbourfront", "central harborfront", "central waterfront", "central ferry pier"] },
-        { zone: "東岸公園一帶", time: "16:45", minutes: 16 * 60 + 45, label: "16:45 起封路",
-          keywords: ["東岸公園", "東岸板道", "炮台山海濱", "east coast park", "fortress hill waterfront"] },
-        { zone: "西九文化區", time: "20:00", minutes: 20 * 60, label: "20:00 起封路",
-          keywords: ["西九文化區", "西九龍文化區", "西九", "柯士甸", "香港故宮", "m+博物館", "west kowloon"] },
-        { zone: "尖沙咀・尖東", time: "18:00", minutes: 18 * 60, label: "18:00 起封路",
-          keywords: ["尖沙咀", "尖東", "tsim sha tsui", "tsimshatsui"] }
-      ];
-      function roadClosuresByTime() {
-        return ROAD_CLOSURES.slice().sort(function (a, b) { return a.minutes - b.minutes; });
-      }
-      function isRoadClosureDate() { return /-12-31$/.test(shipmentDate || ""); }
-      function roadClosureForOrder(o, cls) {
-        if (!isRoadClosureDate() || o.orderType === "pickup") return null;
-        if (cls && cls !== "vehicle" && cls !== "review") return null;
-        var addr = String(o.address || "").toLowerCase();
-        if (!addr.trim()) return null;
-        var zone = null;
-        for (var i = 0; i < ROAD_CLOSURES.length && !zone; i++) {
-          for (var j = 0; j < ROAD_CLOSURES[i].keywords.length; j++) {
-            if (addr.indexOf(ROAD_CLOSURES[i].keywords[j].toLowerCase()) >= 0) {
-              zone = ROAD_CLOSURES[i]; break;
-            }
-          }
-        }
-        if (!zone) return null;
-        var times = exactTimesIn(o.timeLabel);
-        var start = o.sortMinutes != null ? o.sortMinutes
-          : (times.length ? times[0].minutes : null);
-        var end = times.length >= 2
-          ? Math.max.apply(null, times.map(function (t) { return t.minutes; }))
-          : start;
-        if (start == null) {
-          return { zone: zone, level: "confirm",
-            text: "12月31日封路注意：" + zone.zone + " " + zone.label +
-              "，呢張單未寫明送貨時間，請確認係咪接近封路時間，並提早出車／預留時間。" };
-        }
-        if (end < zone.minutes - 60) return null;
-        var level = start >= zone.minutes ? "after"
-          : (end >= zone.minutes ? "overlap" : "near");
-        var when = level === "after" ? "送貨時間已遲於封路時間"
-          : level === "overlap" ? "送貨時段橫跨封路時間"
-          : "送貨時間接近封路時間（封路前60分鐘內）";
-        return { zone: zone, level: level,
-          text: "12月31日封路注意：" + zone.zone + " " + zone.label + "，" + when +
-            "（送貨時間 " + fmtTimeLabel(o) + "）。請提早出車、預留塞車／改道時間，盡量喺封路前完成送貨；如預計封路後先到，請及早通知調度並聯絡客人確認交收安排。" };
-      }
-      function roadClosureAffected(allClassified) {
-        return (allClassified || []).map(function (x) {
-          return { x: x, order: x.order, rc: roadClosureForOrder(x.order, x.cls) };
-        }).filter(function (y) { return !!y.rc; });
-      }
-      function roadClosureSummaryText(allClassified) {
-        if (!isRoadClosureDate()) return "";
-        var affected = roadClosureAffected(allClassified);
-        if (!affected.length) return "";
-        return "12月31日封路注意：有 " + affected.length +
-          " 張車隊單受除夕煙花封路影響（送貨時間接近或遲於該區封路時間，或未寫明時間要確認），單卡同車隊清單已標示，請提早出車／預留時間。";
-      }
-      function roadClosureSummaryForOrders(list) {
-        return roadClosureSummaryText((list || []).map(function (o) {
-          return { order: o, cls: classify(o).cls };
-        }));
-      }
-      function roadClosureNoticeText(allClassified, dupStars) {
-        var lines = [
-          "【12月31日除夕煙花封路安排｜車隊注意】",
-          "各位車隊同事，12月31日除夕煙花期間，以下地區會分階段封路（各區最早一輪車路封閉時間）："
-        ];
-        roadClosuresByTime().forEach(function (z) {
-          lines.push("• " + z.label + "：" + z.zone);
-        });
-        lines.push("資料：警方及運輸署12月28日公布，以現場指示為準。");
-        lines.push("安排：受影響訂單請提早出車，預留塞車及改道時間，盡量喺封路前完成送貨；如預計封路後先到，請及早通知調度，並聯絡客人確認交收安排，唔好等到封路先處理。");
-        var affected = roadClosureAffected(allClassified);
-        if (affected.length) {
-          lines.push("受影響車隊訂單（共 " + affected.length + " 張）：");
-          affected.forEach(function (y, i) {
-            var o = y.order;
-            lines.push((i + 1) + ". " + (o.orderNo ? "#" + displayOrderNo(o, dupStars) + " " : "") +
-              TYPE_LABEL[o.orderType] + " " + fmtTimeLabel(o) + " " + (o.address || "（未有地址）") +
-              "（" + y.rc.zone.zone + " " + y.rc.zone.label + "）" +
-              ([o.recipient, o.phone].filter(Boolean).length
-                ? "・" + [o.recipient, o.phone].filter(Boolean).join("・") : ""));
-          });
-        } else {
-          lines.push("受影響車隊訂單：暫時未有（匯入12月31日訂單後，系統會自動標示送貨時間接近或遲於封路時間嘅車隊單）。");
-        }
-        lines.push("多謝配合，路上小心！");
-        return lines.join("\n");
-      }
-      function orderRoadClosureHtml(rc) {
-        if (!rc) return "";
-        return '<div class="order-road" role="alert"><p class="road-order-title">🚧 封路注意（' +
-          esc(rc.zone.zone) + " " + esc(rc.zone.label) + "）</p><p>" + esc(rc.text) + "</p></div>";
-      }
-      function renderRoadClosureAlert(allClassified) {
-        var wrap = $("road-closure-alert");
-        if (!wrap) return;
-        if (!isRoadClosureDate()) { wrap.innerHTML = ""; return; }
-        var affected = roadClosureAffected(allClassified);
-        var dupStars = duplicateStarsById(allClassified.map(function (x) { return x.order; }));
-        wrap.innerHTML = '<div class="road-alert" role="alert">' +
-          '<p class="road-title">🚧 12月31日除夕煙花封路安排（請車隊注意）</p>' +
-          "<p>到貨日期係12月31日，以下係各區最早一輪車路封閉時間（警方及運輸署12月28日公布，以現場指示為準）。" +
-          (affected.length
-            ? "而家有 <strong>" + affected.length + " 張車隊單</strong>受影響，單卡同車隊清單已標示，請提早出車／預留時間。"
-            : "匯入訂單後，地址喺受影響地區而且送貨時間接近或遲於封路時間嘅車隊單會自動標示。") + "</p>" +
-          '<ul class="road-zones">' + roadClosuresByTime().map(function (z) {
-            return "<li><strong>" + esc(z.label) + "</strong> " + esc(z.zone) + "</li>";
-          }).join("") + "</ul>" +
-          (affected.length
-            ? '<div class="goto-row">' + affected.map(function (y) {
-                var o = y.order;
-                return '<button type="button" class="btn" data-action="goto-order" data-id="' + o.id + '">' +
-                  (o.orderNo ? "#" + orderNoHtml(o, dupStars) : "未有單號") + " " +
-                  esc(y.rc.zone.zone) + " " + esc(y.rc.zone.time) + "</button>";
-              }).join("") + "</div>"
-            : "") +
-          '<div class="goto-row"><button type="button" class="btn btn-accent" data-action="copy-road-closure">複製俾車隊嘅封路通知</button></div>' +
-          "<details><summary>預覽俾車隊嘅通知</summary>" +
-          '<pre class="reply-preview">' + esc(roadClosureNoticeText(allClassified, dupStars)) + "</pre></details>" +
-          "</div>";
-      }
-
       /* ================= 單號輸出版本＋尾四位重複 =================
          單號點顯示由 orderNoMode 決定（全號+星號／只尾4位／尾4位+星號），
          套用到單卡、複製文字、列印版同匯出 Excel／CSV 嘅訂單號碼欄。
@@ -2617,10 +2446,7 @@
       }
 
       function renderReport() {
-        var statusBox = $("export-status");
-        if (statusBox) statusBox.innerHTML = "";
         var all = classifiedOrders();
-        renderRoadClosureAlert(all);
         renderOrderNoMode(all);
         renderDuplicateAlert(all);
         renderCheckAlert(all);
@@ -2656,9 +2482,6 @@
           : "";
         $("report-note").innerHTML =
           "<li><strong>排序：</strong>指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後。</li>" +
-          (isRoadClosureDate()
-            ? "<li><strong>12月31日封路：</strong>東岸公園一帶16:45、紅磡新海濱17:00後不開放、尖沙咀・尖東18:00、金紫荊廣場19:00、西九文化區20:00、中環海濱21:30（最早一輪封路，警方及運輸署12月28日公布，以現場指示為準）；受影響車隊單已喺單卡標示，上面有可複製俾車隊嘅通知。封路標示唔改變分類同匯出欄位。</li>"
-            : "") +
           (report === "vehicle" ? "<li><strong>車隊報表範圍：</strong>只出車隊送貨單（待確認暫列入車隊），唔包步兵同自取。</li>" : "") +
           (report === "foot" ? "<li><strong>步兵報表範圍：</strong>只出步兵送貨單，唔包車隊同自取。</li>" : "") +
           "<li><strong>到貨日期：</strong>" + esc(shipmentDate) +
@@ -2672,7 +2495,7 @@
           "<li><strong>單號輸出版本：</strong>而家揀咗「" + orderNoModeLabel() + "」，單卡、複製文字、列印版同匯出 Excel／CSV 嘅訂單號碼欄全部跟呢個版本；撞尾4位先加星，冇撞唔加。</li>" +
           "<li><strong>合併行：</strong>同一訂單號碼已合併成一行，商品名稱欄逐件列出合併後商品清單（連選項同數量），選項欄留空唔重複。</li>" +
           "<li><strong>Excel 格式：</strong>開檔時欄寬已自動調整好，步兵單行以綠色標示。</li>" +
-          "<li><strong>iPad 匯出：</strong>一撳匯出即刻彈分享選單，揀「儲存到檔案」即可；只有分享選單彈唔出時，匯出掣下面先會出現「撳呢度儲存」後備連結。</li>";
+          "<li><strong>iPad 匯出：</strong>撳匯出會開分享選單，揀「儲存到檔案」即可。</li>";
         if (rows.length === 0) {
           $("report-body").innerHTML = '<div class="card empty"><p class="big">' +
             (all.length === 0 ? "未有訂單" : "呢份報表暫時冇訂單") + "</p><p>" +
@@ -2690,7 +2513,6 @@
       function orderRowHtml(x, index, dupStars, anyPhone) {
         var o = x.order, style = CLS_STYLE[x.cls], est = x.est;
         var checkIssues = checkOrder(o, anyPhone);
-        var roadClosure = roadClosureForOrder(o, x.cls);
         var statusBadge = o.status === "dispatched"
           ? '<span class="badge badge-status">已派</span>'
           : o.status === "done" ? '<span class="badge badge-done">已完成</span>' : "";
@@ -2736,9 +2558,7 @@
           (o.orderNo ? "<span>#" + orderNoHtml(o, dupStars) + "</span>" : "") +
           '<span class="order-amount">' + amountLabel(o.amount) + "</span>" + statusBadge +
           (checkIssues.length && !o.checkDismissed
-            ? '<span class="badge badge-check">⚠ 核對 ' + checkIssues.length + " 項</span>" : "") +
-          (roadClosure
-            ? '<span class="badge badge-road">🚧 封路注意 ' + esc(roadClosure.zone.time) + "</span>" : "") + "</div>" +
+            ? '<span class="badge badge-check">⚠ 核對 ' + checkIssues.length + " 項</span>" : "") + "</div>" +
           '<p class="order-addr">' + esc(o.address || (o.orderType === "pickup" ? "門市自取" : "（未有地址）")) + "</p>" +
           (o.goodsDisplay
             ? '<p class="order-goods">貨品：' + esc(o.goodsDisplay) + "</p>"
@@ -2747,7 +2567,6 @@
           (displayExtraText(o) ? '<p class="order-meta">其他欄位：' + esc(displayExtraText(o)) + "</p>" : "") +
           routeHtml +
           '<p class="order-reason" style="color:' + style.color + '">' + esc(x.reasons.join("；")) + "</p>" +
-          orderRoadClosureHtml(roadClosure) +
           orderCheckHtml(o, checkIssues, anyPhone) +
           "</div></div>" +
           '<div class="order-actions">' + statusBtn + overrideHtml +
@@ -3248,7 +3067,6 @@
           "待確認嘅單可以撳「編輯」改返貨品（例如補返蛋糕尺寸，4\" 即係4寸）、人手揀最近港鐵站同步行分鐘，或者直接改分類。" +
           "匯出 Excel 會跟返原表欄位同項目，欄寬自動調整好。" +
           checkSummaryText(orders) +
-          roadClosureSummaryForOrders(orders) +
           (dupWarning ? dupWarning : ""));
       }
 
@@ -3520,35 +3338,24 @@
         var text = "\uFEFF" + table.map(function (row) { return row.map(escCsv).join(","); }).join("\r\n");
         return new File([text], name, { type: "text/csv;charset=utf-8" });
       }
-      /* iPad（Safari／Chrome 都係 WebKit）匯出：分享優先。一撳匯出就
-         即刻用 navigator.share 分享檔案，彈系統分享選單俾用戶揀
-         「儲存到檔案」，一撳就搞掂，唔使再撳多一下後備連結。
-         唔好用 navigator.canShare 做門檻：iPad Chrome 有時 canShare
-         對 .xlsx 話唔支援，但直接 share 其實彈到選單；之前加咗
-         canShare 檢查、自動下載同預先出後備連結，先變成要用戶再撳
-         「撳呢度儲存」。分享真係唔支援／失敗（或用戶取消）先至喺
-         匯出掣下面顯示後備儲存連結，唔會撳咗冇反應。
-         非 Apple 裝置維持直接下載，下載唔到先試分享／後備連結。 */
-      function setExportStatus(html) {
-        var box = $("export-status");
-        if (!box) { setNotice(html); return; }
-        box.innerHTML = html ? '<div class="export-status" role="status">' + html + "</div>" : "";
-        if (html) box.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-      function isAppleTouchDevice() {
-        return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      /* iPad 上 blob + <a download> 會靜靜雞冇反應，所以 Apple 裝置用系統
+         分享選單（揀「儲存到檔案」）；桌面用正常下載；兩樣都唔得就留一條
+         真係撳到嘅儲存連結，唔會再撳咗冇反應。 */
+      function deliverFile(file) {
+        var isAppleTouch = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
           (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
-      }
-      function tryShareFile(file) {
-        if (typeof navigator.share !== "function") return Promise.resolve("unsupported");
-        try {
-          return navigator.share({ files: [file] }).then(
+        var canShareFile = typeof navigator.share === "function" &&
+          typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
+        function tryShare() {
+          return navigator.share({ files: [file], title: file.name }).then(
             function () { return "shared"; },
             function (e) { return e && e.name === "AbortError" ? "cancelled" : "blocked"; }
           );
-        } catch (e) { return Promise.resolve("blocked"); }
-      }
-      function tryDownloadFile(file) {
+        }
+        if (isAppleTouch) {
+          if (!canShareFile) return Promise.resolve("blocked");
+          return tryShare();
+        }
         try {
           var url = URL.createObjectURL(file);
           var a = document.createElement("a");
@@ -3559,54 +3366,37 @@
           a.click();
           a.remove();
           setTimeout(function () { URL.revokeObjectURL(url); }, 60000);
-          return "downloaded";
-        } catch (e) { return "blocked"; }
-      }
-      function deliverFile(file) {
-        if (isAppleTouchDevice()) return tryShareFile(file);
-        if (tryDownloadFile(file) === "downloaded") return Promise.resolve("downloaded");
-        return tryShareFile(file);
+          return Promise.resolve("downloaded");
+        } catch (e) {
+          return canShareFile ? tryShare() : Promise.resolve("blocked");
+        }
       }
       function handleExport(kind) {
         if (exportLink) { URL.revokeObjectURL(exportLink.url); exportLink = null; }
         var file;
         try { file = buildReportFile(kind); }
         catch (e) {
-          setExportStatus("<p>匯出失敗：產生檔案時出錯（" +
-            esc(e && e.message ? e.message : "未知錯誤") +
-            "），請再試一次，或者用「複製文字」。</p>");
+          noticeText("匯出失敗：產生檔案時出錯，請再試一次，或者用「複製文字」。");
           return;
         }
-        /* 唔好喺 share 之前寫 DOM、scroll 或者預先出後備連結：
-           即刻彈分享選單，保住用戶撳掣嗰下嘅 gesture，
-           iPad 先會一撳就彈「儲存到檔案」。 */
-        var done = function (outcome) {
+        noticeText("準備緊 " + file.name + "（單號版本：" + orderNoModeLabel() + "）…");
+        deliverFile(file).then(function (outcome) {
           if (outcome === "shared") {
-            setExportStatus("<p>已完成分享 " + esc(file.name) +
-              "：如果你揀咗「儲存到檔案」，檔案已經儲存到「檔案」App。（單號版本：" +
-              orderNoModeLabel() + "）</p>");
-            return;
+            noticeText("已開啟分享選單：揀「儲存到檔案」或者 Excel，即可儲存 " + file.name +
+              "（單號版本：" + orderNoModeLabel() + "）。");
+          } else if (outcome === "downloaded") {
+            noticeText("已開始下載 " + file.name + "（單號版本：" + orderNoModeLabel() +
+              "），請喺瀏覽器下載清單或者「檔案」App 查看。");
+          } else if (outcome === "cancelled") {
+            noticeText("已取消儲存，未有匯出檔案。再撳「匯出 Excel」可以重新儲存。");
+          } else {
+            exportLink = { url: URL.createObjectURL(file), name: file.name };
+            setNotice("<p>呢個畫面阻擋咗自動下載。請撳下面條連結儲存 " + esc(file.name) +
+              "，再揀「儲存到檔案」。</p>" +
+              '<a class="btn btn-accent" href="' + exportLink.url + '" download="' + esc(file.name) +
+              '" target="_blank" rel="noreferrer">撳呢度儲存 ' + esc(file.name) + "</a>");
           }
-          if (outcome === "downloaded") {
-            setExportStatus("<p>已開始下載 " + esc(file.name) +
-              "，請喺瀏覽器下載清單查看；如果冇下載到，請再撳一次匯出。（單號版本：" +
-              orderNoModeLabel() + "）</p>");
-            return;
-          }
-          /* 分享唔支援／失敗／用戶取消：先至出後備儲存連結 */
-          exportLink = { url: URL.createObjectURL(file), name: file.name };
-          var msg = outcome === "cancelled"
-            ? "已取消分享，未有儲存檔案；想儲存就撳下面條連結，或者再撳一次匯出，彈分享選單揀「儲存到檔案」。"
-            : "呢個瀏覽器開唔到分享選單，請撳下面條連結儲存 " + file.name +
-              "，再揀「儲存到檔案」。";
-          setExportStatus("<p>" + esc(msg) + "（單號版本：" + orderNoModeLabel() + "）</p>" +
-            '<a class="btn btn-accent" href="' + exportLink.url +
-            '" download="' + esc(file.name) + '" rel="noreferrer">撳呢度儲存 ' +
-            esc(file.name) + "</a>");
-        };
-        try {
-          deliverFile(file).then(done, function () { done("blocked"); });
-        } catch (e) { done("blocked"); }
+        });
       }
       function copyText(text) {
         function fallback() {
@@ -3638,8 +3428,6 @@
         var anyPhone = batchAnyPhone(orders);
         var checkText = checkSummaryText(orders);
         if (checkText) lines.push("⚠ " + checkText);
-        var roadText = roadClosureSummaryText(classifiedOrders());
-        if (roadText && report !== "foot") lines.push("🚧 " + roadText);
         rows.forEach(function (x, i) {
           var o = x.order, est = x.est;
           var checkIssues = o.checkDismissed ? [] : checkOrder(o, anyPhone);
@@ -3659,9 +3447,7 @@
             "\n " + x.reasons.join("；") +
             (checkIssues.length
               ? "\n ⚠ 訂單核對：" + checkIssues.map(function (issue) { return issue.title; }).join("；")
-              : "") +
-            (roadClosureForOrder(o, x.cls)
-              ? "\n 🚧 " + roadClosureForOrder(o, x.cls).text : "")
+              : "")
           );
         });
         return lines.join("\n");
@@ -3672,7 +3458,6 @@
         var dupWarning = duplicateWarningText(classifiedOrders().map(function (x) { return x.order; }));
         var anyPhone = batchAnyPhone(orders);
         var checkText = checkSummaryText(orders);
-        var roadText = roadClosureSummaryText(classifiedOrders());
         var prevTitle = document.title;
         document.title = exportFileName(report).replace(/\.xlsx$/, "");
         $("print-view").innerHTML =
@@ -3685,7 +3470,6 @@
           "・起點：觀塘成業街成業工業大廈・排序：指定時間送貨 → 指定時段送貨 → 門市自取，同類按時間先後</p>" +
           (dupWarning ? '<p class="print-sub"><strong>' + esc(dupWarning) + "</strong></p>" : "") +
           (checkText ? '<p class="print-sub"><strong>⚠ ' + esc(checkText) + "</strong></p>" : "") +
-          (roadText && report !== "foot" ? '<p class="print-sub"><strong>🚧 ' + esc(roadText) + "</strong></p>" : "") +
           "<table><thead><tr><th>#</th><th>分類</th><th>類型／時間</th><th>訂單／地址</th><th>金額</th><th>路線／預計</th></tr></thead><tbody>" +
           rows.map(function (x, i) {
             var o = x.order, est = x.est;
@@ -3708,9 +3492,6 @@
               (checkIssues.length
                 ? '<div><strong>⚠ 訂單核對：' +
                   esc(checkIssues.map(function (issue) { return issue.title; }).join("；")) + "</strong></div>"
-                : "") +
-              (roadClosureForOrder(o, x.cls)
-                ? '<div><strong>🚧 ' + esc(roadClosureForOrder(o, x.cls).text) + "</strong></div>"
                 : "") + "</td></tr>";
           }).join("") +
           "</tbody></table></div>";
@@ -3747,8 +3528,7 @@
           data.status = "pending";
           orders.push(data);
           renderAll();
-          noticeText("訂單已新增並完成分類。" + checkSummaryText([data]) +
-            roadClosureSummaryForOrders([data]) + currentDuplicateWarning());
+          noticeText("訂單已新增並完成分類。" + checkSummaryText([data]) + currentDuplicateWarning());
         });
       });
       $("toggle-settings").addEventListener("click", function () {
@@ -3781,15 +3561,6 @@
           });
         }
         else if (action === "print") showPrint();
-        else if (action === "copy-road-closure") {
-          var allClassified = classifiedOrders();
-          copyText(roadClosureNoticeText(allClassified,
-            duplicateStarsById(allClassified.map(function (x) { return x.order; })))).then(function (ok) {
-            noticeText(ok
-              ? "已複製俾車隊嘅12月31日封路通知，可以貼去 WhatsApp。"
-              : "複製失敗，請撳開封路安排下面「預覽俾車隊嘅通知」人手複製。");
-          });
-        }
         else if (action === "copy-reply" && order) {
           var lang = el.getAttribute("data-lang") || "zh";
           var reply = buildCheckReply(order, lang, batchAnyPhone(orders));
@@ -3831,8 +3602,7 @@
             else syncEditedRawRow(order, before, data);
             editingId = null;
             renderAll();
-            noticeText("訂單已更新並重新分類。" + checkSummaryText([order]) +
-              roadClosureSummaryForOrders([order]) + currentDuplicateWarning());
+            noticeText("訂單已更新並重新分類。" + checkSummaryText([order]) + currentDuplicateWarning());
           });
           $("edit-panel").scrollIntoView({ behavior: "smooth", block: "start" });
         }
